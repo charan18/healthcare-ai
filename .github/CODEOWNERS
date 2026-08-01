@@ -1,0 +1,28 @@
+# CODEOWNERS — Healthcare Workforce Platform
+#
+# Each line is a file pattern followed by one or more owners.
+# Order matters — last matching pattern wins.
+#
+# GitHub requires owners to be GitHub usernames or team slugs.
+# Update this file when team members change.
+
+# Default owner for everything
+* @charan18
+
+# Architecture decisions — require principal architect review
+docs/adr/ @charan18
+docs/ARCHITECTURE_LOCK.md @charan18
+
+# Prisma schema and migrations — require database review
+apps/api/prisma/ @charan18
+
+# CI/CD configuration
+.github/workflows/ @charan18
+
+# Security-sensitive code
+apps/api/src/common/guards/ @charan18
+apps/api/src/modules/iam/ @charan18
+
+# Shared packages (API contract changes affect all consumers)
+packages/types/ @charan18
+packages/api-client/ @charan18

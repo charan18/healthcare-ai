@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/charan18/healthcare-ai/blob/main/docs/README_INDEX.md
+    about: Browse the full documentation index before opening an issue.
+  - name: Architecture questions
+    url: https://github.com/charan18/healthcare-ai/blob/main/docs/ARCHITECTURE_LOCK.md
+    about: Check the architecture lock before proposing structural changes.
