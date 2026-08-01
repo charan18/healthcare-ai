@@ -17,7 +17,9 @@ export class RolesController {
 
   @Get(":roleId/permissions")
   @RequirePermissions("role.read")
-  listRolePermissions(@Param("roleId", ParseUUIDPipe) roleId: string): Promise<PermissionKey[]> {
+  listRolePermissions(
+    @Param("roleId", ParseUUIDPipe) roleId: string,
+  ): Promise<PermissionKey[]> {
     return this.rolesService.listRolePermissions(roleId);
   }
 }

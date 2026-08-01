@@ -76,7 +76,11 @@ curl http://localhost:4000/api/v1/users/me \
     "id": "…",
     "email": "admin@citygeneral.example",
     "memberships": [
-      { "organizationSlug": "city-general-hospital", "role": "HOSPITAL_ADMIN", "status": "ACTIVE" }
+      {
+        "organizationSlug": "city-general-hospital",
+        "role": "HOSPITAL_ADMIN",
+        "status": "ACTIVE"
+      }
     ],
     "roles": ["HOSPITAL_ADMIN"],
     "permissions": ["user.read", "shift.create", "…"]

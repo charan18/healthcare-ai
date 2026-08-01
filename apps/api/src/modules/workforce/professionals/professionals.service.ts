@@ -12,8 +12,14 @@ import type {
   PublicHealthcareProfessionalDetail,
 } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import type { CreateHealthcareProfessionalDto } from "./dto/create-healthcare-professional.dto";
 import type { SearchHealthcareProfessionalsQueryDto } from "./dto/search-healthcare-professionals-query.dto";
 import type { UpdateHealthcareProfessionalDto } from "./dto/update-healthcare-professional.dto";
@@ -79,10 +85,16 @@ export class ProfessionalsService {
         }),
       );
 
-      const full = await this.professionalsRepository.findById(professional.id, organizationId);
+      const full = await this.professionalsRepository.findById(
+        professional.id,
+        organizationId,
+      );
       return this.toPublicSummary(full!);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
         throw new ConflictException(
           "A healthcare professional profile already exists for this user in this organization",
         );
@@ -97,22 +109,24 @@ export class ProfessionalsService {
   ): Promise<Paginated<PublicHealthcareProfessional>> {
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
-    const [total, items] = await this.professionalsRepository.findManyPaginated({
-      organizationId,
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      search: query.search,
-      professionId: query.professionId,
-      specialtyId: query.specialtyId,
-      employmentType: query.employmentType,
-      verificationStatus: query.verificationStatus,
-      registrationStatus: query.registrationStatus,
-      availabilityStatus: query.availabilityStatus,
-      status: query.status,
-      minExperienceYears: query.minExperienceYears,
-      maxExperienceYears: query.maxExperienceYears,
-      skillIds: query.skillIds,
-    });
+    const [total, items] = await this.professionalsRepository.findManyPaginated(
+      {
+        organizationId,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        search: query.search,
+        professionId: query.professionId,
+        specialtyId: query.specialtyId,
+        employmentType: query.employmentType,
+        verificationStatus: query.verificationStatus,
+        registrationStatus: query.registrationStatus,
+        availabilityStatus: query.availabilityStatus,
+        status: query.status,
+        minExperienceYears: query.minExperienceYears,
+        maxExperienceYears: query.maxExperienceYears,
+        skillIds: query.skillIds,
+      },
+    );
     return {
       items: items.map((p) => this.toPublicFromSummary(p)),
       total,
@@ -126,7 +140,10 @@ export class ProfessionalsService {
     id: string,
     organizationId: string,
   ): Promise<PublicHealthcareProfessionalDetail> {
-    const professional = await this.professionalsRepository.findById(id, organizationId);
+    const professional = await this.professionalsRepository.findById(
+      id,
+      organizationId,
+    );
     if (!professional) {
       throw new NotFoundException("Healthcare professional not found");
     }
@@ -140,12 +157,17 @@ export class ProfessionalsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<PublicHealthcareProfessional> {
-    const professional = await this.professionalsRepository.findById(id, organizationId);
+    const professional = await this.professionalsRepository.findById(
+      id,
+      organizationId,
+    );
     if (!professional) {
       throw new NotFoundException("Healthcare professional not found");
     }
     if (!canUpdateAny && professional.userId !== actorId) {
-      throw new ForbiddenException("You can only update your own professional profile");
+      throw new ForbiddenException(
+        "You can only update your own professional profile",
+      );
     }
 
     await this.professionalsRepository.update(id, {
@@ -170,7 +192,10 @@ export class ProfessionalsService {
       }),
     );
 
-    const updated = await this.professionalsRepository.findById(id, organizationId);
+    const updated = await this.professionalsRepository.findById(
+      id,
+      organizationId,
+    );
     return this.toPublicSummary(updated!);
   }
 
@@ -179,7 +204,10 @@ export class ProfessionalsService {
     organizationId: string,
     actorId: string,
   ): Promise<PublicHealthcareProfessional> {
-    const professional = await this.professionalsRepository.findById(id, organizationId);
+    const professional = await this.professionalsRepository.findById(
+      id,
+      organizationId,
+    );
     if (!professional) {
       throw new NotFoundException("Healthcare professional not found");
     }
@@ -200,13 +228,18 @@ export class ProfessionalsService {
 
   /** Ensures the professional exists in the organization; throws 404 otherwise. */
   async assertExists(id: string, organizationId: string): Promise<void> {
-    const professional = await this.professionalsRepository.findById(id, organizationId);
+    const professional = await this.professionalsRepository.findById(
+      id,
+      organizationId,
+    );
     if (!professional) {
       throw new NotFoundException("Healthcare professional not found");
     }
   }
 
-  private toPublicSummary(professional: ProfessionalWithRelations): PublicHealthcareProfessional {
+  private toPublicSummary(
+    professional: ProfessionalWithRelations,
+  ): PublicHealthcareProfessional {
     return {
       id: professional.id,
       userId: professional.userId,
@@ -228,15 +261,19 @@ export class ProfessionalsService {
       verificationStatus: professional.verificationStatus,
       status: professional.status,
       availabilityStatus: professional.availability?.status ?? null,
-      credentialCount: professional.credentials.filter((c) => !c.deletedAt).length,
+      credentialCount: professional.credentials.filter((c) => !c.deletedAt)
+        .length,
       skillCount: professional.skills.filter((s) => !s.deletedAt).length,
-      registrationCount: professional.registrations.filter((r) => !r.deletedAt).length,
+      registrationCount: professional.registrations.filter((r) => !r.deletedAt)
+        .length,
       createdAt: professional.createdAt.toISOString(),
       updatedAt: professional.updatedAt.toISOString(),
     };
   }
 
-  private toPublicFromSummary(professional: ProfessionalSummary): PublicHealthcareProfessional {
+  private toPublicFromSummary(
+    professional: ProfessionalSummary,
+  ): PublicHealthcareProfessional {
     return {
       id: professional.id,
       userId: professional.userId,
@@ -266,7 +303,9 @@ export class ProfessionalsService {
     };
   }
 
-  toPublicDetail(professional: ProfessionalWithRelations): PublicHealthcareProfessionalDetail {
+  toPublicDetail(
+    professional: ProfessionalWithRelations,
+  ): PublicHealthcareProfessionalDetail {
     return {
       ...this.toPublicSummary(professional),
       registrations: professional.registrations.map((r) => ({

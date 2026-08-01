@@ -42,9 +42,18 @@ Dashboard → **Actions → Flows → Login → Custom → +**:
 exports.onExecutePostLogin = async (event, api) => {
   const namespace = "https://hwp.blueorbit.dev"; // AUTH0_CLAIMS_NAMESPACE
   api.accessToken.setCustomClaim(`${namespace}/email`, event.user.email);
-  api.accessToken.setCustomClaim(`${namespace}/email_verified`, event.user.email_verified);
-  api.accessToken.setCustomClaim(`${namespace}/first_name`, event.user.given_name ?? null);
-  api.accessToken.setCustomClaim(`${namespace}/last_name`, event.user.family_name ?? null);
+  api.accessToken.setCustomClaim(
+    `${namespace}/email_verified`,
+    event.user.email_verified,
+  );
+  api.accessToken.setCustomClaim(
+    `${namespace}/first_name`,
+    event.user.given_name ?? null,
+  );
+  api.accessToken.setCustomClaim(
+    `${namespace}/last_name`,
+    event.user.family_name ?? null,
+  );
   // Only when the user belongs to exactly one known organization:
   // api.accessToken.setCustomClaim(`${namespace}/organization_slug`, "city-general-hospital");
 };

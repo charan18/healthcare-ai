@@ -12,12 +12,15 @@ import { apiClient } from "@/lib/api";
 import { useActiveOrganizationId } from "@/lib/organization";
 
 const VERIFICATION_BADGE: Record<string, string> = {
-  VERIFIED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  VERIFIED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
   SUBMITTED: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  UNDER_REVIEW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  UNDER_REVIEW:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   REJECTED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   DRAFT: "bg-secondary text-secondary-foreground",
-  EXPIRED: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+  EXPIRED:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
 };
 
 interface Props {
@@ -43,22 +46,34 @@ export function CredentialSection({ professionalId, canManage }: Props) {
   const credentials = useQuery({
     queryKey: ["professionals", organizationId, professionalId, "credentials"],
     queryFn: () =>
-      apiClient.professionals.listCredentials(organizationId as string, professionalId),
+      apiClient.professionals.listCredentials(
+        organizationId as string,
+        professionalId,
+      ),
     enabled: organizationId !== null,
   });
 
   const invalidate = () =>
     queryClient.invalidateQueries({
-      queryKey: ["professionals", organizationId, professionalId, "credentials"],
+      queryKey: [
+        "professionals",
+        organizationId,
+        professionalId,
+        "credentials",
+      ],
     });
 
   const add = useMutation({
     mutationFn: () =>
-      apiClient.professionals.addCredential(organizationId as string, professionalId, {
-        credentialId,
-        issuedAt: issuedAt || undefined,
-        expiresAt: expiresAt || undefined,
-      }),
+      apiClient.professionals.addCredential(
+        organizationId as string,
+        professionalId,
+        {
+          credentialId,
+          issuedAt: issuedAt || undefined,
+          expiresAt: expiresAt || undefined,
+        },
+      ),
     onSuccess: () => {
       setShowAdd(false);
       setCredentialId("");
@@ -69,7 +84,9 @@ export function CredentialSection({ professionalId, canManage }: Props) {
     },
     onError: (error) => {
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not add credential.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not add credential.",
       );
     },
   });
@@ -100,7 +117,9 @@ export function CredentialSection({ professionalId, canManage }: Props) {
       )}
 
       {credentials.data && credentials.data.length === 0 && (
-        <p className="text-sm text-muted-foreground">No credentials recorded.</p>
+        <p className="text-sm text-muted-foreground">
+          No credentials recorded.
+        </p>
       )}
 
       {credentials.data && credentials.data.length > 0 && (
@@ -121,7 +140,9 @@ export function CredentialSection({ professionalId, canManage }: Props) {
                   <tr key={cred.id} className="border-b last:border-0">
                     <td className="p-4">
                       <div className="font-medium">{cred.credentialName}</div>
-                      <div className="text-xs text-muted-foreground">{cred.credentialKey}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {cred.credentialKey}
+                      </div>
                     </td>
                     <td className="p-4">{cred.issuedAt ?? "—"}</td>
                     <td className="p-4">{cred.expiresAt ?? "—"}</td>
@@ -180,7 +201,8 @@ export function CredentialSection({ professionalId, canManage }: Props) {
                       ?.filter((c) => c.isActive)
                       .map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name}{c.category ? ` — ${c.category}` : ""}
+                          {c.name}
+                          {c.category ? ` — ${c.category}` : ""}
                         </option>
                       ))}
                   </select>
@@ -204,7 +226,9 @@ export function CredentialSection({ professionalId, canManage }: Props) {
                   />
                 </div>
               </div>
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
+              {formError && (
+                <p className="text-sm text-destructive">{formError}</p>
+              )}
               <div className="flex gap-2">
                 <Button type="submit" disabled={add.isPending}>
                   {add.isPending ? "Adding…" : "Add"}
@@ -212,7 +236,10 @@ export function CredentialSection({ professionalId, canManage }: Props) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setShowAdd(false); setFormError(null); }}
+                  onClick={() => {
+                    setShowAdd(false);
+                    setFormError(null);
+                  }}
                 >
                   Cancel
                 </Button>

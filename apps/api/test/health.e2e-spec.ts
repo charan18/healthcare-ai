@@ -34,10 +34,15 @@ describe("Health (e2e)", () => {
   const prismaFake = {
     $runCommandRaw: jest
       .fn()
-      .mockRejectedValue(new Error("Use the mongodb provider for $runCommandRaw")),
+      .mockRejectedValue(
+        new Error("Use the mongodb provider for $runCommandRaw"),
+      ),
     $queryRawUnsafe: jest.fn().mockResolvedValue([{ "?column?": 1 }]),
   };
-  const redisFake = { ping: jest.fn().mockResolvedValue("PONG"), quit: jest.fn() };
+  const redisFake = {
+    ping: jest.fn().mockResolvedValue("PONG"),
+    quit: jest.fn(),
+  };
   const loggerFake = {
     setContext: jest.fn(),
     error: jest.fn(),
@@ -90,7 +95,10 @@ describe("Health (e2e)", () => {
         TestInfrastructureModule,
       ],
       providers: [
-        { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true, transform: true }) },
+        {
+          provide: APP_PIPE,
+          useValue: new ValidationPipe({ whitelist: true, transform: true }),
+        },
         { provide: APP_FILTER, useClass: HttpExceptionFilter },
         { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
       ],

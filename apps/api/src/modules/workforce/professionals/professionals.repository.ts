@@ -27,13 +27,23 @@ export type ProfessionalWithRelations = HealthcareProfessional & {
   skills: (ProfessionalSkill & { skill: Skill })[];
   documents: Document[];
   availability: Availability | null;
-  user: { email: string; firstName: string; lastName: string; avatarUrl: string | null };
+  user: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+  };
 };
 
 export type ProfessionalSummary = HealthcareProfessional & {
   profession: Profession;
   specialty: Specialty | null;
-  user: { email: string; firstName: string; lastName: string; avatarUrl: string | null };
+  user: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+  };
   _count: {
     credentials: number;
     skills: number;
@@ -78,14 +88,27 @@ export class ProfessionalsRepository {
     });
   }
 
-  async findById(id: string, organizationId: string): Promise<ProfessionalWithRelations | null> {
+  async findById(
+    id: string,
+    organizationId: string,
+  ): Promise<ProfessionalWithRelations | null> {
     return this.prisma.healthcareProfessional.findFirst({
       where: { id, organizationId, deletedAt: null },
       include: {
         profession: true,
         specialty: true,
-        user: { select: { email: true, firstName: true, lastName: true, avatarUrl: true } },
-        registrations: { where: { deletedAt: null }, orderBy: { createdAt: "desc" } },
+        user: {
+          select: {
+            email: true,
+            firstName: true,
+            lastName: true,
+            avatarUrl: true,
+          },
+        },
+        registrations: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: "desc" },
+        },
         credentials: {
           where: { deletedAt: null },
           include: { credential: true },
@@ -96,7 +119,10 @@ export class ProfessionalsRepository {
           include: { skill: true },
           orderBy: { createdAt: "desc" },
         },
-        documents: { where: { deletedAt: null }, orderBy: { createdAt: "desc" } },
+        documents: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: "desc" },
+        },
         availability: true,
       },
     }) as Promise<ProfessionalWithRelations | null>;
@@ -136,14 +162,21 @@ export class ProfessionalsRepository {
     const where: Prisma.HealthcareProfessionalWhereInput = {
       organizationId: params.organizationId,
       deletedAt: null,
-      ...(params.professionId !== undefined ? { professionId: params.professionId } : {}),
-      ...(params.specialtyId !== undefined ? { specialtyId: params.specialtyId } : {}),
-      ...(params.employmentType !== undefined ? { employmentType: params.employmentType } : {}),
+      ...(params.professionId !== undefined
+        ? { professionId: params.professionId }
+        : {}),
+      ...(params.specialtyId !== undefined
+        ? { specialtyId: params.specialtyId }
+        : {}),
+      ...(params.employmentType !== undefined
+        ? { employmentType: params.employmentType }
+        : {}),
       ...(params.verificationStatus !== undefined
         ? { verificationStatus: params.verificationStatus }
         : {}),
       ...(params.status !== undefined ? { status: params.status } : {}),
-      ...(params.minExperienceYears !== undefined || params.maxExperienceYears !== undefined
+      ...(params.minExperienceYears !== undefined ||
+      params.maxExperienceYears !== undefined
         ? {
             experienceYears: {
               ...(params.minExperienceYears !== undefined
@@ -161,7 +194,10 @@ export class ProfessionalsRepository {
       ...(params.registrationStatus !== undefined
         ? {
             registrations: {
-              some: { verificationStatus: params.registrationStatus, deletedAt: null },
+              some: {
+                verificationStatus: params.registrationStatus,
+                deletedAt: null,
+              },
             },
           }
         : {}),
@@ -176,9 +212,24 @@ export class ProfessionalsRepository {
         ? {
             user: {
               OR: [
-                { firstName: { contains: params.search, mode: "insensitive" as const } },
-                { lastName: { contains: params.search, mode: "insensitive" as const } },
-                { email: { contains: params.search, mode: "insensitive" as const } },
+                {
+                  firstName: {
+                    contains: params.search,
+                    mode: "insensitive" as const,
+                  },
+                },
+                {
+                  lastName: {
+                    contains: params.search,
+                    mode: "insensitive" as const,
+                  },
+                },
+                {
+                  email: {
+                    contains: params.search,
+                    mode: "insensitive" as const,
+                  },
+                },
               ],
             },
           }
@@ -195,9 +246,18 @@ export class ProfessionalsRepository {
         include: {
           profession: true,
           specialty: true,
-          user: { select: { email: true, firstName: true, lastName: true, avatarUrl: true } },
+          user: {
+            select: {
+              email: true,
+              firstName: true,
+              lastName: true,
+              avatarUrl: true,
+            },
+          },
           availability: { select: { status: true } },
-          _count: { select: { credentials: true, skills: true, registrations: true } },
+          _count: {
+            select: { credentials: true, skills: true, registrations: true },
+          },
         },
       }),
     ]);
@@ -224,12 +284,22 @@ export class ProfessionalsRepository {
     return client.healthcareProfessional.update({
       where: { id },
       data: {
-        ...(data.professionId !== undefined ? { professionId: data.professionId } : {}),
-        ...(data.specialtyId !== undefined ? { specialtyId: data.specialtyId } : {}),
-        ...(data.employmentType !== undefined ? { employmentType: data.employmentType } : {}),
-        ...(data.experienceYears !== undefined ? { experienceYears: data.experienceYears } : {}),
+        ...(data.professionId !== undefined
+          ? { professionId: data.professionId }
+          : {}),
+        ...(data.specialtyId !== undefined
+          ? { specialtyId: data.specialtyId }
+          : {}),
+        ...(data.employmentType !== undefined
+          ? { employmentType: data.employmentType }
+          : {}),
+        ...(data.experienceYears !== undefined
+          ? { experienceYears: data.experienceYears }
+          : {}),
         ...(data.bio !== undefined ? { bio: data.bio } : {}),
-        ...(data.profilePhoto !== undefined ? { profilePhoto: data.profilePhoto } : {}),
+        ...(data.profilePhoto !== undefined
+          ? { profilePhoto: data.profilePhoto }
+          : {}),
         ...(data.status !== undefined ? { status: data.status } : {}),
         ...(data.verificationStatus !== undefined
           ? { verificationStatus: data.verificationStatus }

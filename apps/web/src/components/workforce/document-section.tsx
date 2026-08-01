@@ -12,12 +12,15 @@ import { apiClient } from "@/lib/api";
 import { useActiveOrganizationId } from "@/lib/organization";
 
 const VERIFICATION_BADGE: Record<string, string> = {
-  VERIFIED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  VERIFIED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
   SUBMITTED: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  UNDER_REVIEW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  UNDER_REVIEW:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   REJECTED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   DRAFT: "bg-secondary text-secondary-foreground",
-  EXPIRED: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+  EXPIRED:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
 };
 
 function formatBytes(bytes: number): string {
@@ -45,7 +48,11 @@ export function DocumentSection({ professionalId, canManage }: Props) {
 
   const documents = useQuery({
     queryKey: ["professionals", organizationId, professionalId, "documents"],
-    queryFn: () => apiClient.professionals.listDocuments(organizationId as string, professionalId),
+    queryFn: () =>
+      apiClient.professionals.listDocuments(
+        organizationId as string,
+        professionalId,
+      ),
     enabled: organizationId !== null,
   });
 
@@ -56,13 +63,17 @@ export function DocumentSection({ professionalId, canManage }: Props) {
 
   const add = useMutation({
     mutationFn: () =>
-      apiClient.professionals.addDocument(organizationId as string, professionalId, {
-        documentType,
-        name,
-        storageKey,
-        mimeType,
-        sizeBytes: parseInt(sizeBytes, 10) || 0,
-      }),
+      apiClient.professionals.addDocument(
+        organizationId as string,
+        professionalId,
+        {
+          documentType,
+          name,
+          storageKey,
+          mimeType,
+          sizeBytes: parseInt(sizeBytes, 10) || 0,
+        },
+      ),
     onSuccess: () => {
       setShowAdd(false);
       setDocumentType("");
@@ -74,13 +85,21 @@ export function DocumentSection({ professionalId, canManage }: Props) {
       void invalidate();
     },
     onError: (error) => {
-      setFormError(error instanceof ApiClientError ? error.message : "Could not add document.");
+      setFormError(
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not add document.",
+      );
     },
   });
 
   const remove = useMutation({
     mutationFn: (documentId: string) =>
-      apiClient.professionals.removeDocument(organizationId as string, professionalId, documentId),
+      apiClient.professionals.removeDocument(
+        organizationId as string,
+        professionalId,
+        documentId,
+      ),
     onSuccess: () => void invalidate(),
   });
 
@@ -92,8 +111,12 @@ export function DocumentSection({ professionalId, canManage }: Props) {
 
   return (
     <div className="space-y-4">
-      {documents.isPending && <p className="text-sm text-muted-foreground">Loading documents…</p>}
-      {documents.isError && <p className="text-sm text-destructive">Could not load documents.</p>}
+      {documents.isPending && (
+        <p className="text-sm text-muted-foreground">Loading documents…</p>
+      )}
+      {documents.isError && (
+        <p className="text-sm text-destructive">Could not load documents.</p>
+      )}
 
       {documents.data && documents.data.length === 0 && (
         <p className="text-sm text-muted-foreground">No documents recorded.</p>
@@ -118,7 +141,9 @@ export function DocumentSection({ professionalId, canManage }: Props) {
                   <tr key={doc.id} className="border-b last:border-0">
                     <td className="p-4">
                       <div className="font-medium">{doc.name}</div>
-                      <div className="font-mono text-xs text-muted-foreground">{doc.storageKey}</div>
+                      <div className="font-mono text-xs text-muted-foreground">
+                        {doc.storageKey}
+                      </div>
                     </td>
                     <td className="p-4">{doc.documentType}</td>
                     <td className="p-4 text-xs">{doc.mimeType}</td>
@@ -217,7 +242,9 @@ export function DocumentSection({ professionalId, canManage }: Props) {
                   />
                 </div>
               </div>
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
+              {formError && (
+                <p className="text-sm text-destructive">{formError}</p>
+              )}
               <div className="flex gap-2">
                 <Button type="submit" disabled={add.isPending}>
                   {add.isPending ? "Adding…" : "Add"}
@@ -225,7 +252,10 @@ export function DocumentSection({ professionalId, canManage }: Props) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setShowAdd(false); setFormError(null); }}
+                  onClick={() => {
+                    setShowAdd(false);
+                    setFormError(null);
+                  }}
                 >
                   Cancel
                 </Button>

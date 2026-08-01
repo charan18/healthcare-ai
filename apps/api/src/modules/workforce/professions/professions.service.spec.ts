@@ -1,7 +1,4 @@
-import {
-  ConflictException,
-  NotFoundException,
-} from "@nestjs/common";
+import { ConflictException, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 
 import { DOMAIN_EVENTS } from "../../../common/events/domain-events";
@@ -105,7 +102,11 @@ describe("ProfessionsService.create", () => {
 
     expect(professionsRepository.findByKey).toHaveBeenCalledWith("NURSE");
     expect(professionsRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ key: "NURSE", name: "Nurse", createdBy: ACTOR_ID }),
+      expect.objectContaining({
+        key: "NURSE",
+        name: "Nurse",
+        createdBy: ACTOR_ID,
+      }),
       expect.anything(),
     );
     expect(professionsRepository.upsertConfiguration).toHaveBeenCalledWith(
@@ -159,7 +160,10 @@ describe("ProfessionsService.create", () => {
   it("does not call syncDefaultCredentials when defaultCredentialIds is empty", async () => {
     const { service, professionsRepository } = build();
 
-    await service.create({ key: "PHYSIO", name: "Physiotherapist", defaultCredentialIds: [] }, ACTOR_ID);
+    await service.create(
+      { key: "PHYSIO", name: "Physiotherapist", defaultCredentialIds: [] },
+      ACTOR_ID,
+    );
 
     expect(professionsRepository.syncDefaultCredentials).not.toHaveBeenCalled();
   });
@@ -193,10 +197,13 @@ describe("ProfessionsService.create", () => {
   });
 
   it("re-wraps a Prisma P2002 error as ConflictException", async () => {
-    const p2002 = new Prisma.PrismaClientKnownRequestError("unique constraint", {
-      code: "P2002",
-      clientVersion: "5.0.0",
-    });
+    const p2002 = new Prisma.PrismaClientKnownRequestError(
+      "unique constraint",
+      {
+        code: "P2002",
+        clientVersion: "5.0.0",
+      },
+    );
     const { service } = build({ transactionError: p2002 });
 
     await expect(
@@ -210,7 +217,9 @@ describe("ProfessionsService.update", () => {
     const { service, professionsRepository, events } = build({
       professionsRepository: {
         findById: jest.fn().mockResolvedValue(professionWithRelations()),
-        update: jest.fn().mockResolvedValue(professionRow({ name: "Senior Nurse" })),
+        update: jest
+          .fn()
+          .mockResolvedValue(professionRow({ name: "Senior Nurse" })),
       },
     });
 
@@ -285,7 +294,11 @@ describe("ProfessionsService.update", () => {
       },
     });
 
-    await service.update(PROFESSION_ID, { defaultCredentialIds: [CREDENTIAL_ID] }, ACTOR_ID);
+    await service.update(
+      PROFESSION_ID,
+      { defaultCredentialIds: [CREDENTIAL_ID] },
+      ACTOR_ID,
+    );
 
     expect(professionsRepository.syncDefaultCredentials).toHaveBeenCalledWith(
       PROFESSION_ID,
@@ -327,6 +340,8 @@ describe("ProfessionsService.findAll / findById", () => {
     const { service } = build({
       professionsRepository: { findById: jest.fn().mockResolvedValue(null) },
     });
-    await expect(service.findById("missing-id")).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.findById("missing-id")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

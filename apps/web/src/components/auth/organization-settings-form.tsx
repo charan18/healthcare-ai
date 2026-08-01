@@ -5,7 +5,13 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiClientError } from "@hwp/api-client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api";
@@ -38,7 +44,8 @@ export function OrganizationSettingsForm() {
 
   const settings = useQuery({
     queryKey: ["organization-settings", organizationId],
-    queryFn: () => apiClient.organizations.getSettings(organizationId as string),
+    queryFn: () =>
+      apiClient.organizations.getSettings(organizationId as string),
     enabled: organizationId !== null,
   });
 
@@ -69,7 +76,9 @@ export function OrganizationSettingsForm() {
     onError: (error) => {
       setFeedback(null);
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not save the settings.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not save the settings.",
       );
     },
   });
@@ -106,7 +115,8 @@ export function OrganizationSettingsForm() {
       <CardHeader>
         <CardTitle>Organization settings</CardTitle>
         <CardDescription>
-          Operational defaults for scheduling, notifications and payroll in this organization.
+          Operational defaults for scheduling, notifications and payroll in this
+          organization.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -132,7 +142,9 @@ export function OrganizationSettingsForm() {
                 pattern="[A-Z]{3}"
                 title="Three-letter ISO-4217 code, e.g. USD"
                 value={currency}
-                onChange={(event) => setCurrency(event.target.value.toUpperCase())}
+                onChange={(event) =>
+                  setCurrency(event.target.value.toUpperCase())
+                }
                 placeholder="USD"
               />
             </div>
@@ -158,13 +170,17 @@ export function OrganizationSettingsForm() {
                 <input
                   type="checkbox"
                   checked={shiftApprovalRequired}
-                  onChange={(event) => setShiftApprovalRequired(event.target.checked)}
+                  onChange={(event) =>
+                    setShiftApprovalRequired(event.target.checked)
+                  }
                 />
                 Shifts require approval before publishing
               </label>
             </div>
           </div>
-          {feedback && <p className="text-sm text-muted-foreground">{feedback}</p>}
+          {feedback && (
+            <p className="text-sm text-muted-foreground">{feedback}</p>
+          )}
           {formError && <p className="text-sm text-destructive">{formError}</p>}
           <Button type="submit" disabled={update.isPending}>
             {update.isPending ? "Saving…" : "Save settings"}

@@ -54,7 +54,10 @@ export function HealthStatus() {
           onClick={() => void query.refetch()}
           disabled={query.isFetching}
         >
-          <RefreshCw className={query.isFetching ? "animate-spin" : undefined} aria-hidden />
+          <RefreshCw
+            className={query.isFetching ? "animate-spin" : undefined}
+            aria-hidden
+          />
           Refresh
         </Button>
       </div>
@@ -62,7 +65,10 @@ export function HealthStatus() {
       {services.length > 0 && (
         <ul className="mt-6 divide-y">
           {services.map(([name, detail]) => (
-            <li key={name} className="flex items-center justify-between py-3 text-sm">
+            <li
+              key={name}
+              className="flex items-center justify-between py-3 text-sm"
+            >
               <span className="capitalize">{name}</span>
               <span
                 className={
@@ -81,7 +87,8 @@ export function HealthStatus() {
       {query.isError && (
         <p className="mt-6 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
           Could not reach the API. Verify it is running on{" "}
-          <code className="font-mono">http://localhost:4000</code> (see README → Running locally).
+          <code className="font-mono">http://localhost:4000</code> (see README →
+          Running locally).
         </p>
       )}
     </div>

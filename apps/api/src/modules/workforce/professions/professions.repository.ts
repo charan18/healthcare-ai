@@ -13,7 +13,9 @@ import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 
 export type ProfessionWithRelations = Profession & {
   configuration: ProfessionConfiguration | null;
-  defaultCredentials: (ProfessionDefaultCredential & { credential: Credential })[];
+  defaultCredentials: (ProfessionDefaultCredential & {
+    credential: Credential;
+  })[];
   defaultSkills: (ProfessionDefaultSkill & { skill: Skill })[];
 };
 
@@ -87,10 +89,15 @@ export class ProfessionsRepository {
     tx?: Prisma.TransactionClient,
   ): Promise<void> {
     const client = tx ?? this.prisma;
-    await client.professionDefaultCredential.deleteMany({ where: { professionId } });
+    await client.professionDefaultCredential.deleteMany({
+      where: { professionId },
+    });
     if (credentialIds.length > 0) {
       await client.professionDefaultCredential.createMany({
-        data: credentialIds.map((credentialId) => ({ professionId, credentialId })),
+        data: credentialIds.map((credentialId) => ({
+          professionId,
+          credentialId,
+        })),
         skipDuplicates: true,
       });
     }
@@ -148,7 +155,9 @@ export class ProfessionsRepository {
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.description !== undefined
+          ? { description: data.description }
+          : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         updatedBy: data.updatedBy ?? null,
       },

@@ -3,7 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { useActiveOrganizationId } from "@/lib/organization";
 
@@ -12,7 +18,8 @@ export function WorkforceDashboard() {
 
   const professionals = useQuery({
     queryKey: ["professionals", organizationId, "list"],
-    queryFn: () => apiClient.professionals.list(organizationId as string, { pageSize: 1 }),
+    queryFn: () =>
+      apiClient.professionals.list(organizationId as string, { pageSize: 1 }),
     enabled: organizationId !== null,
   });
 
@@ -87,7 +94,11 @@ export function WorkforceDashboard() {
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">
-                {stat.isPending ? <span className="text-muted-foreground">—</span> : (stat.value ?? 0)}
+                {stat.isPending ? (
+                  <span className="text-muted-foreground">—</span>
+                ) : (
+                  (stat.value ?? 0)
+                )}
               </p>
             </CardContent>
           </Card>
@@ -98,7 +109,9 @@ export function WorkforceDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Professionals</CardTitle>
-            <CardDescription>Browse and manage healthcare professional profiles.</CardDescription>
+            <CardDescription>
+              Browse and manage healthcare professional profiles.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Link
@@ -113,20 +126,30 @@ export function WorkforceDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Profession Catalog</CardTitle>
-            <CardDescription>Professions, specialties, and registration authorities.</CardDescription>
+            <CardDescription>
+              Professions, specialties, and registration authorities.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Managed via API — catalog admin coming in a future sprint.</p>
+            <p className="text-sm text-muted-foreground">
+              Managed via API — catalog admin coming in a future sprint.
+            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Credential &amp; Skill Catalog</CardTitle>
-            <CardDescription>Shared credentials and skills across the platform.</CardDescription>
+            <CardTitle className="text-base">
+              Credential &amp; Skill Catalog
+            </CardTitle>
+            <CardDescription>
+              Shared credentials and skills across the platform.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Managed via API — catalog admin coming in a future sprint.</p>
+            <p className="text-sm text-muted-foreground">
+              Managed via API — catalog admin coming in a future sprint.
+            </p>
           </CardContent>
         </Card>
       </div>

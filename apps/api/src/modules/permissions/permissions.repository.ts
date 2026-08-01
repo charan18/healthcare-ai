@@ -24,12 +24,17 @@ export class PermissionsRepository {
   }
 
   /** Full catalog (roles/permissions listing endpoints). */
-  async findAll(): Promise<{ key: PermissionKey; description: string | null }[]> {
+  async findAll(): Promise<
+    { key: PermissionKey; description: string | null }[]
+  > {
     const rows = await this.prisma.permission.findMany({
       where: { deletedAt: null },
       select: { key: true, description: true },
       orderBy: { key: "asc" },
     });
-    return rows.map((row) => ({ key: row.key as PermissionKey, description: row.description }));
+    return rows.map((row) => ({
+      key: row.key as PermissionKey,
+      description: row.description,
+    }));
   }
 }

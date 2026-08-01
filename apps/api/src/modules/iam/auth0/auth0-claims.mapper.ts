@@ -30,7 +30,8 @@ export class Auth0ClaimsMapper {
     }
 
     const email =
-      this.stringClaim(payload, "email") ?? this.stringClaim(payload, this.namespaced("email"));
+      this.stringClaim(payload, "email") ??
+      this.stringClaim(payload, this.namespaced("email"));
     if (!email) {
       throw new UnauthorizedException("Token is missing the email claim");
     }
@@ -56,7 +57,8 @@ export class Auth0ClaimsMapper {
         (nameRest.length > 0 ? nameRest.join(" ") : null),
       phone: this.stringClaim(payload, "phone_number") ?? null,
       avatarUrl: this.stringClaim(payload, "picture") ?? null,
-      organizationSlug: this.stringClaim(payload, this.namespaced("organization_slug")) ?? null,
+      organizationSlug:
+        this.stringClaim(payload, this.namespaced("organization_slug")) ?? null,
     };
   }
 

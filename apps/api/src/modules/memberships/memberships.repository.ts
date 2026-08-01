@@ -21,10 +21,14 @@ const memberInclude = {
 } satisfies Prisma.MembershipInclude;
 
 /** Membership with organization + all role permissions (context resolution). */
-export type MembershipRecord = Prisma.MembershipGetPayload<{ include: typeof contextInclude }>;
+export type MembershipRecord = Prisma.MembershipGetPayload<{
+  include: typeof contextInclude;
+}>;
 
 /** Membership with the user profile + roles attached (member administration). */
-export type MemberRecord = Prisma.MembershipGetPayload<{ include: typeof memberInclude }>;
+export type MemberRecord = Prisma.MembershipGetPayload<{
+  include: typeof memberInclude;
+}>;
 
 @Injectable()
 export class MembershipsRepository {
@@ -65,7 +69,9 @@ export class MembershipsRepository {
     });
   }
 
-  async findByInvitationTokenHash(tokenHash: string): Promise<MemberRecord | null> {
+  async findByInvitationTokenHash(
+    tokenHash: string,
+  ): Promise<MemberRecord | null> {
     return this.prisma.membership.findFirst({
       where: { invitationTokenHash: tokenHash, deletedAt: null },
       include: memberInclude,
@@ -88,9 +94,21 @@ export class MembershipsRepository {
       ...(params.search !== undefined
         ? {
             OR: [
-              { user: { email: { contains: params.search, mode: "insensitive" } } },
-              { user: { firstName: { contains: params.search, mode: "insensitive" } } },
-              { user: { lastName: { contains: params.search, mode: "insensitive" } } },
+              {
+                user: {
+                  email: { contains: params.search, mode: "insensitive" },
+                },
+              },
+              {
+                user: {
+                  firstName: { contains: params.search, mode: "insensitive" },
+                },
+              },
+              {
+                user: {
+                  lastName: { contains: params.search, mode: "insensitive" },
+                },
+              },
             ],
           }
         : {}),
@@ -108,7 +126,10 @@ export class MembershipsRepository {
   }
 
   /** ACTIVE memberships holding a given role — last-admin protection. */
-  async countActiveMembershipsWithRole(organizationId: string, roleKey: RoleKey): Promise<number> {
+  async countActiveMembershipsWithRole(
+    organizationId: string,
+    roleKey: RoleKey,
+  ): Promise<number> {
     return this.prisma.membership.count({
       where: {
         organizationId,
@@ -153,7 +174,11 @@ export class MembershipsRepository {
    * inside the caller's transaction together with the membership update
    * so a partial role set is never visible.
    */
-  async replaceRoles(id: string, roleIds: string[], tx?: Prisma.TransactionClient): Promise<void> {
+  async replaceRoles(
+    id: string,
+    roleIds: string[],
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
     const client = tx ?? this.prisma;
     await client.membershipRole.deleteMany({ where: { membershipId: id } });
     await client.membershipRole.createMany({

@@ -27,7 +27,9 @@ import { ProfessionalSkillsService } from "./professional-skills.service";
   version: "1",
 })
 export class ProfessionalSkillsController {
-  constructor(private readonly professionalSkillsService: ProfessionalSkillsService) {}
+  constructor(
+    private readonly professionalSkillsService: ProfessionalSkillsService,
+  ) {}
 
   @Post()
   @RequirePermissions("workforce.self")
@@ -53,7 +55,10 @@ export class ProfessionalSkillsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("professionalId", ParseUUIDPipe) professionalId: string,
   ): Promise<PublicProfessionalSkill[]> {
-    return this.professionalSkillsService.findAll(professionalId, context.organizationId);
+    return this.professionalSkillsService.findAll(
+      professionalId,
+      context.organizationId,
+    );
   }
 
   @Delete(":id")

@@ -122,30 +122,52 @@ export interface ApiClient {
     /** The caller's own organizations (org switcher). */
     mine: () => Promise<PublicOrganization[]>;
     /** Platform directory — SYSTEM-scope access only. */
-    directory: (params?: ListOrganizationsParams) => Promise<Paginated<PublicOrganization>>;
+    directory: (
+      params?: ListOrganizationsParams,
+    ) => Promise<Paginated<PublicOrganization>>;
     create: (input: CreateOrganizationInput) => Promise<PublicOrganization>;
     getById: (organizationId: string) => Promise<PublicOrganization>;
-    update: (organizationId: string, input: UpdateOrganizationInput) => Promise<PublicOrganization>;
+    update: (
+      organizationId: string,
+      input: UpdateOrganizationInput,
+    ) => Promise<PublicOrganization>;
     remove: (organizationId: string) => Promise<PublicOrganization>;
     /** Operational configuration (ADR-0007). */
-    getSettings: (organizationId: string) => Promise<PublicOrganizationSettings>;
+    getSettings: (
+      organizationId: string,
+    ) => Promise<PublicOrganizationSettings>;
     updateSettings: (
       organizationId: string,
       input: UpdateOrganizationSettingsInput,
     ) => Promise<PublicOrganizationSettings>;
   };
   members: {
-    list: (organizationId: string, params?: ListMembersParams) => Promise<Paginated<PublicMember>>;
-    invite: (organizationId: string, input: InviteMemberInput) => Promise<CreatedInvitation>;
+    list: (
+      organizationId: string,
+      params?: ListMembersParams,
+    ) => Promise<Paginated<PublicMember>>;
+    invite: (
+      organizationId: string,
+      input: InviteMemberInput,
+    ) => Promise<CreatedInvitation>;
     /** Replaces the complete role set of a membership (ADR-0007). */
     setRoles: (
       organizationId: string,
       membershipId: string,
       roles: RoleKey[],
     ) => Promise<PublicMember>;
-    deactivate: (organizationId: string, membershipId: string) => Promise<PublicMember>;
-    reactivate: (organizationId: string, membershipId: string) => Promise<PublicMember>;
-    remove: (organizationId: string, membershipId: string) => Promise<{ membershipId: string }>;
+    deactivate: (
+      organizationId: string,
+      membershipId: string,
+    ) => Promise<PublicMember>;
+    reactivate: (
+      organizationId: string,
+      membershipId: string,
+    ) => Promise<PublicMember>;
+    remove: (
+      organizationId: string,
+      membershipId: string,
+    ) => Promise<{ membershipId: string }>;
   };
   invitations: {
     /** Public — the token is the bearer secret. */
@@ -160,36 +182,50 @@ export interface ApiClient {
     list: () => Promise<PublicProfession[]>;
     getById: (id: string) => Promise<PublicProfession>;
     create: (input: CreateProfessionInput) => Promise<PublicProfession>;
-    update: (id: string, input: UpdateProfessionInput) => Promise<PublicProfession>;
-    remove: (id: string) => Promise<PublicProfession>;
+    update: (
+      id: string,
+      input: UpdateProfessionInput,
+    ) => Promise<PublicProfession>;
+    remove: (id: string) => Promise<void>;
   };
   registrationAuthorities: {
     list: () => Promise<PublicRegistrationAuthority[]>;
     getById: (id: string) => Promise<PublicRegistrationAuthority>;
-    create: (input: CreateRegistrationAuthorityInput) => Promise<PublicRegistrationAuthority>;
-    update: (id: string, input: UpdateRegistrationAuthorityInput) => Promise<PublicRegistrationAuthority>;
-    remove: (id: string) => Promise<PublicRegistrationAuthority>;
+    create: (
+      input: CreateRegistrationAuthorityInput,
+    ) => Promise<PublicRegistrationAuthority>;
+    update: (
+      id: string,
+      input: UpdateRegistrationAuthorityInput,
+    ) => Promise<PublicRegistrationAuthority>;
+    remove: (id: string) => Promise<void>;
   };
   specialties: {
     list: () => Promise<PublicSpecialty[]>;
     getById: (id: string) => Promise<PublicSpecialty>;
     create: (input: CreateSpecialtyInput) => Promise<PublicSpecialty>;
-    update: (id: string, input: UpdateSpecialtyInput) => Promise<PublicSpecialty>;
-    remove: (id: string) => Promise<PublicSpecialty>;
+    update: (
+      id: string,
+      input: UpdateSpecialtyInput,
+    ) => Promise<PublicSpecialty>;
+    remove: (id: string) => Promise<void>;
   };
   credentials: {
     list: () => Promise<PublicCredential[]>;
     getById: (id: string) => Promise<PublicCredential>;
     create: (input: CreateCredentialInput) => Promise<PublicCredential>;
-    update: (id: string, input: UpdateCredentialInput) => Promise<PublicCredential>;
-    remove: (id: string) => Promise<PublicCredential>;
+    update: (
+      id: string,
+      input: UpdateCredentialInput,
+    ) => Promise<PublicCredential>;
+    remove: (id: string) => Promise<void>;
   };
   skills: {
     list: () => Promise<PublicSkill[]>;
     getById: (id: string) => Promise<PublicSkill>;
     create: (input: CreateSkillInput) => Promise<PublicSkill>;
     update: (id: string, input: UpdateSkillInput) => Promise<PublicSkill>;
-    remove: (id: string) => Promise<PublicSkill>;
+    remove: (id: string) => Promise<void>;
   };
   professionals: {
     list: (
@@ -232,7 +268,7 @@ export interface ApiClient {
       organizationId: string,
       professionalId: string,
       registrationId: string,
-    ) => Promise<PublicRegistration>;
+    ) => Promise<void>;
     approveRegistration: (
       organizationId: string,
       professionalId: string,
@@ -256,7 +292,7 @@ export interface ApiClient {
       organizationId: string,
       professionalId: string,
       credentialLinkId: string,
-    ) => Promise<PublicProfessionalCredential>;
+    ) => Promise<void>;
     listSkills: (
       organizationId: string,
       professionalId: string,
@@ -270,7 +306,7 @@ export interface ApiClient {
       organizationId: string,
       professionalId: string,
       skillLinkId: string,
-    ) => Promise<PublicProfessionalSkill>;
+    ) => Promise<void>;
     listDocuments: (
       organizationId: string,
       professionalId: string,
@@ -284,7 +320,7 @@ export interface ApiClient {
       organizationId: string,
       professionalId: string,
       documentId: string,
-    ) => Promise<PublicDocument>;
+    ) => Promise<void>;
     getAvailability: (
       organizationId: string,
       professionalId: string,
@@ -314,7 +350,8 @@ function defaultRequestId(): string {
   // `crypto.randomUUID` exists in browsers, Node ≥ 19 and React Native
   // (with a polyfill); typed structurally so this package stays
   // environment-agnostic and compiles under any lib configuration.
-  const cryptoApi = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  const cryptoApi = (globalThis as { crypto?: { randomUUID?: () => string } })
+    .crypto;
   if (typeof cryptoApi?.randomUUID === "function") {
     return cryptoApi.randomUUID();
   }
@@ -337,7 +374,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   });
 
   http.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-    config.headers["x-request-id"] = (options.createRequestId ?? defaultRequestId)();
+    config.headers["x-request-id"] = (
+      options.createRequestId ?? defaultRequestId
+    )();
     const token = (await options.getAccessToken?.()) ?? null;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -371,6 +410,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     return response.data.data;
   }
 
+  async function unwrapVoid(config: AxiosRequestConfig): Promise<void> {
+    await http.request(config);
+  }
+
   return {
     http,
     health: {
@@ -378,13 +421,27 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     },
     users: {
       me: () => unwrap<PublicUser>({ method: "GET", url: "/v1/users/me" }),
-      list: (params) => unwrap<Paginated<PublicUser>>({ method: "GET", url: "/v1/users", params }),
-      getById: (id) => unwrap<PublicUser>({ method: "GET", url: `/v1/users/${id}` }),
+      list: (params) =>
+        unwrap<Paginated<PublicUser>>({
+          method: "GET",
+          url: "/v1/users",
+          params,
+        }),
+      getById: (id) =>
+        unwrap<PublicUser>({ method: "GET", url: `/v1/users/${id}` }),
       update: (id, input) =>
-        unwrap<PublicUser>({ method: "PATCH", url: `/v1/users/${id}`, data: input }),
+        unwrap<PublicUser>({
+          method: "PATCH",
+          url: `/v1/users/${id}`,
+          data: input,
+        }),
     },
     organizations: {
-      mine: () => unwrap<PublicOrganization[]>({ method: "GET", url: "/v1/organizations" }),
+      mine: () =>
+        unwrap<PublicOrganization[]>({
+          method: "GET",
+          url: "/v1/organizations",
+        }),
       directory: (params) =>
         unwrap<Paginated<PublicOrganization>>({
           method: "GET",
@@ -392,7 +449,11 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           params: { ...params, scope: "all" },
         }),
       create: (input) =>
-        unwrap<PublicOrganization>({ method: "POST", url: "/v1/organizations", data: input }),
+        unwrap<PublicOrganization>({
+          method: "POST",
+          url: "/v1/organizations",
+          data: input,
+        }),
       getById: (organizationId) =>
         unwrap<PublicOrganization>({
           method: "GET",
@@ -472,17 +533,34 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     },
     roles: {
       list: () => unwrap<PublicRole[]>({ method: "GET", url: "/v1/roles" }),
-      permissions: () => unwrap<PublicPermission[]>({ method: "GET", url: "/v1/permissions" }),
+      permissions: () =>
+        unwrap<PublicPermission[]>({ method: "GET", url: "/v1/permissions" }),
     },
     professions: {
-      list: () => unwrap<PublicProfession[]>({ method: "GET", url: "/v1/professions" }),
-      getById: (id) => unwrap<PublicProfession>({ method: "GET", url: `/v1/professions/${id}` }),
+      list: () =>
+        unwrap<PublicProfession[]>({ method: "GET", url: "/v1/professions" }),
+      getById: (id) =>
+        unwrap<PublicProfession>({
+          method: "GET",
+          url: `/v1/professions/${id}`,
+        }),
       create: (input) =>
-        unwrap<PublicProfession>({ method: "POST", url: "/v1/professions", data: input }),
+        unwrap<PublicProfession>({
+          method: "POST",
+          url: "/v1/professions",
+          data: input,
+        }),
       update: (id, input) =>
-        unwrap<PublicProfession>({ method: "PATCH", url: `/v1/professions/${id}`, data: input }),
+        unwrap<PublicProfession>({
+          method: "PATCH",
+          url: `/v1/professions/${id}`,
+          data: input,
+        }),
       remove: (id) =>
-        unwrap<PublicProfession>({ method: "DELETE", url: `/v1/professions/${id}` }),
+        unwrapVoid({
+          method: "DELETE",
+          url: `/v1/professions/${id}`,
+        }),
     },
     registrationAuthorities: {
       list: () =>
@@ -508,37 +586,76 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           data: input,
         }),
       remove: (id) =>
-        unwrap<PublicRegistrationAuthority>({
+        unwrapVoid({
           method: "DELETE",
           url: `/v1/registration-authorities/${id}`,
         }),
     },
     specialties: {
-      list: () => unwrap<PublicSpecialty[]>({ method: "GET", url: "/v1/specialties" }),
-      getById: (id) => unwrap<PublicSpecialty>({ method: "GET", url: `/v1/specialties/${id}` }),
+      list: () =>
+        unwrap<PublicSpecialty[]>({ method: "GET", url: "/v1/specialties" }),
+      getById: (id) =>
+        unwrap<PublicSpecialty>({
+          method: "GET",
+          url: `/v1/specialties/${id}`,
+        }),
       create: (input) =>
-        unwrap<PublicSpecialty>({ method: "POST", url: "/v1/specialties", data: input }),
+        unwrap<PublicSpecialty>({
+          method: "POST",
+          url: "/v1/specialties",
+          data: input,
+        }),
       update: (id, input) =>
-        unwrap<PublicSpecialty>({ method: "PATCH", url: `/v1/specialties/${id}`, data: input }),
-      remove: (id) => unwrap<PublicSpecialty>({ method: "DELETE", url: `/v1/specialties/${id}` }),
+        unwrap<PublicSpecialty>({
+          method: "PATCH",
+          url: `/v1/specialties/${id}`,
+          data: input,
+        }),
+      remove: (id) =>
+        unwrapVoid({
+          method: "DELETE",
+          url: `/v1/specialties/${id}`,
+        }),
     },
     credentials: {
-      list: () => unwrap<PublicCredential[]>({ method: "GET", url: "/v1/credentials" }),
-      getById: (id) => unwrap<PublicCredential>({ method: "GET", url: `/v1/credentials/${id}` }),
+      list: () =>
+        unwrap<PublicCredential[]>({ method: "GET", url: "/v1/credentials" }),
+      getById: (id) =>
+        unwrap<PublicCredential>({
+          method: "GET",
+          url: `/v1/credentials/${id}`,
+        }),
       create: (input) =>
-        unwrap<PublicCredential>({ method: "POST", url: "/v1/credentials", data: input }),
+        unwrap<PublicCredential>({
+          method: "POST",
+          url: "/v1/credentials",
+          data: input,
+        }),
       update: (id, input) =>
-        unwrap<PublicCredential>({ method: "PATCH", url: `/v1/credentials/${id}`, data: input }),
+        unwrap<PublicCredential>({
+          method: "PATCH",
+          url: `/v1/credentials/${id}`,
+          data: input,
+        }),
       remove: (id) =>
-        unwrap<PublicCredential>({ method: "DELETE", url: `/v1/credentials/${id}` }),
+        unwrapVoid({
+          method: "DELETE",
+          url: `/v1/credentials/${id}`,
+        }),
     },
     skills: {
       list: () => unwrap<PublicSkill[]>({ method: "GET", url: "/v1/skills" }),
-      getById: (id) => unwrap<PublicSkill>({ method: "GET", url: `/v1/skills/${id}` }),
-      create: (input) => unwrap<PublicSkill>({ method: "POST", url: "/v1/skills", data: input }),
+      getById: (id) =>
+        unwrap<PublicSkill>({ method: "GET", url: `/v1/skills/${id}` }),
+      create: (input) =>
+        unwrap<PublicSkill>({ method: "POST", url: "/v1/skills", data: input }),
       update: (id, input) =>
-        unwrap<PublicSkill>({ method: "PATCH", url: `/v1/skills/${id}`, data: input }),
-      remove: (id) => unwrap<PublicSkill>({ method: "DELETE", url: `/v1/skills/${id}` }),
+        unwrap<PublicSkill>({
+          method: "PATCH",
+          url: `/v1/skills/${id}`,
+          data: input,
+        }),
+      remove: (id) => unwrapVoid({ method: "DELETE", url: `/v1/skills/${id}` }),
     },
     professionals: {
       list: (organizationId, params) =>
@@ -580,14 +697,19 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           url: `/v1/organizations/${organizationId}/professionals/${professionalId}/registrations`,
           data: input,
         }),
-      updateRegistration: (organizationId, professionalId, registrationId, input) =>
+      updateRegistration: (
+        organizationId,
+        professionalId,
+        registrationId,
+        input,
+      ) =>
         unwrap<PublicRegistration>({
           method: "PATCH",
           url: `/v1/organizations/${organizationId}/professionals/${professionalId}/registrations/${registrationId}`,
           data: input,
         }),
       removeRegistration: (organizationId, professionalId, registrationId) =>
-        unwrap<PublicRegistration>({
+        unwrapVoid({
           method: "DELETE",
           url: `/v1/organizations/${organizationId}/professionals/${professionalId}/registrations/${registrationId}`,
         }),
@@ -613,7 +735,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           data: input,
         }),
       removeCredential: (organizationId, professionalId, credentialLinkId) =>
-        unwrap<PublicProfessionalCredential>({
+        unwrapVoid({
           method: "DELETE",
           url: `/v1/organizations/${organizationId}/professionals/${professionalId}/credentials/${credentialLinkId}`,
         }),
@@ -629,7 +751,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           data: input,
         }),
       removeSkill: (organizationId, professionalId, skillLinkId) =>
-        unwrap<PublicProfessionalSkill>({
+        unwrapVoid({
           method: "DELETE",
           url: `/v1/organizations/${organizationId}/professionals/${professionalId}/skills/${skillLinkId}`,
         }),
@@ -645,7 +767,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           data: input,
         }),
       removeDocument: (organizationId, professionalId, documentId) =>
-        unwrap<PublicDocument>({
+        unwrapVoid({
           method: "DELETE",
           url: `/v1/organizations/${organizationId}/professionals/${professionalId}/documents/${documentId}`,
         }),

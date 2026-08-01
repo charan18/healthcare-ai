@@ -59,18 +59,18 @@ Every business mutation publishes exactly one event **after it
 commits**, through the `DomainEventBus` port
 (`DOMAIN_EVENT_BUS` symbol). The initial catalog:
 
-| Event                          | Published when                          |
-| ------------------------------ | --------------------------------------- |
-| `organization.created`         | Organization founded/provisioned        |
-| `organization.updated`         | Profile changed (changed fields listed) |
-| `organization.deactivated`     | Soft delete                             |
-| `organization.settings_updated`| Settings changed                        |
-| `member.invited`               | Invitation created/renewed              |
-| `member.invitation_accepted`   | Membership activated via token          |
-| `member.roles_changed`         | Role set replaced (added/removed diff)  |
-| `member.deactivated`           | Membership suspended                    |
-| `member.reactivated`           | Membership reactivated                  |
-| `member.removed`               | Membership soft-deleted                 |
+| Event                           | Published when                          |
+| ------------------------------- | --------------------------------------- |
+| `organization.created`          | Organization founded/provisioned        |
+| `organization.updated`          | Profile changed (changed fields listed) |
+| `organization.deactivated`      | Soft delete                             |
+| `organization.settings_updated` | Settings changed                        |
+| `member.invited`                | Invitation created/renewed              |
+| `member.invitation_accepted`    | Membership activated via token          |
+| `member.roles_changed`          | Role set replaced (added/removed diff)  |
+| `member.deactivated`            | Membership suspended                    |
+| `member.reactivated`            | Membership reactivated                  |
+| `member.removed`                | Membership soft-deleted                 |
 
 The envelope is canonical and transport-agnostic:
 `{ name, occurredAt, actorId, organizationId, targetType, targetId,
@@ -142,7 +142,7 @@ inherits the whole catalog). Timezone validation uses the IANA database
 ## Consequences
 
 - Public contracts pluralize: `PublicMember.roles`, `MembershipSummary.
-  roles` are `RoleKey[]`; invitation payloads keep the singular `role`
+roles` are `RoleKey[]`; invitation payloads keep the singular `role`
   (exactly one initial role). The web members table edits role sets
   per row with an explicit save.
 - Permission evaluation stays per-request and role-keyed in Redis;

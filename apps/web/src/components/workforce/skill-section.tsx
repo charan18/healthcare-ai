@@ -30,7 +30,11 @@ export function SkillSection({ professionalId, canManage }: Props) {
 
   const skills = useQuery({
     queryKey: ["professionals", organizationId, professionalId, "skills"],
-    queryFn: () => apiClient.professionals.listSkills(organizationId as string, professionalId),
+    queryFn: () =>
+      apiClient.professionals.listSkills(
+        organizationId as string,
+        professionalId,
+      ),
     enabled: organizationId !== null,
   });
 
@@ -43,7 +47,11 @@ export function SkillSection({ professionalId, canManage }: Props) {
 
   const add = useMutation({
     mutationFn: () =>
-      apiClient.professionals.addSkill(organizationId as string, professionalId, { skillId }),
+      apiClient.professionals.addSkill(
+        organizationId as string,
+        professionalId,
+        { skillId },
+      ),
     onSuccess: () => {
       setShowAdd(false);
       setSkillId("");
@@ -51,13 +59,21 @@ export function SkillSection({ professionalId, canManage }: Props) {
       void invalidate();
     },
     onError: (error) => {
-      setFormError(error instanceof ApiClientError ? error.message : "Could not add skill.");
+      setFormError(
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not add skill.",
+      );
     },
   });
 
   const remove = useMutation({
     mutationFn: (skillLinkId: string) =>
-      apiClient.professionals.removeSkill(organizationId as string, professionalId, skillLinkId),
+      apiClient.professionals.removeSkill(
+        organizationId as string,
+        professionalId,
+        skillLinkId,
+      ),
     onSuccess: () => void invalidate(),
   });
 
@@ -69,8 +85,12 @@ export function SkillSection({ professionalId, canManage }: Props) {
 
   return (
     <div className="space-y-4">
-      {skills.isPending && <p className="text-sm text-muted-foreground">Loading skills…</p>}
-      {skills.isError && <p className="text-sm text-destructive">Could not load skills.</p>}
+      {skills.isPending && (
+        <p className="text-sm text-muted-foreground">Loading skills…</p>
+      )}
+      {skills.isError && (
+        <p className="text-sm text-destructive">Could not load skills.</p>
+      )}
 
       {skills.data && skills.data.length === 0 && (
         <p className="text-sm text-muted-foreground">No skills recorded.</p>
@@ -127,12 +147,15 @@ export function SkillSection({ professionalId, canManage }: Props) {
                     ?.filter((s) => s.isActive && !currentSkillIds.has(s.id))
                     .map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}{s.category ? ` — ${s.category}` : ""}
+                        {s.name}
+                        {s.category ? ` — ${s.category}` : ""}
                       </option>
                     ))}
                 </select>
               </div>
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
+              {formError && (
+                <p className="text-sm text-destructive">{formError}</p>
+              )}
               <div className="flex gap-2">
                 <Button type="submit" disabled={add.isPending}>
                   {add.isPending ? "Adding…" : "Add"}
@@ -140,7 +163,10 @@ export function SkillSection({ professionalId, canManage }: Props) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setShowAdd(false); setFormError(null); }}
+                  onClick={() => {
+                    setShowAdd(false);
+                    setFormError(null);
+                  }}
                 >
                   Cancel
                 </Button>

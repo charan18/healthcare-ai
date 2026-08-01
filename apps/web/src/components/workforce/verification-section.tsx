@@ -6,7 +6,13 @@ import type { PublicHealthcareProfessionalDetail } from "@hwp/types";
 import { ApiClientError } from "@hwp/api-client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api";
 import { useActiveOrganizationId } from "@/lib/organization";
@@ -26,7 +32,11 @@ interface Props {
   canVerify: boolean;
 }
 
-export function VerificationSection({ professional, canSubmit, canVerify }: Props) {
+export function VerificationSection({
+  professional,
+  canSubmit,
+  canVerify,
+}: Props) {
   const queryClient = useQueryClient();
   const organizationId = useActiveOrganizationId();
 
@@ -41,27 +51,51 @@ export function VerificationSection({ professional, canSubmit, canVerify }: Prop
 
   const submit = useMutation({
     mutationFn: () =>
-      apiClient.professionals.submitVerification(organizationId as string, professional.id),
-    onSuccess: () => { setError(null); void invalidate(); },
+      apiClient.professionals.submitVerification(
+        organizationId as string,
+        professional.id,
+      ),
+    onSuccess: () => {
+      setError(null);
+      void invalidate();
+    },
     onError: (err) => {
-      setError(err instanceof ApiClientError ? err.message : "Could not submit for verification.");
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not submit for verification.",
+      );
     },
   });
 
   const approve = useMutation({
     mutationFn: () =>
-      apiClient.professionals.approveVerification(organizationId as string, professional.id),
-    onSuccess: () => { setError(null); void invalidate(); },
+      apiClient.professionals.approveVerification(
+        organizationId as string,
+        professional.id,
+      ),
+    onSuccess: () => {
+      setError(null);
+      void invalidate();
+    },
     onError: (err) => {
-      setError(err instanceof ApiClientError ? err.message : "Could not approve verification.");
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not approve verification.",
+      );
     },
   });
 
   const reject = useMutation({
     mutationFn: () =>
-      apiClient.professionals.rejectVerification(organizationId as string, professional.id, {
-        reason: rejectReason,
-      }),
+      apiClient.professionals.rejectVerification(
+        organizationId as string,
+        professional.id,
+        {
+          reason: rejectReason,
+        },
+      ),
     onSuccess: () => {
       setShowRejectForm(false);
       setRejectReason("");
@@ -69,7 +103,11 @@ export function VerificationSection({ professional, canSubmit, canVerify }: Prop
       void invalidate();
     },
     onError: (err) => {
-      setError(err instanceof ApiClientError ? err.message : "Could not reject verification.");
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not reject verification.",
+      );
     },
   });
 
@@ -86,13 +124,17 @@ export function VerificationSection({ professional, canSubmit, canVerify }: Prop
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Verification Status</CardTitle>
-          <CardDescription>{STATUS_DESCRIPTIONS[verificationStatus] ?? verificationStatus}</CardDescription>
+          <CardDescription>
+            {STATUS_DESCRIPTIONS[verificationStatus] ?? verificationStatus}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-3 sm:grid-cols-2 text-sm">
             <div>
               <dt className="text-muted-foreground">Current Status</dt>
-              <dd className="font-medium">{verificationStatus.replace(/_/g, " ")}</dd>
+              <dd className="font-medium">
+                {verificationStatus.replace(/_/g, " ")}
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Professional Status</dt>
@@ -105,32 +147,34 @@ export function VerificationSection({ professional, canSubmit, canVerify }: Prop
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
-        {canSubmit && (verificationStatus === "DRAFT" || verificationStatus === "REJECTED" || verificationStatus === "EXPIRED") && (
-          <Button
-            onClick={() => submit.mutate()}
-            disabled={submit.isPending}
-          >
-            {submit.isPending ? "Submitting…" : "Submit for Verification"}
-          </Button>
-        )}
+        {canSubmit &&
+          (verificationStatus === "DRAFT" ||
+            verificationStatus === "REJECTED" ||
+            verificationStatus === "EXPIRED") && (
+            <Button onClick={() => submit.mutate()} disabled={submit.isPending}>
+              {submit.isPending ? "Submitting…" : "Submit for Verification"}
+            </Button>
+          )}
 
-        {canVerify && (verificationStatus === "SUBMITTED" || verificationStatus === "UNDER_REVIEW") && (
-          <>
-            <Button
-              onClick={() => approve.mutate()}
-              disabled={approve.isPending}
-            >
-              {approve.isPending ? "Approving…" : "Approve"}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setShowRejectForm(true)}
-              disabled={reject.isPending}
-            >
-              Reject
-            </Button>
-          </>
-        )}
+        {canVerify &&
+          (verificationStatus === "SUBMITTED" ||
+            verificationStatus === "UNDER_REVIEW") && (
+            <>
+              <Button
+                onClick={() => approve.mutate()}
+                disabled={approve.isPending}
+              >
+                {approve.isPending ? "Approving…" : "Approve"}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowRejectForm(true)}
+                disabled={reject.isPending}
+              >
+                Reject
+              </Button>
+            </>
+          )}
       </div>
 
       {showRejectForm && (
@@ -153,13 +197,20 @@ export function VerificationSection({ professional, canSubmit, canVerify }: Prop
                 />
               </div>
               <div className="flex gap-2">
-                <Button type="submit" variant="outline" disabled={reject.isPending}>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  disabled={reject.isPending}
+                >
                   {reject.isPending ? "Rejecting…" : "Confirm Rejection"}
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => { setShowRejectForm(false); setError(null); }}
+                  onClick={() => {
+                    setShowRejectForm(false);
+                    setError(null);
+                  }}
                 >
                   Cancel
                 </Button>

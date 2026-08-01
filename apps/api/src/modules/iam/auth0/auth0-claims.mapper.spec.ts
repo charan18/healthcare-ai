@@ -57,15 +57,22 @@ describe("Auth0ClaimsMapper", () => {
   });
 
   it("defaults emailVerified to false when the claim is absent", () => {
-    const claims = build().map({ sub: "auth0|abc123", email: "nurse@example.com" });
+    const claims = build().map({
+      sub: "auth0|abc123",
+      email: "nurse@example.com",
+    });
     expect(claims.emailVerified).toBe(false);
   });
 
   it("rejects a payload without a subject", () => {
-    expect(() => build().map({ email: "nurse@example.com" })).toThrow(UnauthorizedException);
+    expect(() => build().map({ email: "nurse@example.com" })).toThrow(
+      UnauthorizedException,
+    );
   });
 
   it("rejects a payload without an email", () => {
-    expect(() => build().map({ sub: "auth0|abc123" })).toThrow(UnauthorizedException);
+    expect(() => build().map({ sub: "auth0|abc123" })).toThrow(
+      UnauthorizedException,
+    );
   });
 });

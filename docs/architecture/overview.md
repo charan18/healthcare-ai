@@ -56,17 +56,17 @@ Errors at any point → HttpExceptionFilter (ApiErrorResponse envelope)
 
 ## Feature modules
 
-| Module | Path | Scope | Sprint |
-| --- | --- | --- | --- |
-| `IamModule` | `modules/iam` | Auth0 identity, JWT guard, auto-provisioning | 1–2 |
-| `UsersModule` | `modules/users` | User profiles | 1–2 |
-| `OrganizationsModule` | `modules/organizations` | Org CRUD, settings | 3 |
-| `MembershipsModule` | `modules/memberships` | Invitations, roles, member lifecycle | 3 |
-| `PermissionsModule` | `modules/permissions` | Permission catalog | 3 |
-| `RolesModule` | `modules/roles` | Role catalog | 3 |
-| `AuditModule` | `modules/audit` | Append-only audit trail (event-sourced) | 3 |
-| `WorkforceModule` | `modules/workforce` | Professionals, credentials, availability, verification | 4 |
-| `HealthModule` | `modules/health` | Liveness + readiness probes | 0 |
+| Module                | Path                    | Scope                                                  | Sprint |
+| --------------------- | ----------------------- | ------------------------------------------------------ | ------ |
+| `IamModule`           | `modules/iam`           | Auth0 identity, JWT guard, auto-provisioning           | 1–2    |
+| `UsersModule`         | `modules/users`         | User profiles                                          | 1–2    |
+| `OrganizationsModule` | `modules/organizations` | Org CRUD, settings                                     | 3      |
+| `MembershipsModule`   | `modules/memberships`   | Invitations, roles, member lifecycle                   | 3      |
+| `PermissionsModule`   | `modules/permissions`   | Permission catalog                                     | 3      |
+| `RolesModule`         | `modules/roles`         | Role catalog                                           | 3      |
+| `AuditModule`         | `modules/audit`         | Append-only audit trail (event-sourced)                | 3      |
+| `WorkforceModule`     | `modules/workforce`     | Professionals, credentials, availability, verification | 4      |
+| `HealthModule`        | `modules/health`        | Liveness + readiness probes                            | 0      |
 
 `WorkforceModule` is `@Global()` — `ProfessionalsRepository` and
 `ProfessionalsService` are available to future shift/attendance modules

@@ -8,7 +8,12 @@ import {
   MaxLength,
   Min,
 } from "class-validator";
-import { EMPLOYMENT_TYPES, PROFESSIONAL_STATUSES, type EmploymentType, type ProfessionalStatus } from "@hwp/types";
+import {
+  EMPLOYMENT_TYPES,
+  PROFESSIONAL_STATUSES,
+  type EmploymentType,
+  type ProfessionalStatus,
+} from "@hwp/types";
 
 export class UpdateHealthcareProfessionalDto {
   @IsOptional()

@@ -30,10 +30,12 @@ Create a `NurseModule`, `DoctorModule`, `PhysiotherapistModule`, etc., each
 with its own models, services, and controllers. Rules are hardcoded per module.
 
 **Pros:**
+
 - Straightforward mapping of domain language to code structure.
 - Maximum type safety; the compiler catches profession-specific errors.
 
 **Cons:**
+
 - Every new profession requires a schema migration + code + deployment.
 - Business rules drift over time: different teams implement the same workflow
   differently in different modules.
@@ -61,6 +63,7 @@ All healthcare professionals share a single `healthcare_professional` table with
 a `profession_id` foreign key. Services and controllers are profession-agnostic.
 
 **Pros:**
+
 - Adding a new profession is a seed/migration — no code change, no deployment.
 - Business rules are versioned with the database, not scattered across modules.
 - A single `ProfessionsService`, `ProfessionalsService`, `RegistrationsService`
@@ -70,6 +73,7 @@ a `profession_id` foreign key. Services and controllers are profession-agnostic.
   `(user_id, organization_id)` allowing one active profile per org.
 
 **Cons:**
+
 - Type system cannot catch profession-specific data errors at compile time —
   must rely on validation in services and the database.
 - Professions with truly exotic workflows (e.g. a profession that requires a
@@ -100,12 +104,14 @@ The trade-offs clearly favour data over code for this domain:
 ## Consequences
 
 ### Positive
+
 - Adding Occupational Therapist requires a 10-line seed script.
 - All profession-related services are fully tested with generic test data.
 - `WorkforceModule` can be marked `@Global()` and re-used by Shifts, Attendance,
   and Payroll modules without any profession-specific wiring.
 
 ### Negative / Mitigations
+
 - **Profession-specific workflows** that arise in future may require a
   `ProfessionWorkflowOverride` table or a strategy pattern in services; this
   is accepted as a future concern and will be evaluated when the first such
@@ -114,6 +120,7 @@ The trade-offs clearly favour data over code for this domain:
   environment; the seed script is idempotent (`upsert`) to address this.
 
 ### Neutral
+
 - The `requiresRegistration` and `requiresVerification` flags are seeded as
   `true` by default. All downstream shift assignment and payroll logic that
   needs to check these rules reads from `profession_configuration` at runtime.

@@ -43,7 +43,11 @@ export class ProfessionalsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Body() dto: CreateHealthcareProfessionalDto,
   ): Promise<PublicHealthcareProfessional> {
-    return this.professionalsService.create(context.organizationId, dto, currentUser.id);
+    return this.professionalsService.create(
+      context.organizationId,
+      dto,
+      currentUser.id,
+    );
   }
 
   @Get()
@@ -61,7 +65,10 @@ export class ProfessionalsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("professionalId", ParseUUIDPipe) professionalId: string,
   ): Promise<PublicHealthcareProfessionalDetail> {
-    return this.professionalsService.getDetail(professionalId, context.organizationId);
+    return this.professionalsService.getDetail(
+      professionalId,
+      context.organizationId,
+    );
   }
 
   @Patch(":professionalId")

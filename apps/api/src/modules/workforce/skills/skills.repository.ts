@@ -47,7 +47,9 @@ export class SkillsRepository {
   }
 
   async findManyByIds(ids: string[]): Promise<Skill[]> {
-    return this.prisma.skill.findMany({ where: { id: { in: ids }, deletedAt: null } });
+    return this.prisma.skill.findMany({
+      where: { id: { in: ids }, deletedAt: null },
+    });
   }
 
   async update(
@@ -64,7 +66,9 @@ export class SkillsRepository {
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.description !== undefined
+          ? { description: data.description }
+          : {}),
         ...(data.category !== undefined ? { category: data.category } : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         updatedBy: data.updatedBy ?? null,

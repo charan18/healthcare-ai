@@ -44,7 +44,10 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
   const availability = useQuery({
     queryKey: ["professionals", organizationId, professionalId, "availability"],
     queryFn: () =>
-      apiClient.professionals.getAvailability(organizationId as string, professionalId),
+      apiClient.professionals.getAvailability(
+        organizationId as string,
+        professionalId,
+      ),
     enabled: organizationId !== null,
   });
 
@@ -53,27 +56,44 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
       setStatus(availability.data.status);
       setPreferredShift(availability.data.preferredShift ?? "");
       setPreferredDays(availability.data.preferredDays);
-      setMaximumWeeklyHours(availability.data.maximumWeeklyHours?.toString() ?? "");
-      setMinimumNoticeHours(availability.data.minimumNoticeHours?.toString() ?? "");
+      setMaximumWeeklyHours(
+        availability.data.maximumWeeklyHours?.toString() ?? "",
+      );
+      setMinimumNoticeHours(
+        availability.data.minimumNoticeHours?.toString() ?? "",
+      );
       setNotes(availability.data.notes ?? "");
     }
   }, [availability.data]);
 
   const invalidate = () =>
     queryClient.invalidateQueries({
-      queryKey: ["professionals", organizationId, professionalId, "availability"],
+      queryKey: [
+        "professionals",
+        organizationId,
+        professionalId,
+        "availability",
+      ],
     });
 
   const upsert = useMutation({
     mutationFn: () =>
-      apiClient.professionals.upsertAvailability(organizationId as string, professionalId, {
-        status,
-        preferredShift: preferredShift || null,
-        preferredDays,
-        maximumWeeklyHours: maximumWeeklyHours ? parseInt(maximumWeeklyHours, 10) : null,
-        minimumNoticeHours: minimumNoticeHours ? parseInt(minimumNoticeHours, 10) : null,
-        notes: notes || null,
-      }),
+      apiClient.professionals.upsertAvailability(
+        organizationId as string,
+        professionalId,
+        {
+          status,
+          preferredShift: preferredShift || null,
+          preferredDays,
+          maximumWeeklyHours: maximumWeeklyHours
+            ? parseInt(maximumWeeklyHours, 10)
+            : null,
+          minimumNoticeHours: minimumNoticeHours
+            ? parseInt(minimumNoticeHours, 10)
+            : null,
+          notes: notes || null,
+        },
+      ),
     onSuccess: () => {
       setEditing(false);
       setFormError(null);
@@ -81,7 +101,9 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
     },
     onError: (error) => {
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not save availability.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not save availability.",
       );
     },
   });
@@ -99,17 +121,23 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
   };
 
   if (availability.isPending) {
-    return <p className="text-sm text-muted-foreground">Loading availability…</p>;
+    return (
+      <p className="text-sm text-muted-foreground">Loading availability…</p>
+    );
   }
 
   if (availability.isError) {
-    return <p className="text-sm text-destructive">Could not load availability.</p>;
+    return (
+      <p className="text-sm text-destructive">Could not load availability.</p>
+    );
   }
 
   if (!availability.data && !editing) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">No availability preferences recorded.</p>
+        <p className="text-sm text-muted-foreground">
+          No availability preferences recorded.
+        </p>
         {canManage && (
           <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
             Set Availability
@@ -128,7 +156,9 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
             <dl className="grid gap-3 sm:grid-cols-2 text-sm">
               <div>
                 <dt className="text-muted-foreground">Status</dt>
-                <dd className="font-medium">{data.status.replace(/_/g, " ")}</dd>
+                <dd className="font-medium">
+                  {data.status.replace(/_/g, " ")}
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Preferred Shift</dt>
@@ -139,7 +169,10 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
                 <dd className="font-medium">
                   {data.preferredDays.length > 0
                     ? data.preferredDays
-                        .map((d) => WEEKDAYS.find((w) => w.value === d)?.label ?? d)
+                        .map(
+                          (d) =>
+                            WEEKDAYS.find((w) => w.value === d)?.label ?? d,
+                        )
                         .join(", ")
                     : "—"}
                 </dd>
@@ -147,13 +180,17 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
               <div>
                 <dt className="text-muted-foreground">Max Weekly Hours</dt>
                 <dd className="font-medium">
-                  {data.maximumWeeklyHours !== null ? `${data.maximumWeeklyHours}h` : "—"}
+                  {data.maximumWeeklyHours !== null
+                    ? `${data.maximumWeeklyHours}h`
+                    : "—"}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Min Notice</dt>
                 <dd className="font-medium">
-                  {data.minimumNoticeHours !== null ? `${data.minimumNoticeHours}h` : "—"}
+                  {data.minimumNoticeHours !== null
+                    ? `${data.minimumNoticeHours}h`
+                    : "—"}
                 </dd>
               </div>
               {data.notes && (
@@ -191,10 +228,14 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
                 required
                 className="h-9 w-full rounded-md border bg-background px-2 text-sm"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as AvailabilityStatus)}
+                onChange={(e) =>
+                  setStatus(e.target.value as AvailabilityStatus)
+                }
               >
                 {AVAILABILITY_STATUSES.map((s) => (
-                  <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+                  <option key={s} value={s}>
+                    {s.replace(/_/g, " ")}
+                  </option>
                 ))}
               </select>
             </div>
@@ -234,7 +275,10 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
             <Label>Preferred Days</Label>
             <div className="flex flex-wrap gap-2">
               {WEEKDAYS.map((day) => (
-                <label key={day.value} className="flex cursor-pointer items-center gap-1.5 text-sm">
+                <label
+                  key={day.value}
+                  className="flex cursor-pointer items-center gap-1.5 text-sm"
+                >
                   <input
                     type="checkbox"
                     checked={preferredDays.includes(day.value)}
@@ -266,7 +310,10 @@ export function AvailabilitySection({ professionalId, canManage }: Props) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => { setEditing(false); setFormError(null); }}
+              onClick={() => {
+                setEditing(false);
+                setFormError(null);
+              }}
             >
               Cancel
             </Button>

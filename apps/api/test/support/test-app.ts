@@ -141,7 +141,10 @@ export async function buildTestApp(
       { provide: APP_GUARD, useClass: OrganizationContextGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
       { provide: APP_GUARD, useClass: RolesGuard },
-      { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true, transform: true }) },
+      {
+        provide: APP_PIPE,
+        useValue: new ValidationPipe({ whitelist: true, transform: true }),
+      },
       { provide: APP_FILTER, useClass: HttpExceptionFilter },
       { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
     ],

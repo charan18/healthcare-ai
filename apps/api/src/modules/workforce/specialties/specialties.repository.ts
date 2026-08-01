@@ -57,7 +57,9 @@ export class SpecialtiesRepository {
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.description !== undefined
+          ? { description: data.description }
+          : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         updatedBy: data.updatedBy ?? null,
       },

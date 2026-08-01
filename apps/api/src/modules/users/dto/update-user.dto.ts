@@ -1,4 +1,11 @@
-import { IsEnum, IsOptional, IsPhoneNumber, IsString, MaxLength, MinLength } from "class-validator";
+import {
+  IsEnum,
+  IsOptional,
+  IsPhoneNumber,
+  IsString,
+  MaxLength,
+  MinLength,
+} from "class-validator";
 import { UserStatus } from "@prisma/client";
 
 export class UpdateUserDto {

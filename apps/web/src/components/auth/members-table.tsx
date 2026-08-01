@@ -6,7 +6,13 @@ import type { PublicMember, RoleKey } from "@hwp/types";
 import { ROLE_KEYS } from "@hwp/types";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api";
@@ -32,23 +38,35 @@ export function MembersTable() {
   const queryClient = useQueryClient();
   const organizationId = useActiveOrganizationId();
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<RoleKey>(ROLE_KEYS.HEALTHCARE_PROFESSIONAL);
+  const [inviteRole, setInviteRole] = useState<RoleKey>(
+    ROLE_KEYS.HEALTHCARE_PROFESSIONAL,
+  );
   const [invitationLink, setInvitationLink] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [editingMembershipId, setEditingMembershipId] = useState<string | null>(null);
+  const [editingMembershipId, setEditingMembershipId] = useState<string | null>(
+    null,
+  );
   const [draftRoles, setDraftRoles] = useState<RoleKey[]>([]);
 
   const members = useQuery({
     queryKey: ["members", organizationId],
-    queryFn: () => apiClient.members.list(organizationId as string, { page: 1, pageSize: 50 }),
+    queryFn: () =>
+      apiClient.members.list(organizationId as string, {
+        page: 1,
+        pageSize: 50,
+      }),
     enabled: organizationId !== null,
   });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["members", organizationId] });
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ["members", organizationId] });
 
   const invite = useMutation({
     mutationFn: () =>
-      apiClient.members.invite(organizationId as string, { email: inviteEmail, role: inviteRole }),
+      apiClient.members.invite(organizationId as string, {
+        email: inviteEmail,
+        role: inviteRole,
+      }),
     onSuccess: (invitation) => {
       setInvitationLink(invitation.acceptUrl);
       setInviteEmail("");
@@ -57,13 +75,21 @@ export function MembersTable() {
     },
     onError: (error) => {
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not create the invitation.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not create the invitation.",
       );
     },
   });
 
   const rolesChange = useMutation({
-    mutationFn: ({ membershipId, roles }: { membershipId: string; roles: RoleKey[] }) =>
+    mutationFn: ({
+      membershipId,
+      roles,
+    }: {
+      membershipId: string;
+      roles: RoleKey[];
+    }) =>
       apiClient.members.setRoles(organizationId as string, membershipId, roles),
     onSuccess: () => {
       setEditingMembershipId(null);
@@ -112,7 +138,9 @@ export function MembersTable() {
 
   const toggleDraftRole = (role: RoleKey) => {
     setDraftRoles((current) =>
-      current.includes(role) ? current.filter((entry) => entry !== role) : [...current, role],
+      current.includes(role)
+        ? current.filter((entry) => entry !== role)
+        : [...current, role],
     );
   };
 
@@ -138,12 +166,19 @@ export function MembersTable() {
               size="sm"
               disabled={draftRoles.length === 0 || rolesChange.isPending}
               onClick={() =>
-                rolesChange.mutate({ membershipId: member.membershipId, roles: draftRoles })
+                rolesChange.mutate({
+                  membershipId: member.membershipId,
+                  roles: draftRoles,
+                })
               }
             >
               Save roles
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setEditingMembershipId(null)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditingMembershipId(null)}
+            >
               Cancel
             </Button>
           </div>
@@ -153,11 +188,18 @@ export function MembersTable() {
     return (
       <div className="flex flex-wrap items-center gap-1.5">
         {member.roles.map((role) => (
-          <span key={role} className="rounded-md bg-secondary px-2 py-0.5 text-xs">
+          <span
+            key={role}
+            className="rounded-md bg-secondary px-2 py-0.5 text-xs"
+          >
             {role.replaceAll("_", " ")}
           </span>
         ))}
-        <Button variant="ghost" size="sm" onClick={() => startEditRoles(member)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => startEditRoles(member)}
+        >
           Edit
         </Button>
       </div>
@@ -171,7 +213,10 @@ export function MembersTable() {
           variant="outline"
           size="sm"
           onClick={() =>
-            statusChange.mutate({ membershipId: member.membershipId, action: "deactivate" })
+            statusChange.mutate({
+              membershipId: member.membershipId,
+              action: "deactivate",
+            })
           }
         >
           Suspend
@@ -182,13 +227,20 @@ export function MembersTable() {
           variant="outline"
           size="sm"
           onClick={() =>
-            statusChange.mutate({ membershipId: member.membershipId, action: "reactivate" })
+            statusChange.mutate({
+              membershipId: member.membershipId,
+              action: "reactivate",
+            })
           }
         >
           Reactivate
         </Button>
       )}
-      <Button variant="outline" size="sm" onClick={() => remove.mutate(member.membershipId)}>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => remove.mutate(member.membershipId)}
+      >
         Remove
       </Button>
     </div>
@@ -200,11 +252,15 @@ export function MembersTable() {
         <CardHeader>
           <CardTitle>Invite a member</CardTitle>
           <CardDescription>
-            The invitation link is shown once — share it with the invitee. No e-mail is sent yet.
+            The invitation link is shown once — share it with the invitee. No
+            e-mail is sent yet.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={submitInvite} className="flex flex-wrap items-end gap-3">
+          <form
+            onSubmit={submitInvite}
+            className="flex flex-wrap items-end gap-3"
+          >
             <div className="space-y-1.5">
               <Label htmlFor="invite-email">Email</Label>
               <Input
@@ -223,7 +279,9 @@ export function MembersTable() {
                 id="invite-role"
                 className="h-9 rounded-md border bg-background px-2 text-sm"
                 value={inviteRole}
-                onChange={(event) => setInviteRole(event.target.value as RoleKey)}
+                onChange={(event) =>
+                  setInviteRole(event.target.value as RoleKey)
+                }
               >
                 {INVITABLE_ROLES.map((role) => (
                   <option key={role} value={role}>
@@ -236,7 +294,9 @@ export function MembersTable() {
               {invite.isPending ? "Inviting…" : "Invite"}
             </Button>
           </form>
-          {formError && <p className="mt-3 text-sm text-destructive">{formError}</p>}
+          {formError && (
+            <p className="mt-3 text-sm text-destructive">{formError}</p>
+          )}
           {invitationLink && (
             <p className="mt-3 break-all rounded-md bg-secondary p-3 text-xs">
               Invitation link (shown once): {invitationLink}
@@ -245,7 +305,9 @@ export function MembersTable() {
         </CardContent>
       </Card>
 
-      {members.isPending && <p className="text-sm text-muted-foreground">Loading members…</p>}
+      {members.isPending && (
+        <p className="text-sm text-muted-foreground">Loading members…</p>
+      )}
       {members.isError && (
         <p className="text-sm text-destructive">
           Could not load members. You may not have permission to view them.
@@ -266,7 +328,10 @@ export function MembersTable() {
               </thead>
               <tbody>
                 {members.data.items.map((member) => (
-                  <tr key={member.membershipId} className="border-b last:border-0">
+                  <tr
+                    key={member.membershipId}
+                    className="border-b last:border-0"
+                  >
                     <td className="p-4 font-medium">
                       {member.firstName} {member.lastName}
                     </td>

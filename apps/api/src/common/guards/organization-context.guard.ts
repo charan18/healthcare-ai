@@ -21,7 +21,8 @@ import type { AuthenticatedRequest } from "../types/authenticated-request";
 /** Header through which clients select the active organization. */
 export const ORGANIZATION_HEADER = "x-organization-id";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface OrganizationRequestParams {
   params?: Record<string, string | undefined>;
@@ -75,7 +76,9 @@ export class OrganizationContextGuard implements CanActivate {
       .switchToHttp()
       .getRequest<AuthenticatedRequest & OrganizationRequestParams>();
 
-    const records = await this.membershipsRepository.findForUser(request.currentUser.id);
+    const records = await this.membershipsRepository.findForUser(
+      request.currentUser.id,
+    );
     const active = records.filter(
       (record) =>
         record.status === "ACTIVE" &&
@@ -95,9 +98,15 @@ export class OrganizationContextGuard implements CanActivate {
     }
     const paramOrgId = request.params?.orgId ?? null;
 
-    if (headerOrgId !== null && paramOrgId !== null && headerOrgId !== paramOrgId) {
+    if (
+      headerOrgId !== null &&
+      paramOrgId !== null &&
+      headerOrgId !== paramOrgId
+    ) {
       if (!hasSystemAccess) {
-        throw new ForbiddenException("Organization context does not match the route");
+        throw new ForbiddenException(
+          "Organization context does not match the route",
+        );
       }
     }
 
@@ -123,7 +132,12 @@ export class OrganizationContextGuard implements CanActivate {
       organizationContext =
         fallback === null
           ? null
-          : this.buildContext(fallback, systemRoles, systemPermissions, hasSystemAccess);
+          : this.buildContext(
+              fallback,
+              systemRoles,
+              systemPermissions,
+              hasSystemAccess,
+            );
     }
 
     request.organizationContext = organizationContext;
@@ -138,28 +152,45 @@ export class OrganizationContextGuard implements CanActivate {
     systemRoles: RoleKey[],
     systemPermissions: PermissionKey[],
   ): Promise<CurrentOrganization> {
-    const membership = active.find((record) => record.organizationId === targetOrgId);
+    const membership = active.find(
+      (record) => record.organizationId === targetOrgId,
+    );
     if (membership) {
-      return this.buildContext(membership, systemRoles, systemPermissions, hasSystemAccess);
+      return this.buildContext(
+        membership,
+        systemRoles,
+        systemPermissions,
+        hasSystemAccess,
+      );
     }
 
     const suspended = records.find(
-      (record) => record.organizationId === targetOrgId && record.status === "SUSPENDED",
+      (record) =>
+        record.organizationId === targetOrgId && record.status === "SUSPENDED",
     );
     if (suspended) {
-      throw new ForbiddenException("Your membership in this organization is suspended");
+      throw new ForbiddenException(
+        "Your membership in this organization is suspended",
+      );
     }
 
     if (hasSystemAccess) {
-      const organization = await this.organizationsRepository.findActiveById(targetOrgId);
+      const organization =
+        await this.organizationsRepository.findActiveById(targetOrgId);
       if (!organization) {
         throw new NotFoundException("Organization not found");
       }
-      return this.buildSystemContext(organization, systemRoles, systemPermissions);
+      return this.buildSystemContext(
+        organization,
+        systemRoles,
+        systemPermissions,
+      );
     }
 
     // Uniform 403 — never reveal whether the organization exists.
-    throw new ForbiddenException("You are not an active member of this organization");
+    throw new ForbiddenException(
+      "You are not an active member of this organization",
+    );
   }
 
   private buildContext(
@@ -176,7 +207,10 @@ export class OrganizationContextGuard implements CanActivate {
       organizationName: membership.organization.name,
       membershipId: membership.id,
       roles: this.dedupe([...membershipRoles, ...systemRoles]),
-      permissions: this.dedupe([...membershipPermissions, ...systemPermissions]),
+      permissions: this.dedupe([
+        ...membershipPermissions,
+        ...systemPermissions,
+      ]),
       hasSystemAccess,
     };
   }
@@ -202,7 +236,9 @@ export class OrganizationContextGuard implements CanActivate {
     const keys = records.flatMap((record) =>
       record.roles.flatMap((entry) =>
         entry.role.rolePermissions
-          .filter((rp) => rp.deletedAt === null && rp.permission.deletedAt === null)
+          .filter(
+            (rp) => rp.deletedAt === null && rp.permission.deletedAt === null,
+          )
           .map((rp) => rp.permission.key as PermissionKey),
       ),
     );
@@ -211,7 +247,9 @@ export class OrganizationContextGuard implements CanActivate {
 
   private uniqueRoleKeys(records: MembershipRecord[]): RoleKey[] {
     return this.dedupe(
-      records.flatMap((record) => record.roles.map((entry) => entry.role.key as RoleKey)),
+      records.flatMap((record) =>
+        record.roles.map((entry) => entry.role.key as RoleKey),
+      ),
     );
   }
 

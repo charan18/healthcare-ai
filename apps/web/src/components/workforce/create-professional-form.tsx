@@ -18,21 +18,26 @@ interface CreateProfessionalFormProps {
   onCancel: () => void;
 }
 
-export function CreateProfessionalForm({ onCreated, onCancel }: CreateProfessionalFormProps) {
+export function CreateProfessionalForm({
+  onCreated,
+  onCancel,
+}: CreateProfessionalFormProps) {
   const queryClient = useQueryClient();
   const organizationId = useActiveOrganizationId();
 
   const [userId, setUserId] = useState("");
   const [professionId, setProfessionId] = useState("");
   const [specialtyId, setSpecialtyId] = useState("");
-  const [employmentType, setEmploymentType] = useState<EmploymentType>("FULL_TIME");
+  const [employmentType, setEmploymentType] =
+    useState<EmploymentType>("FULL_TIME");
   const [experienceYears, setExperienceYears] = useState("0");
   const [bio, setBio] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
   const members = useQuery({
     queryKey: ["members", organizationId],
-    queryFn: () => apiClient.members.list(organizationId as string, { pageSize: 100 }),
+    queryFn: () =>
+      apiClient.members.list(organizationId as string, { pageSize: 100 }),
     enabled: organizationId !== null,
   });
 
@@ -57,12 +62,16 @@ export function CreateProfessionalForm({ onCreated, onCancel }: CreateProfession
         bio: bio || undefined,
       }),
     onSuccess: (professional) => {
-      void queryClient.invalidateQueries({ queryKey: ["professionals", organizationId] });
+      void queryClient.invalidateQueries({
+        queryKey: ["professionals", organizationId],
+      });
       onCreated(professional.id);
     },
     onError: (error) => {
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not create professional profile.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not create professional profile.",
       );
     },
   });
@@ -145,7 +154,9 @@ export function CreateProfessionalForm({ onCreated, onCancel }: CreateProfession
                 required
                 className="h-9 w-full rounded-md border bg-background px-2 text-sm"
                 value={employmentType}
-                onChange={(e) => setEmploymentType(e.target.value as EmploymentType)}
+                onChange={(e) =>
+                  setEmploymentType(e.target.value as EmploymentType)
+                }
               >
                 {EMPLOYMENT_TYPES.map((type) => (
                   <option key={type} value={type}>

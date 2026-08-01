@@ -8,7 +8,10 @@ import type { Server } from "node:http";
 
 import request from "supertest";
 
-import { buildInMemoryPrisma, type InMemoryPrisma } from "./support/in-memory-prisma";
+import {
+  buildInMemoryPrisma,
+  type InMemoryPrisma,
+} from "./support/in-memory-prisma";
 import { addMembership, addOrganization, addUser } from "./support/seed-state";
 import { buildTestApp, NAMESPACE, type TestApp } from "./support/test-app";
 
@@ -52,7 +55,10 @@ describe("IAM (e2e)", () => {
   });
 
   it("rejects an expired token (real signature verification)", async () => {
-    const token = await testApp.sign({ email: "admin@citygeneral.example" }, { expiresIn: "-10m" });
+    const token = await testApp.sign(
+      { email: "admin@citygeneral.example" },
+      { expiresIn: "-10m" },
+    );
     await request(server)
       .get("/api/v1/users/me")
       .set("Authorization", `Bearer ${token}`)
@@ -106,7 +112,9 @@ describe("IAM (e2e)", () => {
       .expect(200);
 
     expect(response.body.data.email).toBe("hr@citygeneral.example");
-    const linked = prisma.state.users.find((user) => user.email === "hr@citygeneral.example");
+    const linked = prisma.state.users.find(
+      (user) => user.email === "hr@citygeneral.example",
+    );
     expect(linked?.auth0UserId).toBe("auth0|hr-new-identity");
   });
 

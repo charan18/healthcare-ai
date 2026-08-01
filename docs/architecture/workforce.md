@@ -31,11 +31,11 @@ not code**. Every profession (Nurse, Doctor, Physiotherapist, Radiographer, …)
 is one row in the `profession` table, accompanied by a `profession_configuration`
 record that declares:
 
-| Field | Meaning |
-| --- | --- |
-| `requiresRegistration` | Whether a valid, verified registration is mandatory before shift assignment |
+| Field                  | Meaning                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `requiresRegistration` | Whether a valid, verified registration is mandatory before shift assignment       |
 | `requiresVerification` | Whether the full verification workflow must complete before the profile is usable |
-| `defaultShiftDuration` | Default shift length in minutes (Sprint 5 shift templates) |
+| `defaultShiftDuration` | Default shift length in minutes (Sprint 5 shift templates)                        |
 
 Default credentials and skills are stored in two junction tables
 (`profession_default_credential`, `profession_default_skill`) and applied at
@@ -65,6 +65,7 @@ DRAFT ──────────────────────► SUBM
 ```
 
 **Valid transitions:**
+
 - `DRAFT | REJECTED` → `SUBMITTED` via `submit`
 - `SUBMITTED | UNDER_REVIEW` → `VERIFIED` via `approve`
 - `SUBMITTED | UNDER_REVIEW` → `REJECTED` via `reject`
@@ -101,6 +102,7 @@ interface StorageProvider {
 ```
 
 Swapping to AWS S3, Cloudflare R2, or Google Cloud Storage requires:
+
 1. A new class implementing `StorageProvider`
 2. Changing `useClass: LocalStorageProvider` to `useClass: S3StorageProvider`
    in `StorageModule`
@@ -130,14 +132,14 @@ Sprint 4 adds 20 new events to the catalog (see
 
 ## Sprint 5 Readiness
 
-| Capability | Status | Notes |
-| --- | --- | --- |
-| `ProfessionalWithRelations` exported | ✓ | Shift assignment can call `ProfessionalsService.assertExists` |
-| `profession_configuration.defaultShiftDuration` | ✓ | Seeded; Sprint 5 shift templates will read it |
-| `workforce.verify` permission | ✓ | Future compliance module can trigger re-verification |
-| `StorageProvider` port | ✓ | S3/R2 swap requires one class + one binding |
-| Availability status | ✓ | Sprint 5 shift matching can filter `AVAILABLE` professionals |
-| `WorkforceModule @Global` exports | ✓ | Shifts, Attendance, Payroll modules can inject without re-importing |
+| Capability                                      | Status | Notes                                                               |
+| ----------------------------------------------- | ------ | ------------------------------------------------------------------- |
+| `ProfessionalWithRelations` exported            | ✓      | Shift assignment can call `ProfessionalsService.assertExists`       |
+| `profession_configuration.defaultShiftDuration` | ✓      | Seeded; Sprint 5 shift templates will read it                       |
+| `workforce.verify` permission                   | ✓      | Future compliance module can trigger re-verification                |
+| `StorageProvider` port                          | ✓      | S3/R2 swap requires one class + one binding                         |
+| Availability status                             | ✓      | Sprint 5 shift matching can filter `AVAILABLE` professionals        |
+| `WorkforceModule @Global` exports               | ✓      | Shifts, Attendance, Payroll modules can inject without re-importing |
 
 ## Testing Strategy
 

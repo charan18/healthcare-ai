@@ -12,7 +12,9 @@ import { EventEmitterDomainEventBus } from "./event-emitter-domain-event-bus";
 @Global()
 @Module({
   imports: [EventEmitterModule.forRoot()],
-  providers: [{ provide: DOMAIN_EVENT_BUS, useClass: EventEmitterDomainEventBus }],
+  providers: [
+    { provide: DOMAIN_EVENT_BUS, useClass: EventEmitterDomainEventBus },
+  ],
   exports: [DOMAIN_EVENT_BUS],
 })
 export class EventsModule {}

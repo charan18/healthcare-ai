@@ -9,7 +9,10 @@ import {
   ParseUUIDPipe,
   Post,
 } from "@nestjs/common";
-import type { CurrentOrganization, PublicProfessionalCredential } from "@hwp/types";
+import type {
+  CurrentOrganization,
+  PublicProfessionalCredential,
+} from "@hwp/types";
 
 import { CurrentOrganization as CurrentOrganizationDecorator } from "../../../common/decorators/current-organization.decorator";
 import { CurrentUser } from "../../../common/decorators/current-user.decorator";
@@ -55,7 +58,10 @@ export class ProfessionalCredentialsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("professionalId", ParseUUIDPipe) professionalId: string,
   ): Promise<PublicProfessionalCredential[]> {
-    return this.professionalCredentialsService.findAll(professionalId, context.organizationId);
+    return this.professionalCredentialsService.findAll(
+      professionalId,
+      context.organizationId,
+    );
   }
 
   @Delete(":id")

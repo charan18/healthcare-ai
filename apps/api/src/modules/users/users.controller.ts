@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Query,
+} from "@nestjs/common";
 import type { CurrentOrganization, Paginated, PublicUser } from "@hwp/types";
 
 import { CurrentOrganization as CurrentOrganizationDecorator } from "../../common/decorators/current-organization.decorator";
@@ -23,7 +31,8 @@ export class UsersController {
   @Get("me")
   getMe(
     @CurrentUser() currentUser: CurrentUserPayload,
-    @CurrentOrganizationDecorator({ optional: true }) context: CurrentOrganization | null,
+    @CurrentOrganizationDecorator({ optional: true })
+    context: CurrentOrganization | null,
   ): Promise<PublicUser> {
     return this.usersService.getMe(currentUser.id, context);
   }
@@ -54,6 +63,11 @@ export class UsersController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserDto,
   ): Promise<PublicUser> {
-    return this.usersService.updateUser(context.organizationId, id, dto, currentUser.id);
+    return this.usersService.updateUser(
+      context.organizationId,
+      id,
+      dto,
+      currentUser.id,
+    );
   }
 }

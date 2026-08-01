@@ -1,4 +1,11 @@
-import { IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
+import {
+  IsBoolean,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from "class-validator";
 
 export class UpdateRegistrationAuthorityDto {
   @IsOptional()
@@ -10,7 +17,9 @@ export class UpdateRegistrationAuthorityDto {
   @IsOptional()
   @IsString()
   @MaxLength(2)
-  @Matches(/^[A-Z]{2}$/, { message: "countryCode must be a 2-letter ISO country code" })
+  @Matches(/^[A-Z]{2}$/, {
+    message: "countryCode must be a 2-letter ISO country code",
+  })
   countryCode?: string | null;
 
   @IsOptional()

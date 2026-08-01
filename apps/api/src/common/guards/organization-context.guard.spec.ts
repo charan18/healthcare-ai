@@ -200,7 +200,9 @@ describe("OrganizationContextGuard", () => {
   it("rejects a header that names an organization the user is not a member of", async () => {
     const { guard } = build({ records: [membershipRecord()] });
     const req = request({ headers: { "x-organization-id": ORG_B } });
-    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it("rejects conflicting header and route parameter for regular members", async () => {
@@ -210,29 +212,44 @@ describe("OrganizationContextGuard", () => {
         membershipRecord({ organizationId: ORG_B, slug: "hospital-b" }),
       ],
     });
-    const req = request({ headers: { "x-organization-id": ORG_A }, params: { orgId: ORG_B } });
-    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(ForbiddenException);
+    const req = request({
+      headers: { "x-organization-id": ORG_A },
+      params: { orgId: ORG_B },
+    });
+    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it("rejects a malformed organization header", async () => {
     const { guard } = build({ records: [membershipRecord()] });
     const req = request({ headers: { "x-organization-id": "not-a-uuid" } });
-    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(BadRequestException);
+    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
 
   it("rejects access through a suspended membership", async () => {
     const { guard } = build({
       records: [
         membershipRecord({ organizationId: ORG_A }),
-        membershipRecord({ organizationId: ORG_B, slug: "hospital-b", status: "SUSPENDED" }),
+        membershipRecord({
+          organizationId: ORG_B,
+          slug: "hospital-b",
+          status: "SUSPENDED",
+        }),
       ],
     });
     const req = request({ headers: { "x-organization-id": ORG_B } });
-    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it("yields no context for memberships in suspended organizations", async () => {
-    const { guard } = build({ records: [membershipRecord({ organizationStatus: "SUSPENDED" })] });
+    const { guard } = build({
+      records: [membershipRecord({ organizationStatus: "SUSPENDED" })],
+    });
     const req = request();
     await guard.canActivate(httpContext(req));
     expect(req.organizationContext).toBeNull();
@@ -294,7 +311,10 @@ describe("OrganizationContextGuard", () => {
       records: [
         membershipRecord({
           roles: [
-            { key: "HOSPITAL_ADMIN", permissions: ["organization.update", "member.read"] },
+            {
+              key: "HOSPITAL_ADMIN",
+              permissions: ["organization.update", "member.read"],
+            },
             { key: "SCHEDULER", permissions: ["shift.create", "member.read"] },
           ],
         }),
@@ -316,7 +336,11 @@ describe("OrganizationContextGuard", () => {
           organizationId: ORG_A,
           slug: "platform",
           roles: [
-            { key: "PLATFORM_ADMIN", scope: "SYSTEM", permissions: ["organization.delete"] },
+            {
+              key: "PLATFORM_ADMIN",
+              scope: "SYSTEM",
+              permissions: ["organization.delete"],
+            },
             { key: "READ_ONLY", permissions: ["organization.read"] },
           ],
         }),
@@ -346,6 +370,8 @@ describe("OrganizationContextGuard", () => {
       organization: null,
     });
     const req = request({ params: { orgId: ORG_B } });
-    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(guard.canActivate(httpContext(req))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

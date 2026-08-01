@@ -11,7 +11,10 @@ import { PrismaAuditService } from "./prisma-audit.service";
  * audit directly.
  */
 @Module({
-  providers: [AuditEventsListener, { provide: AUDIT_SERVICE, useClass: PrismaAuditService }],
+  providers: [
+    AuditEventsListener,
+    { provide: AUDIT_SERVICE, useClass: PrismaAuditService },
+  ],
   exports: [AUDIT_SERVICE],
 })
 export class AuditModule {}

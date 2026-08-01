@@ -91,17 +91,17 @@ secret-shaped value stored is the SHA-256 _hash_ of invitation tokens.
 
 ## Tables
 
-| Table                    | Purpose                                                                    |
-| ------------------------ | -------------------------------------------------------------------------- |
-| `organizations`          | Tenant boundary + profile; `slug` unique                                   |
-| `organization_settings`  | Per-tenant timezone/currency/week-start/approvals/notifications (1:1)      |
-| `users`                  | Profile + status + `auth0_user_id` (unique, nullable until linked)         |
-| `memberships`            | User ↔ organization; invitation token hash + expiry; unique per pair       |
-| `membership_roles`       | Membership ↔ role join (unique per pair, cascade)                          |
-| `roles`                  | System roles keyed by stable `key`, with `scope`                           |
-| `permissions`            | Permission catalog keyed by stable `key`                                   |
-| `role_permissions`       | Role ↔ permission grants (unique per pair)                                 |
-| `audit_events`           | Append-only domain-event trail (no FKs, no updates)                        |
+| Table                   | Purpose                                                               |
+| ----------------------- | --------------------------------------------------------------------- |
+| `organizations`         | Tenant boundary + profile; `slug` unique                              |
+| `organization_settings` | Per-tenant timezone/currency/week-start/approvals/notifications (1:1) |
+| `users`                 | Profile + status + `auth0_user_id` (unique, nullable until linked)    |
+| `memberships`           | User ↔ organization; invitation token hash + expiry; unique per pair  |
+| `membership_roles`      | Membership ↔ role join (unique per pair, cascade)                     |
+| `roles`                 | System roles keyed by stable `key`, with `scope`                      |
+| `permissions`           | Permission catalog keyed by stable `key`                              |
+| `role_permissions`      | Role ↔ permission grants (unique per pair)                            |
+| `audit_events`          | Append-only domain-event trail (no FKs, no updates)                   |
 
 Removed across ADR-0005/0006/0007 (their owners are Auth0 / Membership /
 OrganizationSettings):
@@ -147,11 +147,11 @@ primary lookup. See `IdentitySyncService`.
 
 ## Migrations
 
-| Migration                                      | Change                                                                              |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `20260730210000_identity_access_management`    | Tenants, users, roles, permissions, assignments (Sprint 1)                          |
-| `20260731210000_external_identity_provider`    | Drop credential tables/columns; add `auth0_user_id` + `avatar_url`                  |
-| `20260801090000_multi_tenant_organizations`    | Rename tenant→organization, add membership pivot (data migrated), role scope        |
+| Migration                                        | Change                                                                                        |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `20260730210000_identity_access_management`      | Tenants, users, roles, permissions, assignments (Sprint 1)                                    |
+| `20260731210000_external_identity_provider`      | Drop credential tables/columns; add `auth0_user_id` + `avatar_url`                            |
+| `20260801090000_multi_tenant_organizations`      | Rename tenant→organization, add membership pivot (data migrated), role scope                  |
 | `20260801120000_membership_roles_settings_audit` | `membership_roles` join (data migrated), `organization_settings` (backfilled), `audit_events` |
 
 Apply with `pnpm --filter=@hwp/api db:migrate:deploy`.

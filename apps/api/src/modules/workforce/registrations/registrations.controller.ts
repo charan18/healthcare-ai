@@ -57,7 +57,10 @@ export class RegistrationsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("professionalId", ParseUUIDPipe) professionalId: string,
   ): Promise<PublicRegistration[]> {
-    return this.registrationsService.findAll(professionalId, context.organizationId);
+    return this.registrationsService.findAll(
+      professionalId,
+      context.organizationId,
+    );
   }
 
   @Get(":id")
@@ -67,7 +70,11 @@ export class RegistrationsController {
     @Param("professionalId", ParseUUIDPipe) professionalId: string,
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<PublicRegistration> {
-    return this.registrationsService.findOne(id, professionalId, context.organizationId);
+    return this.registrationsService.findOne(
+      id,
+      professionalId,
+      context.organizationId,
+    );
   }
 
   @Patch(":id")

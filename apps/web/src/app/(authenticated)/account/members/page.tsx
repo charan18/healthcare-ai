@@ -12,8 +12,8 @@ export default function MembersPage() {
       <div className="mx-auto max-w-5xl">
         <h1 className="text-2xl font-bold tracking-tight">Members</h1>
         <p className="mt-2 text-muted-foreground">
-          Memberships, invitations and roles of the active organization. Visible because you hold
-          the member.read permission.
+          Memberships, invitations and roles of the active organization. Visible
+          because you hold the member.read permission.
         </p>
         <div className="mt-8">
           <MembersTable />

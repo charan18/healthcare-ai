@@ -29,7 +29,10 @@ describe("UsersRepository", () => {
 
     expect(prisma.user.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ email: "nurse@example.com", deletedAt: null }),
+        where: expect.objectContaining({
+          email: "nurse@example.com",
+          deletedAt: null,
+        }),
       }),
     );
   });
@@ -52,7 +55,11 @@ describe("UsersRepository", () => {
   it("findManyInOrganization scopes listing and search to the organization", async () => {
     const { repository, prisma } = build();
     prisma.$transaction.mockResolvedValue([[], 0]);
-    await repository.findManyInOrganization("org-1", { page: 2, pageSize: 10, search: "nina" });
+    await repository.findManyInOrganization("org-1", {
+      page: 2,
+      pageSize: 10,
+      search: "nina",
+    });
 
     const [findManyArgs] = prisma.user.findMany.mock.calls[0] as [
       { where: Record<string, unknown>; skip: number; take: number },
@@ -68,8 +75,8 @@ describe("UsersRepository", () => {
   it("provisionFromIdentity creates the account and membership atomically", async () => {
     const { repository, prisma } = build();
     const created = { id: "user-9" };
-    prisma.$transaction.mockImplementation(async (callback: (tx: unknown) => unknown) =>
-      callback(prisma),
+    prisma.$transaction.mockImplementation(
+      async (callback: (tx: unknown) => unknown) => callback(prisma),
     );
     prisma.user.create.mockResolvedValue(created);
     prisma.user.findFirst.mockResolvedValue({ id: "user-9", memberships: [] });
@@ -113,7 +120,10 @@ describe("UsersRepository", () => {
     const { repository, prisma } = build();
     prisma.user.create.mockResolvedValue({ id: "user-9" });
 
-    await repository.createInvited({ email: "New@Example.com", firstName: "new" });
+    await repository.createInvited({
+      email: "New@Example.com",
+      firstName: "new",
+    });
 
     expect(prisma.user.create).toHaveBeenCalledWith({
       data: expect.objectContaining({

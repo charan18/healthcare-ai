@@ -27,7 +27,8 @@ import { IdentitySyncService } from "../services/identity-sync.service";
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
-    @Inject(IDENTITY_PROVIDER) private readonly identityProvider: IdentityProvider,
+    @Inject(IDENTITY_PROVIDER)
+    private readonly identityProvider: IdentityProvider,
     private readonly identitySync: IdentitySyncService,
     private readonly reflector: Reflector,
     private readonly logger: PinoLogger,
@@ -50,14 +51,16 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException("Missing bearer token");
     }
 
-    const claims = await this.identityProvider.verifyAccessToken(token).catch((error: unknown) => {
-      // Log the failure class only — never the token or the header.
-      this.logger.warn(
-        { reason: error instanceof Error ? error.message : "unknown" },
-        "JWT validation failed",
-      );
-      throw error;
-    });
+    const claims = await this.identityProvider
+      .verifyAccessToken(token)
+      .catch((error: unknown) => {
+        // Log the failure class only — never the token or the header.
+        this.logger.warn(
+          { reason: error instanceof Error ? error.message : "unknown" },
+          "JWT validation failed",
+        );
+        throw error;
+      });
 
     const principal = await this.identitySync.resolvePrincipal(claims);
     (request as AuthenticatedRequest).currentUser = principal;

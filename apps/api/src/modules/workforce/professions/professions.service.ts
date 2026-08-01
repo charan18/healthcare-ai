@@ -7,12 +7,21 @@ import {
 import { Prisma } from "@prisma/client";
 import type { PublicProfession } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import { PrismaService } from "../../../infrastructure/prisma/prisma.service";
 import type { CreateProfessionDto } from "./dto/create-profession.dto";
 import type { UpdateProfessionDto } from "./dto/update-profession.dto";
-import { ProfessionsRepository, type ProfessionWithRelations } from "./professions.repository";
+import {
+  ProfessionsRepository,
+  type ProfessionWithRelations,
+} from "./professions.repository";
 
 /**
  * Profession catalog business logic.
@@ -30,7 +39,10 @@ export class ProfessionsService {
     @Inject(DOMAIN_EVENT_BUS) private readonly events: DomainEventBus,
   ) {}
 
-  async create(dto: CreateProfessionDto, actorId: string): Promise<PublicProfession> {
+  async create(
+    dto: CreateProfessionDto,
+    actorId: string,
+  ): Promise<PublicProfession> {
     const existing = await this.professionsRepository.findByKey(dto.key);
     if (existing) {
       throw new ConflictException("A profession with this key already exists");
@@ -39,7 +51,12 @@ export class ProfessionsService {
     try {
       const profession = await this.prisma.$transaction(async (tx) => {
         const created = await this.professionsRepository.create(
-          { key: dto.key, name: dto.name, description: dto.description, createdBy: actorId },
+          {
+            key: dto.key,
+            name: dto.name,
+            description: dto.description,
+            createdBy: actorId,
+          },
           tx,
         );
         await this.professionsRepository.upsertConfiguration(
@@ -83,8 +100,13 @@ export class ProfessionsService {
       const full = await this.professionsRepository.findById(profession.id);
       return this.toPublic(full!);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("A profession with this key already exists");
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException(
+          "A profession with this key already exists",
+        );
       }
       throw error;
     }
@@ -103,7 +125,11 @@ export class ProfessionsService {
     return this.toPublic(profession);
   }
 
-  async update(id: string, dto: UpdateProfessionDto, actorId: string): Promise<PublicProfession> {
+  async update(
+    id: string,
+    dto: UpdateProfessionDto,
+    actorId: string,
+  ): Promise<PublicProfession> {
     const existing = await this.professionsRepository.findById(id);
     if (!existing) {
       throw new NotFoundException("Profession not found");
@@ -128,16 +154,23 @@ export class ProfessionsService {
       } = {
         requiresRegistration:
           dto.requiresRegistration ??
-          (existing.configuration?.requiresRegistration ?? true),
+          existing.configuration?.requiresRegistration ??
+          true,
         requiresVerification:
           dto.requiresVerification ??
-          (existing.configuration?.requiresVerification ?? true),
+          existing.configuration?.requiresVerification ??
+          true,
         defaultShiftDuration:
           dto.defaultShiftDuration ??
-          (existing.configuration?.defaultShiftDuration ?? 480),
+          existing.configuration?.defaultShiftDuration ??
+          480,
         actorId,
       };
-      await this.professionsRepository.upsertConfiguration(id, configUpdate, tx);
+      await this.professionsRepository.upsertConfiguration(
+        id,
+        configUpdate,
+        tx,
+      );
       if (dto.defaultCredentialIds !== undefined) {
         await this.professionsRepository.syncDefaultCredentials(
           id,
@@ -146,7 +179,11 @@ export class ProfessionsService {
         );
       }
       if (dto.defaultSkillIds !== undefined) {
-        await this.professionsRepository.syncDefaultSkills(id, dto.defaultSkillIds, tx);
+        await this.professionsRepository.syncDefaultSkills(
+          id,
+          dto.defaultSkillIds,
+          tx,
+        );
       }
     });
 
@@ -188,7 +225,9 @@ export class ProfessionsService {
             defaultShiftDuration: profession.configuration.defaultShiftDuration,
           }
         : null,
-      defaultCredentialIds: profession.defaultCredentials.map((dc) => dc.credentialId),
+      defaultCredentialIds: profession.defaultCredentials.map(
+        (dc) => dc.credentialId,
+      ),
       defaultSkillIds: profession.defaultSkills.map((ds) => ds.skillId),
       createdAt: profession.createdAt.toISOString(),
       updatedAt: profession.updatedAt.toISOString(),

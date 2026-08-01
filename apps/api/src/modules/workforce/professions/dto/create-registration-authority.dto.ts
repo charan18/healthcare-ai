@@ -26,7 +26,9 @@ export class CreateRegistrationAuthorityDto {
   @IsOptional()
   @IsString()
   @MaxLength(2)
-  @Matches(/^[A-Z]{2}$/, { message: "countryCode must be a 2-letter ISO country code" })
+  @Matches(/^[A-Z]{2}$/, {
+    message: "countryCode must be a 2-letter ISO country code",
+  })
   countryCode?: string;
 
   @IsOptional()

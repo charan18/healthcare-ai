@@ -17,22 +17,22 @@ All tables carry `created_at`, `updated_at`, `deleted_at`, `created_by`,
 `updated_by` audit columns and soft-delete semantics. Every write goes through
 the typed repositories; controllers and services never touch Prisma directly.
 
-| Table | Purpose |
-| --- | --- |
-| `profession` | Profession catalog (`key`, `name`, `is_active`). Data-driven; no code per profession. |
-| `profession_configuration` | 1:1 config per profession: `requires_registration`, `requires_verification`, `default_shift_duration` (minutes). Upserted atomically with the profession row. |
-| `profession_default_credential` | Many-to-many: profession → default credentials auto-assigned on hire. |
-| `profession_default_skill` | Many-to-many: profession → default skills. |
-| `specialty` | Specialty catalog (`key`, `name`). Filtered by profession in the UI; no FK today (future scope). |
-| `registration_authority` | Issuing bodies for professional registrations (NMC, GMC, HPC, …). |
-| `credential` | Credential catalog: CPR, ACLS, PALS, BLS, etc. |
-| `skill` | Skill catalog: phlebotomy, IV cannulation, etc. |
-| `healthcare_professional` | Org-scoped profile linking a `User` to a `Profession`. `verification_status` drives the verification state machine; `status` drives active/inactive. Unique on `(user_id, organization_id)`. |
-| `professional_registration` | Registration with an authority (`registration_number`, `issue_date`, `expiry_date`, `verification_status`). Unique on `(authority_id, registration_number)`. |
-| `professional_credential` | Professional ↔ Credential attach: `issued_at`, `expires_at`, `verification_status`. |
-| `professional_skill` | Professional ↔ Skill attach. |
-| `document` | Document metadata (storage-provider key + mime type + size). |
-| `availability` | 1:1 per professional: `status`, `preferred_shift`, `preferred_days` (JSON int array), weekly hours, notice hours. |
+| Table                           | Purpose                                                                                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profession`                    | Profession catalog (`key`, `name`, `is_active`). Data-driven; no code per profession.                                                                                                        |
+| `profession_configuration`      | 1:1 config per profession: `requires_registration`, `requires_verification`, `default_shift_duration` (minutes). Upserted atomically with the profession row.                                |
+| `profession_default_credential` | Many-to-many: profession → default credentials auto-assigned on hire.                                                                                                                        |
+| `profession_default_skill`      | Many-to-many: profession → default skills.                                                                                                                                                   |
+| `specialty`                     | Specialty catalog (`key`, `name`). Filtered by profession in the UI; no FK today (future scope).                                                                                             |
+| `registration_authority`        | Issuing bodies for professional registrations (NMC, GMC, HPC, …).                                                                                                                            |
+| `credential`                    | Credential catalog: CPR, ACLS, PALS, BLS, etc.                                                                                                                                               |
+| `skill`                         | Skill catalog: phlebotomy, IV cannulation, etc.                                                                                                                                              |
+| `healthcare_professional`       | Org-scoped profile linking a `User` to a `Profession`. `verification_status` drives the verification state machine; `status` drives active/inactive. Unique on `(user_id, organization_id)`. |
+| `professional_registration`     | Registration with an authority (`registration_number`, `issue_date`, `expiry_date`, `verification_status`). Unique on `(authority_id, registration_number)`.                                 |
+| `professional_credential`       | Professional ↔ Credential attach: `issued_at`, `expires_at`, `verification_status`.                                                                                                          |
+| `professional_skill`            | Professional ↔ Skill attach.                                                                                                                                                                 |
+| `document`                      | Document metadata (storage-provider key + mime type + size).                                                                                                                                 |
+| `availability`                  | 1:1 per professional: `status`, `preferred_shift`, `preferred_days` (JSON int array), weekly hours, notice hours.                                                                            |
 
 ### Profession-driven design
 
@@ -97,6 +97,7 @@ without re-importing the module.
 ### APIs (all under `/api/v1`)
 
 #### Profession catalog
+
 - `GET /professions` — list all active professions with config and defaults
 - `POST /professions` (profession.manage) — create profession + config atomically
 - `GET /professions/:id` — profession detail
@@ -104,15 +105,18 @@ without re-importing the module.
 - `DELETE /professions/:id` (profession.manage) — soft delete
 
 #### Registration authorities
+
 - `GET /registration-authorities`
 - `POST /registration-authorities` (profession.manage)
 - `PATCH /registration-authorities/:id` (profession.manage)
 - `DELETE /registration-authorities/:id` (profession.manage)
 
 #### Specialty / Credential / Skill catalogs
-Same pattern: `GET`, `POST` (*.manage), `PATCH` (*.manage), `DELETE` (*.manage).
+
+Same pattern: `GET`, `POST` (_.manage), `PATCH` (_.manage), `DELETE` (*.manage).
 
 #### Healthcare professionals
+
 - `POST /organizations/:orgId/professionals` (workforce.create) — create profile
 - `GET /organizations/:orgId/professionals` (workforce.read) — paginated search with 11 filters
 - `GET /organizations/:orgId/professionals/:id` (workforce.read) — full detail
@@ -120,6 +124,7 @@ Same pattern: `GET`, `POST` (*.manage), `PATCH` (*.manage), `DELETE` (*.manage).
 - `DELETE /organizations/:orgId/professionals/:id` (workforce.delete)
 
 #### Registrations
+
 - `POST /organizations/:orgId/professionals/:profId/registrations` (workforce.self)
 - `GET /organizations/:orgId/professionals/:profId/registrations`
 - `PATCH /organizations/:orgId/professionals/:profId/registrations/:id` (workforce.self)
@@ -128,38 +133,40 @@ Same pattern: `GET`, `POST` (*.manage), `PATCH` (*.manage), `DELETE` (*.manage).
 - `DELETE /organizations/:orgId/professionals/:profId/registrations/:id` (workforce.self)
 
 #### Verification
+
 - `POST /organizations/:orgId/professionals/:profId/verification/submit` (workforce.self)
 - `POST /organizations/:orgId/professionals/:profId/verification/approve` (workforce.verify)
 - `POST /organizations/:orgId/professionals/:profId/verification/reject` (workforce.verify)
 
 #### Availability
+
 - `GET /organizations/:orgId/professionals/:profId/availability` (workforce.read)
 - `PUT /organizations/:orgId/professionals/:profId/availability` (workforce.self)
 
 ### Domain events (Sprint 4 additions)
 
-| Event | Trigger |
-| --- | --- |
-| `healthcare_professional.created` | Profile created |
-| `healthcare_professional.updated` | Profile updated |
-| `healthcare_professional.deleted` | Profile soft-deleted |
-| `registration.added` | Registration created |
-| `registration.updated` | Registration updated |
-| `registration.verified` | Registration approved or rejected |
-| `credential.added` | Credential attached |
-| `credential.removed` | Credential detached |
-| `skill.added` | Skill attached |
-| `skill.removed` | Skill detached |
-| `document.added` | Document uploaded |
-| `document.removed` | Document deleted |
-| `availability.updated` | Availability upserted |
-| `verification.submitted` | Verification submitted |
-| `verification.approved` | Verification approved |
-| `verification.rejected` | Verification rejected |
-| `profession.created` | Profession created |
-| `profession.updated` | Profession updated |
-| `specialty.created` | Specialty created |
-| `specialty.updated` | Specialty updated |
+| Event                             | Trigger                           |
+| --------------------------------- | --------------------------------- |
+| `healthcare_professional.created` | Profile created                   |
+| `healthcare_professional.updated` | Profile updated                   |
+| `healthcare_professional.deleted` | Profile soft-deleted              |
+| `registration.added`              | Registration created              |
+| `registration.updated`            | Registration updated              |
+| `registration.verified`           | Registration approved or rejected |
+| `credential.added`                | Credential attached               |
+| `credential.removed`              | Credential detached               |
+| `skill.added`                     | Skill attached                    |
+| `skill.removed`                   | Skill detached                    |
+| `document.added`                  | Document uploaded                 |
+| `document.removed`                | Document deleted                  |
+| `availability.updated`            | Availability upserted             |
+| `verification.submitted`          | Verification submitted            |
+| `verification.approved`           | Verification approved             |
+| `verification.rejected`           | Verification rejected             |
+| `profession.created`              | Profession created                |
+| `profession.updated`              | Profession updated                |
+| `specialty.created`               | Specialty created                 |
+| `specialty.updated`               | Specialty updated                 |
 
 All events flow through the `DomainEventBus` port to the audit trail (ADR-0007).
 

@@ -1,7 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 
-import { DOMAIN_EVENTS, type DomainEvent } from "../../common/events/domain-events";
+import {
+  DOMAIN_EVENTS,
+  type DomainEvent,
+} from "../../common/events/domain-events";
 import { AUDIT_SERVICE, type AuditService } from "./audit.service";
 
 /**
@@ -18,7 +21,9 @@ import { AUDIT_SERVICE, type AuditService } from "./audit.service";
  */
 @Injectable()
 export class AuditEventsListener {
-  constructor(@Inject(AUDIT_SERVICE) private readonly auditService: AuditService) {}
+  constructor(
+    @Inject(AUDIT_SERVICE) private readonly auditService: AuditService,
+  ) {}
 
   @OnEvent(DOMAIN_EVENTS.ORGANIZATION_CREATED)
   @OnEvent(DOMAIN_EVENTS.ORGANIZATION_UPDATED)

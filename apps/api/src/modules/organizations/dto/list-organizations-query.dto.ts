@@ -1,5 +1,13 @@
 import { Type } from "class-transformer";
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 /** Scope of the listing. `all` is the platform directory (SYSTEM-scope only). */
 export const ORGANIZATION_LIST_SCOPES = ["mine", "all"] as const;

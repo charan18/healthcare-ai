@@ -7,8 +7,14 @@ import {
 import type { PublicAvailability } from "@hwp/types";
 import type { Availability } from "@prisma/client";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import { ProfessionalsRepository } from "../professionals/professionals.repository";
 import { AvailabilityRepository } from "./availability.repository";
 import type { UpsertAvailabilityDto } from "./dto/upsert-availability.dto";
@@ -27,7 +33,10 @@ export class AvailabilityService {
     @Inject(DOMAIN_EVENT_BUS) private readonly events: DomainEventBus,
   ) {}
 
-  async get(professionalId: string, organizationId: string): Promise<PublicAvailability | null> {
+  async get(
+    professionalId: string,
+    organizationId: string,
+  ): Promise<PublicAvailability | null> {
     const professional = await this.professionalsRepository.findById(
       professionalId,
       organizationId,
@@ -35,7 +44,8 @@ export class AvailabilityService {
     if (!professional) {
       throw new NotFoundException("Healthcare professional not found");
     }
-    const availability = await this.availabilityRepository.findByProfessionalId(professionalId);
+    const availability =
+      await this.availabilityRepository.findByProfessionalId(professionalId);
     return availability ? this.toPublic(availability) : null;
   }
 
@@ -57,15 +67,18 @@ export class AvailabilityService {
       throw new ForbiddenException("You can only manage your own availability");
     }
 
-    const availability = await this.availabilityRepository.upsert(professionalId, {
-      status: dto.status,
-      preferredShift: dto.preferredShift,
-      preferredDays: dto.preferredDays,
-      maximumWeeklyHours: dto.maximumWeeklyHours,
-      minimumNoticeHours: dto.minimumNoticeHours,
-      notes: dto.notes,
-      updatedBy: actorId,
-    });
+    const availability = await this.availabilityRepository.upsert(
+      professionalId,
+      {
+        status: dto.status,
+        preferredShift: dto.preferredShift,
+        preferredDays: dto.preferredDays,
+        maximumWeeklyHours: dto.maximumWeeklyHours,
+        minimumNoticeHours: dto.minimumNoticeHours,
+        notes: dto.notes,
+        updatedBy: actorId,
+      },
+    );
 
     await this.events.publish(
       domainEvent({

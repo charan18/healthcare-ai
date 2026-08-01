@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type { PublicRegistrationAuthority } from "@hwp/types";
 
@@ -23,9 +27,13 @@ export class RegistrationAuthoritiesService {
     dto: CreateRegistrationAuthorityDto,
     actorId: string,
   ): Promise<PublicRegistrationAuthority> {
-    const existing = await this.registrationAuthoritiesRepository.findByKey(dto.key);
+    const existing = await this.registrationAuthoritiesRepository.findByKey(
+      dto.key,
+    );
     if (existing) {
-      throw new ConflictException("A registration authority with this key already exists");
+      throw new ConflictException(
+        "A registration authority with this key already exists",
+      );
     }
     try {
       const authority = await this.registrationAuthoritiesRepository.create({
@@ -37,8 +45,13 @@ export class RegistrationAuthoritiesService {
       });
       return this.toPublic(authority);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("A registration authority with this key already exists");
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException(
+          "A registration authority with this key already exists",
+        );
       }
       throw error;
     }

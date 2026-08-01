@@ -32,19 +32,25 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const required = this.reflector.getAllAndOverride<RoleKey[]>(REQUIRED_ROLES_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const required = this.reflector.getAllAndOverride<RoleKey[]>(
+      REQUIRED_ROLES_KEY,
+      [context.getHandler(), context.getClass()],
+    );
     if (!required || required.length === 0) {
       return true;
     }
 
-    const { organizationContext } = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const { organizationContext } = context
+      .switchToHttp()
+      .getRequest<AuthenticatedRequest>();
     if (!organizationContext) {
-      throw new ForbiddenException("An active organization is required for this action");
+      throw new ForbiddenException(
+        "An active organization is required for this action",
+      );
     }
-    const hasRole = organizationContext.roles.some((role) => required.includes(role));
+    const hasRole = organizationContext.roles.some((role) =>
+      required.includes(role),
+    );
     if (!hasRole) {
       throw new ForbiddenException("Insufficient role");
     }

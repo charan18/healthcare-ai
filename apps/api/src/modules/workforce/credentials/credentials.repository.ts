@@ -43,11 +43,15 @@ export class CredentialsRepository {
   }
 
   async findByKey(key: string): Promise<Credential | null> {
-    return this.prisma.credential.findFirst({ where: { key, deletedAt: null } });
+    return this.prisma.credential.findFirst({
+      where: { key, deletedAt: null },
+    });
   }
 
   async findManyByIds(ids: string[]): Promise<Credential[]> {
-    return this.prisma.credential.findMany({ where: { id: { in: ids }, deletedAt: null } });
+    return this.prisma.credential.findMany({
+      where: { id: { in: ids }, deletedAt: null },
+    });
   }
 
   async update(
@@ -64,7 +68,9 @@ export class CredentialsRepository {
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.description !== undefined
+          ? { description: data.description }
+          : {}),
         ...(data.category !== undefined ? { category: data.category } : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         updatedBy: data.updatedBy ?? null,

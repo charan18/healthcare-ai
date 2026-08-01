@@ -12,12 +12,15 @@ import { apiClient } from "@/lib/api";
 import { useActiveOrganizationId } from "@/lib/organization";
 
 const VERIFICATION_BADGE: Record<string, string> = {
-  VERIFIED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  VERIFIED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
   SUBMITTED: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  UNDER_REVIEW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  UNDER_REVIEW:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   REJECTED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   DRAFT: "bg-secondary text-secondary-foreground",
-  EXPIRED: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+  EXPIRED:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
 };
 
 interface Props {
@@ -42,25 +45,42 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
   });
 
   const registrations = useQuery({
-    queryKey: ["professionals", organizationId, professionalId, "registrations"],
+    queryKey: [
+      "professionals",
+      organizationId,
+      professionalId,
+      "registrations",
+    ],
     queryFn: () =>
-      apiClient.professionals.listRegistrations(organizationId as string, professionalId),
+      apiClient.professionals.listRegistrations(
+        organizationId as string,
+        professionalId,
+      ),
     enabled: organizationId !== null,
   });
 
   const invalidate = () =>
     queryClient.invalidateQueries({
-      queryKey: ["professionals", organizationId, professionalId, "registrations"],
+      queryKey: [
+        "professionals",
+        organizationId,
+        professionalId,
+        "registrations",
+      ],
     });
 
   const add = useMutation({
     mutationFn: () =>
-      apiClient.professionals.addRegistration(organizationId as string, professionalId, {
-        authorityId,
-        registrationNumber,
-        issueDate,
-        expiryDate: expiryDate || undefined,
-      }),
+      apiClient.professionals.addRegistration(
+        organizationId as string,
+        professionalId,
+        {
+          authorityId,
+          registrationNumber,
+          issueDate,
+          expiryDate: expiryDate || undefined,
+        },
+      ),
     onSuccess: () => {
       setShowAdd(false);
       setAuthorityId("");
@@ -72,7 +92,9 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
     },
     onError: (error) => {
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not add registration.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not add registration.",
       );
     },
   });
@@ -119,11 +141,15 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
         <p className="text-sm text-muted-foreground">Loading registrations…</p>
       )}
       {registrations.isError && (
-        <p className="text-sm text-destructive">Could not load registrations.</p>
+        <p className="text-sm text-destructive">
+          Could not load registrations.
+        </p>
       )}
 
       {registrations.data && registrations.data.length === 0 && (
-        <p className="text-sm text-muted-foreground">No registrations recorded.</p>
+        <p className="text-sm text-muted-foreground">
+          No registrations recorded.
+        </p>
       )}
 
       {registrations.data && registrations.data.length > 0 && (
@@ -144,7 +170,9 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
                 {registrations.data.map((reg) => (
                   <tr key={reg.id} className="border-b last:border-0">
                     <td className="p-4">{reg.authorityName}</td>
-                    <td className="p-4 font-mono text-xs">{reg.registrationNumber}</td>
+                    <td className="p-4 font-mono text-xs">
+                      {reg.registrationNumber}
+                    </td>
                     <td className="p-4">{reg.issueDate}</td>
                     <td className="p-4">{reg.expiryDate ?? "—"}</td>
                     <td className="p-4">
@@ -224,7 +252,8 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
                       ?.filter((a) => a.isActive)
                       .map((a) => (
                         <option key={a.id} value={a.id}>
-                          {a.name}{a.countryCode ? ` (${a.countryCode})` : ""}
+                          {a.name}
+                          {a.countryCode ? ` (${a.countryCode})` : ""}
                         </option>
                       ))}
                   </select>
@@ -259,7 +288,9 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
                   />
                 </div>
               </div>
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
+              {formError && (
+                <p className="text-sm text-destructive">{formError}</p>
+              )}
               <div className="flex gap-2">
                 <Button type="submit" disabled={add.isPending}>
                   {add.isPending ? "Adding…" : "Add"}
@@ -267,7 +298,10 @@ export function RegistrationSection({ professionalId, canManage }: Props) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setShowAdd(false); setFormError(null); }}
+                  onClick={() => {
+                    setShowAdd(false);
+                    setFormError(null);
+                  }}
                 >
                   Cancel
                 </Button>

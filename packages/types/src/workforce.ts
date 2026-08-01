@@ -8,23 +8,15 @@
  */
 
 export type EmploymentType =
-  | "FULL_TIME"
-  | "PART_TIME"
-  | "CONTRACT"
-  | "LOCUM"
-  | "TEMPORARY";
+  "FULL_TIME" | "PART_TIME" | "CONTRACT" | "LOCUM" | "TEMPORARY";
 
 export type ProfessionalStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
 export type VerificationStatus =
-  | "DRAFT"
-  | "SUBMITTED"
-  | "UNDER_REVIEW"
-  | "VERIFIED"
-  | "REJECTED"
-  | "EXPIRED";
+  "DRAFT" | "SUBMITTED" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED" | "EXPIRED";
 
-export type AvailabilityStatus = "AVAILABLE" | "UNAVAILABLE" | "BUSY" | "ON_LEAVE";
+export type AvailabilityStatus =
+  "AVAILABLE" | "UNAVAILABLE" | "BUSY" | "ON_LEAVE";
 
 export const EMPLOYMENT_TYPES = [
   "FULL_TIME",

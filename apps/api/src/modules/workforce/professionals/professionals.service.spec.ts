@@ -110,7 +110,10 @@ describe("ProfessionalsService.create", () => {
       ACTOR_ID,
     );
 
-    expect(professionalsRepository.findByUserAndOrg).toHaveBeenCalledWith(USER_ID, ORG_ID);
+    expect(professionalsRepository.findByUserAndOrg).toHaveBeenCalledWith(
+      USER_ID,
+      ORG_ID,
+    );
     expect(professionalsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: USER_ID,
@@ -141,15 +144,26 @@ describe("ProfessionalsService.create", () => {
     });
 
     await expect(
-      service.create(ORG_ID, { userId: USER_ID, professionId: PROFESSION_ID, employmentType: "FULL_TIME" }, ACTOR_ID),
+      service.create(
+        ORG_ID,
+        {
+          userId: USER_ID,
+          professionId: PROFESSION_ID,
+          employmentType: "FULL_TIME",
+        },
+        ACTOR_ID,
+      ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("re-wraps a Prisma P2002 unique constraint error as ConflictException", async () => {
-    const p2002 = new Prisma.PrismaClientKnownRequestError("unique constraint", {
-      code: "P2002",
-      clientVersion: "5.0.0",
-    });
+    const p2002 = new Prisma.PrismaClientKnownRequestError(
+      "unique constraint",
+      {
+        code: "P2002",
+        clientVersion: "5.0.0",
+      },
+    );
     const { service } = build({
       professionalsRepository: {
         findByUserAndOrg: jest.fn().mockResolvedValue(null),
@@ -158,7 +172,15 @@ describe("ProfessionalsService.create", () => {
     });
 
     await expect(
-      service.create(ORG_ID, { userId: USER_ID, professionId: PROFESSION_ID, employmentType: "FULL_TIME" }, ACTOR_ID),
+      service.create(
+        ORG_ID,
+        {
+          userId: USER_ID,
+          professionId: PROFESSION_ID,
+          employmentType: "FULL_TIME",
+        },
+        ACTOR_ID,
+      ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 });
@@ -180,14 +202,22 @@ describe("ProfessionalsService.update", () => {
       expect.objectContaining({ bio: "Experienced nurse", updatedBy: USER_ID }),
     );
     expect(events.publish).toHaveBeenCalledWith(
-      expect.objectContaining({ name: DOMAIN_EVENTS.HEALTHCARE_PROFESSIONAL_UPDATED }),
+      expect.objectContaining({
+        name: DOMAIN_EVENTS.HEALTHCARE_PROFESSIONAL_UPDATED,
+      }),
     );
   });
 
   it("allows an admin to update another professional's profile when canUpdateAny is true", async () => {
     const { service, professionalsRepository } = build();
 
-    await service.update(PROF_ID, ORG_ID, { experienceYears: 5 }, ACTOR_ID, true);
+    await service.update(
+      PROF_ID,
+      ORG_ID,
+      { experienceYears: 5 },
+      ACTOR_ID,
+      true,
+    );
 
     expect(professionalsRepository.update).toHaveBeenCalledWith(
       PROF_ID,
@@ -198,7 +228,9 @@ describe("ProfessionalsService.update", () => {
   it("forbids updating another professional's profile when canUpdateAny is false", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(withRelations({ userId: "other-user" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(withRelations({ userId: "other-user" })),
       },
     });
 
@@ -274,7 +306,10 @@ describe("ProfessionalsService.remove", () => {
 
     const result = await service.remove(PROF_ID, ORG_ID, ACTOR_ID);
 
-    expect(professionalsRepository.softRemove).toHaveBeenCalledWith(PROF_ID, ACTOR_ID);
+    expect(professionalsRepository.softRemove).toHaveBeenCalledWith(
+      PROF_ID,
+      ACTOR_ID,
+    );
     expect(events.publish).toHaveBeenCalledWith(
       expect.objectContaining({
         name: DOMAIN_EVENTS.HEALTHCARE_PROFESSIONAL_DELETED,
@@ -292,7 +327,9 @@ describe("ProfessionalsService.remove", () => {
       },
     });
 
-    await expect(service.remove(PROF_ID, ORG_ID, ACTOR_ID)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      service.remove(PROF_ID, ORG_ID, ACTOR_ID),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
@@ -314,6 +351,8 @@ describe("ProfessionalsService.getDetail", () => {
         findById: jest.fn().mockResolvedValue(null),
       },
     });
-    await expect(service.getDetail(PROF_ID, ORG_ID)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.getDetail(PROF_ID, ORG_ID)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });

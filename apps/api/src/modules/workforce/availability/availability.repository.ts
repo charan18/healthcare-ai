@@ -26,7 +26,9 @@ export class AvailabilityRepository {
       where: { professionalId },
       update: {
         status: data.status,
-        ...(data.preferredShift !== undefined ? { preferredShift: data.preferredShift } : {}),
+        ...(data.preferredShift !== undefined
+          ? { preferredShift: data.preferredShift }
+          : {}),
         ...(data.preferredDays !== undefined
           ? { preferredDays: data.preferredDays as Prisma.InputJsonValue }
           : {}),
@@ -52,7 +54,9 @@ export class AvailabilityRepository {
     });
   }
 
-  async findByProfessionalId(professionalId: string): Promise<Availability | null> {
+  async findByProfessionalId(
+    professionalId: string,
+  ): Promise<Availability | null> {
     return this.prisma.availability.findUnique({ where: { professionalId } });
   }
 }

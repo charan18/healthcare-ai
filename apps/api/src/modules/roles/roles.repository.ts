@@ -28,7 +28,9 @@ export class RolesRepository {
     });
   }
 
-  async findByIdWithPermissions(id: string): Promise<RoleWithPermissions | null> {
+  async findByIdWithPermissions(
+    id: string,
+  ): Promise<RoleWithPermissions | null> {
     return this.prisma.role.findFirst({
       where: { id, deletedAt: null },
       include: roleWithPermissionsInclude,

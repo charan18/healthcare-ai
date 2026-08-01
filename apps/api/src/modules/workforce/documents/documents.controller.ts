@@ -53,7 +53,10 @@ export class DocumentsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("professionalId", ParseUUIDPipe) professionalId: string,
   ): Promise<PublicDocument[]> {
-    return this.documentsService.findAll(professionalId, context.organizationId);
+    return this.documentsService.findAll(
+      professionalId,
+      context.organizationId,
+    );
   }
 
   @Delete(":id")

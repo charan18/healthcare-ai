@@ -12,7 +12,8 @@ export default function UsersPage() {
       <div className="mx-auto max-w-4xl">
         <h1 className="text-2xl font-bold tracking-tight">Users</h1>
         <p className="mt-2 text-muted-foreground">
-          Accounts in the active organization. Visible because you hold the user.read permission.
+          Accounts in the active organization. Visible because you hold the
+          user.read permission.
         </p>
         <div className="mt-8">
           <UsersTable />

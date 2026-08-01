@@ -38,12 +38,17 @@ describe("Workforce module (e2e)", () => {
   let authorityId: string;
 
   const bearer = (subject: string, email: string) =>
-    testApp.sign({ email, email_verified: true }, { subject }).then((t) => `Bearer ${t}`);
+    testApp
+      .sign({ email, email_verified: true }, { subject })
+      .then((t) => `Bearer ${t}`);
 
-  const asAdminA = () => bearer("auth0|wf-admin-a", "wf-admin@citygeneral.example");
-  const asAdminB = () => bearer("auth0|wf-admin-b", "wf-admin@riverside.example");
+  const asAdminA = () =>
+    bearer("auth0|wf-admin-a", "wf-admin@citygeneral.example");
+  const asAdminB = () =>
+    bearer("auth0|wf-admin-b", "wf-admin@riverside.example");
   const asHcpA = () => bearer("auth0|wf-hcp-a", "wf-hcp@citygeneral.example");
-  const asReadOnly = () => bearer("auth0|wf-readonly-a", "wf-readonly@citygeneral.example");
+  const asReadOnly = () =>
+    bearer("auth0|wf-readonly-a", "wf-readonly@citygeneral.example");
 
   beforeAll(async () => {
     prisma = buildInMemoryPrisma();
@@ -235,7 +240,9 @@ describe("Workforce module (e2e)", () => {
     it("creates a registration for a professional (201)", async () => {
       const token = await asAdminA();
       const res = await request(server)
-        .post(`/api/v1/organizations/${orgAId}/professionals/${professionalId}/registrations`)
+        .post(
+          `/api/v1/organizations/${orgAId}/professionals/${professionalId}/registrations`,
+        )
         .set("Authorization", token)
         .send({
           authorityId,
@@ -253,7 +260,9 @@ describe("Workforce module (e2e)", () => {
     it("rejects a duplicate registration number within the same authority (409)", async () => {
       const token = await asAdminA();
       const res = await request(server)
-        .post(`/api/v1/organizations/${orgAId}/professionals/${professionalId}/registrations`)
+        .post(
+          `/api/v1/organizations/${orgAId}/professionals/${professionalId}/registrations`,
+        )
         .set("Authorization", token)
         .send({
           authorityId,
@@ -265,10 +274,15 @@ describe("Workforce module (e2e)", () => {
     });
 
     it("allows the same number with a different authority (201)", async () => {
-      const authority2 = addRegistrationAuthority(prisma, { key: "GMC", name: "General Medical Council" });
+      const authority2 = addRegistrationAuthority(prisma, {
+        key: "GMC",
+        name: "General Medical Council",
+      });
       const token = await asAdminA();
       const res = await request(server)
-        .post(`/api/v1/organizations/${orgAId}/professionals/${professionalId}/registrations`)
+        .post(
+          `/api/v1/organizations/${orgAId}/professionals/${professionalId}/registrations`,
+        )
         .set("Authorization", token)
         .send({
           authorityId: authority2.id,
@@ -330,7 +344,11 @@ describe("Workforce module (e2e)", () => {
           `/api/v1/organizations/${orgAId}/professionals/${professionalId}/availability`,
         )
         .set("Authorization", token)
-        .send({ status: "AVAILABLE", preferredShift: "DAY", preferredDays: [1, 2, 3] });
+        .send({
+          status: "AVAILABLE",
+          preferredShift: "DAY",
+          preferredDays: [1, 2, 3],
+        });
 
       expect(res.status).toBe(200);
       expect(res.body.data.status).toBe("AVAILABLE");

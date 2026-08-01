@@ -46,14 +46,16 @@ export const DOMAIN_EVENTS = {
   SPECIALTY_UPDATED: "specialty.updated",
 } as const;
 
-export type DomainEventName = (typeof DOMAIN_EVENTS)[keyof typeof DOMAIN_EVENTS];
+export type DomainEventName =
+  (typeof DOMAIN_EVENTS)[keyof typeof DOMAIN_EVENTS];
 
 /**
  * Every event name in the catalog. Consumers: the audit listener spec
  * (guards that the subscription surface never drifts from the catalog)
  * and future broker adapters subscribing to topics by name.
  */
-export const DOMAIN_EVENT_NAMES: readonly DomainEventName[] = Object.values(DOMAIN_EVENTS);
+export const DOMAIN_EVENT_NAMES: readonly DomainEventName[] =
+  Object.values(DOMAIN_EVENTS);
 
 /** Canonical, transport-agnostic domain event envelope. */
 export interface DomainEvent {
@@ -71,6 +73,8 @@ export interface DomainEvent {
   metadata: Record<string, unknown>;
 }
 
-export function domainEvent(input: Omit<DomainEvent, "occurredAt">): DomainEvent {
+export function domainEvent(
+  input: Omit<DomainEvent, "occurredAt">,
+): DomainEvent {
   return { ...input, occurredAt: new Date() };
 }

@@ -9,4 +9,5 @@ import type { PermissionKey } from "@hwp/types";
 export const REQUIRED_PERMISSIONS_KEY = "requiredPermissions";
 export const RequirePermissions = (
   ...permissions: PermissionKey[]
-): ReturnType<typeof SetMetadata> => SetMetadata(REQUIRED_PERMISSIONS_KEY, permissions);
+): ReturnType<typeof SetMetadata> =>
+  SetMetadata(REQUIRED_PERMISSIONS_KEY, permissions);

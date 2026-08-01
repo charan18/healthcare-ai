@@ -9,8 +9,14 @@ import {
 import { Prisma } from "@prisma/client";
 import type { PublicRegistration } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import { ProfessionalsRepository } from "../professionals/professionals.repository";
 import type { CreateRegistrationDto } from "./dto/create-registration.dto";
 import type { UpdateRegistrationDto } from "./dto/update-registration.dto";
@@ -65,14 +71,17 @@ export class RegistrationsService {
         organizationId,
       );
       if (professional?.userId !== actorId) {
-        throw new ForbiddenException("You can only manage your own registrations");
+        throw new ForbiddenException(
+          "You can only manage your own registrations",
+        );
       }
     }
 
-    const existing = await this.registrationsRepository.findByAuthorityAndNumber(
-      dto.authorityId,
-      dto.registrationNumber,
-    );
+    const existing =
+      await this.registrationsRepository.findByAuthorityAndNumber(
+        dto.authorityId,
+        dto.registrationNumber,
+      );
     if (existing) {
       throw new ConflictException(
         "This registration number is already registered with this authority",
@@ -102,7 +111,10 @@ export class RegistrationsService {
 
       return this.toPublic(registration);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
         throw new ConflictException(
           "This registration number is already registered with this authority",
         );
@@ -116,7 +128,8 @@ export class RegistrationsService {
     organizationId: string,
   ): Promise<PublicRegistration[]> {
     await this.assertProfessionalInOrg(professionalId, organizationId);
-    const registrations = await this.registrationsRepository.findAllForProfessional(professionalId);
+    const registrations =
+      await this.registrationsRepository.findAllForProfessional(professionalId);
     return registrations.map((r) => this.toPublic(r));
   }
 
@@ -126,7 +139,10 @@ export class RegistrationsService {
     organizationId: string,
   ): Promise<PublicRegistration> {
     await this.assertProfessionalInOrg(professionalId, organizationId);
-    const registration = await this.registrationsRepository.findById(id, professionalId);
+    const registration = await this.registrationsRepository.findById(
+      id,
+      professionalId,
+    );
     if (!registration) {
       throw new NotFoundException("Registration not found");
     }
@@ -149,11 +165,16 @@ export class RegistrationsService {
         organizationId,
       );
       if (professional?.userId !== actorId) {
-        throw new ForbiddenException("You can only manage your own registrations");
+        throw new ForbiddenException(
+          "You can only manage your own registrations",
+        );
       }
     }
 
-    const registration = await this.registrationsRepository.findById(id, professionalId);
+    const registration = await this.registrationsRepository.findById(
+      id,
+      professionalId,
+    );
     if (!registration) {
       throw new NotFoundException("Registration not found");
     }
@@ -161,11 +182,12 @@ export class RegistrationsService {
     if (dto.registrationNumber !== undefined || dto.authorityId !== undefined) {
       const authorityId = dto.authorityId ?? registration.authorityId;
       const number = dto.registrationNumber ?? registration.registrationNumber;
-      const conflict = await this.registrationsRepository.findByAuthorityAndNumber(
-        authorityId,
-        number,
-        id,
-      );
+      const conflict =
+        await this.registrationsRepository.findByAuthorityAndNumber(
+          authorityId,
+          number,
+          id,
+        );
       if (conflict) {
         throw new ConflictException(
           "This registration number is already registered with this authority",
@@ -200,7 +222,10 @@ export class RegistrationsService {
 
       return this.toPublic(updated);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
         throw new ConflictException(
           "This registration number is already registered with this authority",
         );
@@ -218,16 +243,16 @@ export class RegistrationsService {
     reason?: string,
   ): Promise<PublicRegistration> {
     await this.assertProfessionalInOrg(professionalId, organizationId);
-    const registration = await this.registrationsRepository.findById(id, professionalId);
+    const registration = await this.registrationsRepository.findById(
+      id,
+      professionalId,
+    );
     if (!registration) {
       throw new NotFoundException("Registration not found");
     }
 
     if (action === "approve") {
-      if (
-        registration.expiryDate &&
-        registration.expiryDate < new Date()
-      ) {
+      if (registration.expiryDate && registration.expiryDate < new Date()) {
         throw new UnprocessableEntityException(
           "Expired registrations cannot be verified",
         );
@@ -261,7 +286,11 @@ export class RegistrationsService {
           organizationId,
           targetType: "professional_registration",
           targetId: id,
-          metadata: { action: "rejected", reason: reason ?? null, professionalId },
+          metadata: {
+            action: "rejected",
+            reason: reason ?? null,
+            professionalId,
+          },
         }),
       );
       return this.toPublic(updated);
@@ -283,18 +312,25 @@ export class RegistrationsService {
         organizationId,
       );
       if (professional?.userId !== actorId) {
-        throw new ForbiddenException("You can only manage your own registrations");
+        throw new ForbiddenException(
+          "You can only manage your own registrations",
+        );
       }
     }
 
-    const registration = await this.registrationsRepository.findById(id, professionalId);
+    const registration = await this.registrationsRepository.findById(
+      id,
+      professionalId,
+    );
     if (!registration) {
       throw new NotFoundException("Registration not found");
     }
     await this.registrationsRepository.softRemove(id, actorId);
   }
 
-  private toPublic(registration: RegistrationWithAuthority): PublicRegistration {
+  private toPublic(
+    registration: RegistrationWithAuthority,
+  ): PublicRegistration {
     return {
       id: registration.id,
       professionalId: registration.professionalId,

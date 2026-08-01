@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import type {
   CurrentOrganization,
   MembershipSummary,
@@ -29,23 +33,33 @@ export class UsersService {
    * The caller's own profile. Works without an organization context so
    * freshly invited users (and the org switcher) always load.
    */
-  async getMe(userId: string, context: CurrentOrganization | null): Promise<PublicUser> {
+  async getMe(
+    userId: string,
+    context: CurrentOrganization | null,
+  ): Promise<PublicUser> {
     const user = await this.usersRepository.findById(userId);
     if (!user) {
       throw new NotFoundException("User not found");
     }
-    return this.toPublicUser(user, context?.roles ?? [], context?.permissions ?? []);
+    return this.toPublicUser(
+      user,
+      context?.roles ?? [],
+      context?.permissions ?? [],
+    );
   }
 
   async listUsers(
     organizationId: string,
     query: ListUsersQueryDto,
   ): Promise<Paginated<PublicUser>> {
-    const { items, total } = await this.usersRepository.findManyInOrganization(organizationId, {
-      page: query.page,
-      pageSize: query.pageSize,
-      ...(query.search ? { search: query.search } : {}),
-    });
+    const { items, total } = await this.usersRepository.findManyInOrganization(
+      organizationId,
+      {
+        page: query.page,
+        pageSize: query.pageSize,
+        ...(query.search ? { search: query.search } : {}),
+      },
+    );
 
     return {
       items: items.map((user) => this.toOrganizationUser(user)),
@@ -57,7 +71,10 @@ export class UsersService {
   }
 
   async getUser(organizationId: string, id: string): Promise<PublicUser> {
-    const user = await this.usersRepository.findByIdInOrganization(organizationId, id);
+    const user = await this.usersRepository.findByIdInOrganization(
+      organizationId,
+      id,
+    );
     if (!user) {
       throw new NotFoundException("User not found");
     }
@@ -75,7 +92,10 @@ export class UsersService {
       throw new ForbiddenException("You cannot change your own account status");
     }
 
-    const existing = await this.usersRepository.findByIdInOrganization(organizationId, id);
+    const existing = await this.usersRepository.findByIdInOrganization(
+      organizationId,
+      id,
+    );
     if (!existing) {
       throw new NotFoundException("User not found");
     }
@@ -89,7 +109,10 @@ export class UsersService {
       },
       actorId,
     );
-    return this.toOrganizationUser({ ...updated, memberships: existing.memberships });
+    return this.toOrganizationUser({
+      ...updated,
+      memberships: existing.memberships,
+    });
   }
 
   /** Profile mapping — context-scoped roles/permissions come from the request. */
@@ -107,7 +130,9 @@ export class UsersService {
       avatarUrl: user.avatarUrl,
       status: user.status,
       lastLoginAt: user.lastLoginAt?.toISOString() ?? null,
-      memberships: user.memberships.map((membership) => this.toMembershipSummary(membership)),
+      memberships: user.memberships.map((membership) =>
+        this.toMembershipSummary(membership),
+      ),
       roles,
       permissions,
       createdAt: user.createdAt.toISOString(),
@@ -119,14 +144,21 @@ export class UsersService {
   private toOrganizationUser(user: UserInOrganization): PublicUser {
     const membership = user.memberships[0] ?? null;
     const roles: RoleKey[] = membership
-      ? [...new Set(membership.roles.map((entry) => entry.role.key as RoleKey))].sort()
+      ? [
+          ...new Set(
+            membership.roles.map((entry) => entry.role.key as RoleKey),
+          ),
+        ].sort()
       : [];
     const permissions: PermissionKey[] = membership
       ? [
           ...new Set(
             membership.roles.flatMap((entry) =>
               entry.role.rolePermissions
-                .filter((rp) => rp.deletedAt === null && rp.permission.deletedAt === null)
+                .filter(
+                  (rp) =>
+                    rp.deletedAt === null && rp.permission.deletedAt === null,
+                )
                 .map((rp) => rp.permission.key as PermissionKey),
             ),
           ),

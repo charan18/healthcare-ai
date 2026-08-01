@@ -6,8 +6,14 @@ import {
 } from "@nestjs/common";
 import type { PublicDocument } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import { ProfessionalsRepository } from "../professionals/professionals.repository";
 import { STORAGE_PROVIDER } from "../storage/storage.constants";
 import type { StorageProvider } from "../storage/storage.provider";
@@ -57,7 +63,12 @@ export class DocumentsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<PublicDocument> {
-    await this.assertOwnerOrAdmin(professionalId, organizationId, actorId, canUpdateAny);
+    await this.assertOwnerOrAdmin(
+      professionalId,
+      organizationId,
+      actorId,
+      canUpdateAny,
+    );
 
     const { storageKey } = await this.storage.store({
       key: dto.storageKey,
@@ -115,8 +126,17 @@ export class DocumentsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<void> {
-    await this.assertOwnerOrAdmin(professionalId, organizationId, actorId, canUpdateAny);
-    const document = await this.documentsRepository.findById(id, professionalId, organizationId);
+    await this.assertOwnerOrAdmin(
+      professionalId,
+      organizationId,
+      actorId,
+      canUpdateAny,
+    );
+    const document = await this.documentsRepository.findById(
+      id,
+      professionalId,
+      organizationId,
+    );
     if (!document) {
       throw new NotFoundException("Document not found");
     }

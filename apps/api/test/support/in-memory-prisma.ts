@@ -381,13 +381,20 @@ export function buildInMemoryPrisma() {
 
   const attachProfession = (p: FakeProfession) => ({
     ...p,
-    configuration: professionConfigurations.find((c) => c.professionId === p.id) ?? null,
+    configuration:
+      professionConfigurations.find((c) => c.professionId === p.id) ?? null,
     defaultCredentials: professionDefaultCredentials
       .filter((dc) => dc.professionId === p.id)
-      .map((dc) => ({ ...dc, credential: credentials.find((c) => c.id === dc.credentialId) ?? null })),
+      .map((dc) => ({
+        ...dc,
+        credential: credentials.find((c) => c.id === dc.credentialId) ?? null,
+      })),
     defaultSkills: professionDefaultSkills
       .filter((ds) => ds.professionId === p.id)
-      .map((ds) => ({ ...ds, skill: skills.find((s) => s.id === ds.skillId) ?? null })),
+      .map((ds) => ({
+        ...ds,
+        skill: skills.find((s) => s.id === ds.skillId) ?? null,
+      })),
   });
 
   const attachProfessional = (hp: FakeHealthcareProfessional) => {
@@ -397,19 +404,38 @@ export function buildInMemoryPrisma() {
       profession: professions.find((p) => p.id === hp.professionId) ?? null,
       specialty: specialties.find((s) => s.id === hp.specialtyId) ?? null,
       user: u
-        ? { email: u.email, firstName: u.firstName, lastName: u.lastName, avatarUrl: u.avatarUrl }
+        ? {
+            email: u.email,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            avatarUrl: u.avatarUrl,
+          }
         : { email: "", firstName: "", lastName: "", avatarUrl: null },
       registrations: professionalRegistrations
         .filter((r) => r.professionalId === hp.id && r.deletedAt === null)
-        .map((r) => ({ ...r, authority: registrationAuthorities.find((a) => a.id === r.authorityId) ?? null })),
+        .map((r) => ({
+          ...r,
+          authority:
+            registrationAuthorities.find((a) => a.id === r.authorityId) ?? null,
+        })),
       credentials: professionalCredentials
         .filter((c) => c.professionalId === hp.id && c.deletedAt === null)
-        .map((c) => ({ ...c, credential: credentials.find((cred) => cred.id === c.credentialId) ?? null })),
+        .map((c) => ({
+          ...c,
+          credential:
+            credentials.find((cred) => cred.id === c.credentialId) ?? null,
+        })),
       skills: professionalSkills
         .filter((s) => s.professionalId === hp.id && s.deletedAt === null)
-        .map((s) => ({ ...s, skill: skills.find((sk) => sk.id === s.skillId) ?? null })),
-      documents: documents.filter((d) => d.professionalId === hp.id && d.deletedAt === null),
-      availability: availabilities.find((a) => a.professionalId === hp.id) ?? null,
+        .map((s) => ({
+          ...s,
+          skill: skills.find((sk) => sk.id === s.skillId) ?? null,
+        })),
+      documents: documents.filter(
+        (d) => d.professionalId === hp.id && d.deletedAt === null,
+      ),
+      availability:
+        availabilities.find((a) => a.professionalId === hp.id) ?? null,
       _count: {
         credentials: professionalCredentials.filter(
           (c) => c.professionalId === hp.id && c.deletedAt === null,
@@ -430,15 +456,29 @@ export function buildInMemoryPrisma() {
   ): boolean => {
     if (where["deletedAt"] === null && hp.deletedAt !== null) return false;
     if (where["id"] !== undefined && hp.id !== where["id"]) return false;
-    if (where["userId"] !== undefined && hp.userId !== where["userId"]) return false;
-    if (where["organizationId"] !== undefined && hp.organizationId !== where["organizationId"]) {
+    if (where["userId"] !== undefined && hp.userId !== where["userId"])
+      return false;
+    if (
+      where["organizationId"] !== undefined &&
+      hp.organizationId !== where["organizationId"]
+    ) {
       return false;
     }
-    if (where["professionId"] !== undefined && hp.professionId !== where["professionId"]) {
+    if (
+      where["professionId"] !== undefined &&
+      hp.professionId !== where["professionId"]
+    ) {
       return false;
     }
-    if (where["specialtyId"] !== undefined && hp.specialtyId !== where["specialtyId"]) return false;
-    if (where["employmentType"] !== undefined && hp.employmentType !== where["employmentType"]) {
+    if (
+      where["specialtyId"] !== undefined &&
+      hp.specialtyId !== where["specialtyId"]
+    )
+      return false;
+    if (
+      where["employmentType"] !== undefined &&
+      hp.employmentType !== where["employmentType"]
+    ) {
       return false;
     }
     if (
@@ -447,31 +487,42 @@ export function buildInMemoryPrisma() {
     ) {
       return false;
     }
-    if (where["status"] !== undefined && hp.status !== where["status"]) return false;
+    if (where["status"] !== undefined && hp.status !== where["status"])
+      return false;
     return true;
   };
 
   // ── Workforce CRUD implementations ──────────────────────────────────────────
 
-  const professionCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-    const profession: FakeProfession = {
-      id: nextId(),
-      key: data["key"] as string,
-      name: data["name"] as string,
-      description: (data["description"] as string | null) ?? null,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
-      createdBy: (data["createdBy"] as string | null) ?? null,
-      updatedBy: (data["updatedBy"] as string | null) ?? null,
-    };
-    professions.push(profession);
-    return profession;
-  });
+  const professionCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      const profession: FakeProfession = {
+        id: nextId(),
+        key: data["key"] as string,
+        name: data["name"] as string,
+        description: (data["description"] as string | null) ?? null,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        createdBy: (data["createdBy"] as string | null) ?? null,
+        updatedBy: (data["updatedBy"] as string | null) ?? null,
+      };
+      professions.push(profession);
+      return profession;
+    },
+  );
 
   const professionConfigurationUpsert = jest.fn(
-    async ({ where, update, create }: { where: Record<string, unknown>; update: Record<string, unknown>; create: Record<string, unknown> }) => {
+    async ({
+      where,
+      update,
+      create,
+    }: {
+      where: Record<string, unknown>;
+      update: Record<string, unknown>;
+      create: Record<string, unknown>;
+    }) => {
       const existing = professionConfigurations.find(
         (c) => c.professionId === where["professionId"],
       );
@@ -498,7 +549,9 @@ export function buildInMemoryPrisma() {
     async ({ where }: { where: { professionId: string } }) => {
       let count = 0;
       for (let i = professionDefaultCredentials.length - 1; i >= 0; i -= 1) {
-        if (professionDefaultCredentials[i]?.professionId === where.professionId) {
+        if (
+          professionDefaultCredentials[i]?.professionId === where.professionId
+        ) {
           professionDefaultCredentials.splice(i, 1);
           count += 1;
         }
@@ -508,9 +561,16 @@ export function buildInMemoryPrisma() {
   );
 
   const professionDefaultCredentialCreateMany = jest.fn(
-    async ({ data }: { data: { professionId: string; credentialId: string }[] }) => {
+    async ({
+      data,
+    }: {
+      data: { professionId: string; credentialId: string }[];
+    }) => {
       for (const row of data) {
-        professionDefaultCredentials.push({ professionId: row.professionId, credentialId: row.credentialId });
+        professionDefaultCredentials.push({
+          professionId: row.professionId,
+          credentialId: row.credentialId,
+        });
       }
       return { count: data.length };
     },
@@ -532,7 +592,10 @@ export function buildInMemoryPrisma() {
   const professionDefaultSkillCreateMany = jest.fn(
     async ({ data }: { data: { professionId: string; skillId: string }[] }) => {
       for (const row of data) {
-        professionDefaultSkills.push({ professionId: row.professionId, skillId: row.skillId });
+        professionDefaultSkills.push({
+          professionId: row.professionId,
+          skillId: row.skillId,
+        });
       }
       return { count: data.length };
     },
@@ -564,7 +627,13 @@ export function buildInMemoryPrisma() {
   );
 
   const healthcareProfessionalUpdate = jest.fn(
-    async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+    async ({
+      where,
+      data,
+    }: {
+      where: { id: string };
+      data: Record<string, unknown>;
+    }) => {
       const hp = healthcareProfessionals.find((entry) => entry.id === where.id);
       if (!hp) throw new Error("healthcare professional not found");
       Object.assign(hp, data, { updatedAt: new Date() });
@@ -574,7 +643,9 @@ export function buildInMemoryPrisma() {
 
   const healthcareProfessionalFindFirst = jest.fn(
     async ({ where }: { where: Record<string, unknown> }) => {
-      const hp = healthcareProfessionals.find((entry) => professionalMatches(entry, where));
+      const hp = healthcareProfessionals.find((entry) =>
+        professionalMatches(entry, where),
+      );
       return hp ? attachProfessional(hp) : null;
     },
   );
@@ -600,7 +671,8 @@ export function buildInMemoryPrisma() {
 
   const healthcareProfessionalCount = jest.fn(
     async ({ where }: { where: Record<string, unknown> }) =>
-      healthcareProfessionals.filter((hp) => professionalMatches(hp, where)).length,
+      healthcareProfessionals.filter((hp) => professionalMatches(hp, where))
+        .length,
   );
 
   const professionalRegistrationCreate = jest.fn(
@@ -629,14 +701,17 @@ export function buildInMemoryPrisma() {
           r.deletedAt === null,
       );
       if (dup) {
-        const error = new Error("Unique constraint failed") as Error & { code: string };
+        const error = new Error("Unique constraint failed") as Error & {
+          code: string;
+        };
         error.code = "P2002";
         throw error;
       }
       professionalRegistrations.push(reg);
       return {
         ...reg,
-        authority: registrationAuthorities.find((a) => a.id === reg.authorityId) ?? null,
+        authority:
+          registrationAuthorities.find((a) => a.id === reg.authorityId) ?? null,
       };
     },
   );
@@ -646,10 +721,16 @@ export function buildInMemoryPrisma() {
       const reg = professionalRegistrations.find((r) => {
         if (where["deletedAt"] === null && r.deletedAt !== null) return false;
         if (where["id"] !== undefined && r.id !== where["id"]) return false;
-        if (where["professionalId"] !== undefined && r.professionalId !== where["professionalId"]) {
+        if (
+          where["professionalId"] !== undefined &&
+          r.professionalId !== where["professionalId"]
+        ) {
           return false;
         }
-        if (where["authorityId"] !== undefined && r.authorityId !== where["authorityId"]) {
+        if (
+          where["authorityId"] !== undefined &&
+          r.authorityId !== where["authorityId"]
+        ) {
           return false;
         }
         if (
@@ -659,23 +740,42 @@ export function buildInMemoryPrisma() {
           return false;
         }
         // excludeId: { id: { not: excludeId } }
-        const idConstraint = where["id"] as { not?: string } | string | undefined;
-        if (typeof idConstraint === "object" && idConstraint !== null && "not" in idConstraint) {
+        const idConstraint = where["id"] as
+          { not?: string } | string | undefined;
+        if (
+          typeof idConstraint === "object" &&
+          idConstraint !== null &&
+          "not" in idConstraint
+        ) {
           if (r.id === idConstraint.not) return false;
         }
         return true;
       });
       if (!reg) return null;
-      return { ...reg, authority: registrationAuthorities.find((a) => a.id === reg.authorityId) ?? null };
+      return {
+        ...reg,
+        authority:
+          registrationAuthorities.find((a) => a.id === reg.authorityId) ?? null,
+      };
     },
   );
 
   const professionalRegistrationUpdate = jest.fn(
-    async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+    async ({
+      where,
+      data,
+    }: {
+      where: { id: string };
+      data: Record<string, unknown>;
+    }) => {
       const reg = professionalRegistrations.find((r) => r.id === where.id);
       if (!reg) throw new Error("registration not found");
       Object.assign(reg, data, { updatedAt: new Date() });
-      return { ...reg, authority: registrationAuthorities.find((a) => a.id === reg.authorityId) ?? null };
+      return {
+        ...reg,
+        authority:
+          registrationAuthorities.find((a) => a.id === reg.authorityId) ?? null,
+      };
     },
   );
 
@@ -689,7 +789,9 @@ export function buildInMemoryPrisma() {
       update: Record<string, unknown>;
       create: Record<string, unknown>;
     }) => {
-      const existing = availabilities.find((a) => a.professionalId === where.professionalId);
+      const existing = availabilities.find(
+        (a) => a.professionalId === where.professionalId,
+      );
       if (existing) {
         Object.assign(existing, update, { updatedAt: new Date() });
         return existing;
@@ -700,8 +802,10 @@ export function buildInMemoryPrisma() {
         status: create["status"] as string,
         preferredShift: (create["preferredShift"] as string | null) ?? null,
         preferredDays: (create["preferredDays"] as number[]) ?? [],
-        maximumWeeklyHours: (create["maximumWeeklyHours"] as number | null) ?? null,
-        minimumNoticeHours: (create["minimumNoticeHours"] as number | null) ?? null,
+        maximumWeeklyHours:
+          (create["maximumWeeklyHours"] as number | null) ?? null,
+        minimumNoticeHours:
+          (create["minimumNoticeHours"] as number | null) ?? null,
         notes: (create["notes"] as string | null) ?? null,
         updatedAt: new Date(),
         updatedBy: (create["updatedBy"] as string | null) ?? null,
@@ -713,20 +817,29 @@ export function buildInMemoryPrisma() {
 
   const availabilityFindUnique = jest.fn(
     async ({ where }: { where: { professionalId: string } }) =>
-      availabilities.find((a) => a.professionalId === where.professionalId) ?? null,
+      availabilities.find((a) => a.professionalId === where.professionalId) ??
+      null,
   );
 
   const matchesSearch = (value: string | null, search: string): boolean =>
     value !== null && value.toLowerCase().includes(search.toLowerCase());
 
-  const userMatches = (user: FakeUser, where: Record<string, unknown>): boolean => {
+  const userMatches = (
+    user: FakeUser,
+    where: Record<string, unknown>,
+  ): boolean => {
     if (where["deletedAt"] === null && user.deletedAt !== null) return false;
-    if (where["email"] !== undefined && user.email !== where["email"]) return false;
-    if (where["auth0UserId"] !== undefined && user.auth0UserId !== where["auth0UserId"]) {
+    if (where["email"] !== undefined && user.email !== where["email"])
+      return false;
+    if (
+      where["auth0UserId"] !== undefined &&
+      user.auth0UserId !== where["auth0UserId"]
+    ) {
       return false;
     }
     if (where["id"] !== undefined && user.id !== where["id"]) return false;
-    if (where["status"] !== undefined && user.status !== where["status"]) return false;
+    if (where["status"] !== undefined && user.status !== where["status"])
+      return false;
     const membershipConstraint = where["memberships"] as
       { some: { organizationId: string; deletedAt: Date | null } } | undefined;
     if (membershipConstraint) {
@@ -755,9 +868,12 @@ export function buildInMemoryPrisma() {
     membership: FakeMembership,
     where: Record<string, unknown>,
   ): boolean => {
-    if (where["deletedAt"] === null && membership.deletedAt !== null) return false;
-    if (where["id"] !== undefined && membership.id !== where["id"]) return false;
-    if (where["userId"] !== undefined && membership.userId !== where["userId"]) return false;
+    if (where["deletedAt"] === null && membership.deletedAt !== null)
+      return false;
+    if (where["id"] !== undefined && membership.id !== where["id"])
+      return false;
+    if (where["userId"] !== undefined && membership.userId !== where["userId"])
+      return false;
     if (
       where["organizationId"] !== undefined &&
       membership.organizationId !== where["organizationId"]
@@ -772,10 +888,13 @@ export function buildInMemoryPrisma() {
     }
     const status = where["status"] as string | { in: string[] } | undefined;
     if (status !== undefined) {
-      if (typeof status === "string" && membership.status !== status) return false;
-      if (typeof status === "object" && !status.in.includes(membership.status)) return false;
+      if (typeof status === "string" && membership.status !== status)
+        return false;
+      if (typeof status === "object" && !status.in.includes(membership.status))
+        return false;
     }
-    const rolesConstraint = where["roles"] as { some: { role: { key: string } } } | undefined;
+    const rolesConstraint = where["roles"] as
+      { some: { role: { key: string } } } | undefined;
     if (rolesConstraint) {
       const expectedKey = rolesConstraint.some.role.key;
       const has = membershipRoles.some(
@@ -785,7 +904,8 @@ export function buildInMemoryPrisma() {
       );
       if (!has) return false;
     }
-    const or = where["OR"] as { user: { email?: { contains: string } } }[] | undefined;
+    const or = where["OR"] as
+      { user: { email?: { contains: string } } }[] | undefined;
     if (or) {
       const user = users.find((entry) => entry.id === membership.userId);
       const search = (or[0]?.user.email?.contains ?? "").toLowerCase();
@@ -799,58 +919,71 @@ export function buildInMemoryPrisma() {
     return true;
   };
 
-  const userFindFirst = jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-    const user = users.find((entry) => userMatches(entry, where));
-    if (!user) return null;
-    return {
-      ...user,
-      memberships: memberships
-        .filter(
-          (membership) =>
-            membership.userId === user.id &&
-            membership.deletedAt === null &&
-            (where["memberships"] === undefined ||
-              membership.organizationId ===
-                (where["memberships"] as { some: { organizationId: string } }).some.organizationId),
+  const userFindFirst = jest.fn(
+    async ({ where }: { where: Record<string, unknown> }) => {
+      const user = users.find((entry) => userMatches(entry, where));
+      if (!user) return null;
+      return {
+        ...user,
+        memberships: memberships
+          .filter(
+            (membership) =>
+              membership.userId === user.id &&
+              membership.deletedAt === null &&
+              (where["memberships"] === undefined ||
+                membership.organizationId ===
+                  (where["memberships"] as { some: { organizationId: string } })
+                    .some.organizationId),
+          )
+          .map(attach.membership),
+      };
+    },
+  );
+
+  const userCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      if (
+        users.some(
+          (user) => user.email === (data["email"] as string).toLowerCase(),
         )
-        .map(attach.membership),
-    };
-  });
+      ) {
+        const error = new Error("Unique constraint failed") as Error & {
+          code: string;
+        };
+        error.code = "P2002";
+        throw error;
+      }
+      const user: FakeUser = {
+        id: nextId(),
+        auth0UserId: (data["auth0UserId"] as string) ?? null,
+        email: (data["email"] as string).toLowerCase(),
+        firstName: (data["firstName"] as string) ?? "",
+        lastName: (data["lastName"] as string) ?? "",
+        phone: (data["phone"] as string | null) ?? null,
+        avatarUrl: (data["avatarUrl"] as string | null) ?? null,
+        status: (data["status"] as string) ?? "ACTIVE",
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+      users.push(user);
+      return user;
+    },
+  );
 
-  const userCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-    if (users.some((user) => user.email === (data["email"] as string).toLowerCase())) {
-      const error = new Error("Unique constraint failed") as Error & { code: string };
-      error.code = "P2002";
-      throw error;
-    }
-    const user: FakeUser = {
-      id: nextId(),
-      auth0UserId: (data["auth0UserId"] as string) ?? null,
-      email: (data["email"] as string).toLowerCase(),
-      firstName: (data["firstName"] as string) ?? "",
-      lastName: (data["lastName"] as string) ?? "",
-      phone: (data["phone"] as string | null) ?? null,
-      avatarUrl: (data["avatarUrl"] as string | null) ?? null,
-      status: (data["status"] as string) ?? "ACTIVE",
-      lastLoginAt: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
-    };
-    users.push(user);
-    return user;
-  });
-
-  const membershipRoleCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-    const entry: FakeMembershipRole = {
-      id: nextId(),
-      membershipId: data["membershipId"] as string,
-      roleId: data["roleId"] as string,
-      createdAt: new Date(),
-    };
-    membershipRoles.push(entry);
-    return entry;
-  });
+  const membershipRoleCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      const entry: FakeMembershipRole = {
+        id: nextId(),
+        membershipId: data["membershipId"] as string,
+        roleId: data["roleId"] as string,
+        createdAt: new Date(),
+      };
+      membershipRoles.push(entry);
+      return entry;
+    },
+  );
 
   const membershipRoleCreateMany = jest.fn(
     async ({ data }: { data: { membershipId: string; roleId: string }[] }) => {
@@ -879,67 +1012,87 @@ export function buildInMemoryPrisma() {
     },
   );
 
-  const membershipCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-    const membership: FakeMembership = {
-      id: nextId(),
-      userId: data["userId"] as string,
-      organizationId: data["organizationId"] as string,
-      status: (data["status"] as string) ?? "INVITED",
-      joinedAt: (data["joinedAt"] as Date | null) ?? null,
-      invitedBy: (data["invitedBy"] as string | null) ?? null,
-      invitationAcceptedAt: null,
-      invitationTokenHash: (data["invitationTokenHash"] as string | null) ?? null,
-      invitationExpiresAt: (data["invitationExpiresAt"] as Date | null) ?? null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
-    };
-    memberships.push(membership);
-    // Nested role create: `roles: { create: [{ roleId }, …] }`.
-    const nestedRoles = (data["roles"] as { create?: { roleId: string }[] } | undefined)?.create;
-    for (const nested of nestedRoles ?? []) {
-      membershipRoles.push({
+  const membershipCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      const membership: FakeMembership = {
         id: nextId(),
-        membershipId: membership.id,
-        roleId: nested.roleId,
+        userId: data["userId"] as string,
+        organizationId: data["organizationId"] as string,
+        status: (data["status"] as string) ?? "INVITED",
+        joinedAt: (data["joinedAt"] as Date | null) ?? null,
+        invitedBy: (data["invitedBy"] as string | null) ?? null,
+        invitationAcceptedAt: null,
+        invitationTokenHash:
+          (data["invitationTokenHash"] as string | null) ?? null,
+        invitationExpiresAt:
+          (data["invitationExpiresAt"] as Date | null) ?? null,
         createdAt: new Date(),
-      });
-    }
-    return membership;
-  });
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+      memberships.push(membership);
+      // Nested role create: `roles: { create: [{ roleId }, …] }`.
+      const nestedRoles = (
+        data["roles"] as { create?: { roleId: string }[] } | undefined
+      )?.create;
+      for (const nested of nestedRoles ?? []) {
+        membershipRoles.push({
+          id: nextId(),
+          membershipId: membership.id,
+          roleId: nested.roleId,
+          createdAt: new Date(),
+        });
+      }
+      return membership;
+    },
+  );
 
-  const organizationCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-    if (organizations.some((organization) => organization.slug === data["slug"])) {
-      const error = new Error("Unique constraint failed") as Error & { code: string };
-      error.code = "P2002";
-      throw error;
-    }
-    const organization: FakeOrganization = {
-      id: nextId(),
-      name: data["name"] as string,
-      slug: data["slug"] as string,
-      registrationNumber: (data["registrationNumber"] as string | null) ?? null,
-      email: (data["email"] as string | null) ?? null,
-      phone: (data["phone"] as string | null) ?? null,
-      address: (data["address"] as string | null) ?? null,
-      status: "ACTIVE",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
-    };
-    organizations.push(organization);
-    return organization;
-  });
+  const organizationCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      if (
+        organizations.some((organization) => organization.slug === data["slug"])
+      ) {
+        const error = new Error("Unique constraint failed") as Error & {
+          code: string;
+        };
+        error.code = "P2002";
+        throw error;
+      }
+      const organization: FakeOrganization = {
+        id: nextId(),
+        name: data["name"] as string,
+        slug: data["slug"] as string,
+        registrationNumber:
+          (data["registrationNumber"] as string | null) ?? null,
+        email: (data["email"] as string | null) ?? null,
+        phone: (data["phone"] as string | null) ?? null,
+        address: (data["address"] as string | null) ?? null,
+        status: "ACTIVE",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+      organizations.push(organization);
+      return organization;
+    },
+  );
 
-  const organizationSettingsCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) =>
-    createSettingsRow(
-      data["organizationId"] as string,
-      (data["createdBy"] as string | null) ?? null,
-    ),
+  const organizationSettingsCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) =>
+      createSettingsRow(
+        data["organizationId"] as string,
+        (data["createdBy"] as string | null) ?? null,
+      ),
   );
 
   const userUpdateMany = jest.fn(
-    async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+    async ({
+      where,
+      data,
+    }: {
+      where: Record<string, unknown>;
+      data: Record<string, unknown>;
+    }) => {
       let count = 0;
       for (const user of users) {
         if (userMatches(user, where)) {
@@ -952,7 +1105,13 @@ export function buildInMemoryPrisma() {
   );
 
   const membershipUpdate = jest.fn(
-    async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+    async ({
+      where,
+      data,
+    }: {
+      where: { id: string };
+      data: Record<string, unknown>;
+    }) => {
       const membership = memberships.find((entry) => entry.id === where.id);
       if (!membership) throw new Error("not found");
       Object.assign(membership, data, { updatedAt: new Date() });
@@ -960,24 +1119,30 @@ export function buildInMemoryPrisma() {
     },
   );
 
-  const auditEventCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
-    const event: FakeAuditEvent = {
-      id: nextId(),
-      occurredAt: (data["occurredAt"] as Date) ?? new Date(),
-      actorId: (data["actorId"] as string | null) ?? null,
-      organizationId: (data["organizationId"] as string | null) ?? null,
-      action: data["action"] as string,
-      targetType: data["targetType"] as string,
-      targetId: data["targetId"] as string,
-      metadata: (data["metadata"] as Record<string, unknown>) ?? {},
-      createdAt: new Date(),
-    };
-    auditEvents.push(event);
-    return event;
-  });
+  const auditEventCreate = jest.fn(
+    async ({ data }: { data: Record<string, unknown> }) => {
+      const event: FakeAuditEvent = {
+        id: nextId(),
+        occurredAt: (data["occurredAt"] as Date) ?? new Date(),
+        actorId: (data["actorId"] as string | null) ?? null,
+        organizationId: (data["organizationId"] as string | null) ?? null,
+        action: data["action"] as string,
+        targetType: data["targetType"] as string,
+        targetId: data["targetId"] as string,
+        metadata: (data["metadata"] as Record<string, unknown>) ?? {},
+        createdAt: new Date(),
+      };
+      auditEvents.push(event);
+      return event;
+    },
+  );
 
   const tx = {
-    user: { create: userCreate, updateMany: userUpdateMany, findFirst: userFindFirst },
+    user: {
+      create: userCreate,
+      updateMany: userUpdateMany,
+      findFirst: userFindFirst,
+    },
     membership: { create: membershipCreate, update: membershipUpdate },
     membershipRole: {
       create: membershipRoleCreate,
@@ -988,19 +1153,225 @@ export function buildInMemoryPrisma() {
     organizationSettings: { create: organizationSettingsCreate },
     auditEvent: { create: auditEventCreate },
     // Workforce
-    profession: { create: professionCreate, update: jest.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { const p = professions.find((entry) => entry.id === where.id); if (!p) throw new Error("not found"); Object.assign(p, data, { updatedAt: new Date() }); return p; }) },
+    profession: {
+      create: professionCreate,
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const p = professions.find((entry) => entry.id === where.id);
+          if (!p) throw new Error("not found");
+          Object.assign(p, data, { updatedAt: new Date() });
+          return p;
+        },
+      ),
+    },
     professionConfiguration: { upsert: professionConfigurationUpsert },
-    professionDefaultCredential: { deleteMany: professionDefaultCredentialDeleteMany, createMany: professionDefaultCredentialCreateMany },
-    professionDefaultSkill: { deleteMany: professionDefaultSkillDeleteMany, createMany: professionDefaultSkillCreateMany },
-    specialty: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const s: FakeSpecialty = { id: nextId(), key: data["key"] as string, name: data["name"] as string, description: (data["description"] as string | null) ?? null, isActive: true, createdAt: new Date(), updatedAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null, updatedBy: null }; specialties.push(s); return s; }) },
-    registrationAuthority: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const a: FakeRegistrationAuthority = { id: nextId(), key: data["key"] as string, name: data["name"] as string, countryCode: (data["countryCode"] as string | null) ?? null, description: (data["description"] as string | null) ?? null, isActive: true, createdAt: new Date(), updatedAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null, updatedBy: null }; registrationAuthorities.push(a); return a; }) },
-    credential: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const c: FakeCredential = { id: nextId(), key: data["key"] as string, name: data["name"] as string, description: (data["description"] as string | null) ?? null, category: (data["category"] as string | null) ?? null, isActive: true, createdAt: new Date(), updatedAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null, updatedBy: null }; credentials.push(c); return c; }) },
-    skill: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const s: FakeSkill = { id: nextId(), key: data["key"] as string, name: data["name"] as string, description: (data["description"] as string | null) ?? null, category: (data["category"] as string | null) ?? null, isActive: true, createdAt: new Date(), updatedAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null, updatedBy: null }; skills.push(s); return s; }) },
-    healthcareProfessional: { create: healthcareProfessionalCreate, update: healthcareProfessionalUpdate },
-    professionalRegistration: { create: professionalRegistrationCreate, update: professionalRegistrationUpdate },
-    professionalCredential: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const pc: FakeProfessionalCredential = { id: nextId(), professionalId: data["professionalId"] as string, credentialId: data["credentialId"] as string, issuedAt: (data["issuedAt"] as Date | null) ?? null, expiresAt: (data["expiresAt"] as Date | null) ?? null, verificationStatus: "DRAFT", createdAt: new Date(), updatedAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null, updatedBy: null }; professionalCredentials.push(pc); return { ...pc, credential: credentials.find((c) => c.id === pc.credentialId) ?? null }; }), update: jest.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { const pc = professionalCredentials.find((c) => c.id === where.id); if (!pc) throw new Error("not found"); Object.assign(pc, data, { updatedAt: new Date() }); return { ...pc, credential: credentials.find((c) => c.id === pc.credentialId) ?? null }; }) },
-    professionalSkill: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const ps: FakeProfessionalSkill = { id: nextId(), professionalId: data["professionalId"] as string, skillId: data["skillId"] as string, createdAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null }; professionalSkills.push(ps); return { ...ps, skill: skills.find((s) => s.id === ps.skillId) ?? null }; }), update: jest.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { const ps = professionalSkills.find((s) => s.id === where.id); if (!ps) throw new Error("not found"); Object.assign(ps, data); return { ...ps, skill: skills.find((s) => s.id === ps.skillId) ?? null }; }) },
-    document: { create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => { const d: FakeDocument = { id: nextId(), professionalId: data["professionalId"] as string, organizationId: data["organizationId"] as string, documentType: data["documentType"] as string, name: data["name"] as string, storageKey: data["storageKey"] as string, mimeType: data["mimeType"] as string, sizeBytes: data["sizeBytes"] as number, verificationStatus: "DRAFT", createdAt: new Date(), updatedAt: new Date(), deletedAt: null, createdBy: (data["createdBy"] as string | null) ?? null, updatedBy: null }; documents.push(d); return d; }), update: jest.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => { const d = documents.find((doc) => doc.id === where.id); if (!d) throw new Error("not found"); Object.assign(d, data, { updatedAt: new Date() }); return d; }) },
+    professionDefaultCredential: {
+      deleteMany: professionDefaultCredentialDeleteMany,
+      createMany: professionDefaultCredentialCreateMany,
+    },
+    professionDefaultSkill: {
+      deleteMany: professionDefaultSkillDeleteMany,
+      createMany: professionDefaultSkillCreateMany,
+    },
+    specialty: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const s: FakeSpecialty = {
+          id: nextId(),
+          key: data["key"] as string,
+          name: data["name"] as string,
+          description: (data["description"] as string | null) ?? null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+          updatedBy: null,
+        };
+        specialties.push(s);
+        return s;
+      }),
+    },
+    registrationAuthority: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const a: FakeRegistrationAuthority = {
+          id: nextId(),
+          key: data["key"] as string,
+          name: data["name"] as string,
+          countryCode: (data["countryCode"] as string | null) ?? null,
+          description: (data["description"] as string | null) ?? null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+          updatedBy: null,
+        };
+        registrationAuthorities.push(a);
+        return a;
+      }),
+    },
+    credential: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const c: FakeCredential = {
+          id: nextId(),
+          key: data["key"] as string,
+          name: data["name"] as string,
+          description: (data["description"] as string | null) ?? null,
+          category: (data["category"] as string | null) ?? null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+          updatedBy: null,
+        };
+        credentials.push(c);
+        return c;
+      }),
+    },
+    skill: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const s: FakeSkill = {
+          id: nextId(),
+          key: data["key"] as string,
+          name: data["name"] as string,
+          description: (data["description"] as string | null) ?? null,
+          category: (data["category"] as string | null) ?? null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+          updatedBy: null,
+        };
+        skills.push(s);
+        return s;
+      }),
+    },
+    healthcareProfessional: {
+      create: healthcareProfessionalCreate,
+      update: healthcareProfessionalUpdate,
+    },
+    professionalRegistration: {
+      create: professionalRegistrationCreate,
+      update: professionalRegistrationUpdate,
+    },
+    professionalCredential: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const pc: FakeProfessionalCredential = {
+          id: nextId(),
+          professionalId: data["professionalId"] as string,
+          credentialId: data["credentialId"] as string,
+          issuedAt: (data["issuedAt"] as Date | null) ?? null,
+          expiresAt: (data["expiresAt"] as Date | null) ?? null,
+          verificationStatus: "DRAFT",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+          updatedBy: null,
+        };
+        professionalCredentials.push(pc);
+        return {
+          ...pc,
+          credential: credentials.find((c) => c.id === pc.credentialId) ?? null,
+        };
+      }),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const pc = professionalCredentials.find((c) => c.id === where.id);
+          if (!pc) throw new Error("not found");
+          Object.assign(pc, data, { updatedAt: new Date() });
+          return {
+            ...pc,
+            credential:
+              credentials.find((c) => c.id === pc.credentialId) ?? null,
+          };
+        },
+      ),
+    },
+    professionalSkill: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const ps: FakeProfessionalSkill = {
+          id: nextId(),
+          professionalId: data["professionalId"] as string,
+          skillId: data["skillId"] as string,
+          createdAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+        };
+        professionalSkills.push(ps);
+        return {
+          ...ps,
+          skill: skills.find((s) => s.id === ps.skillId) ?? null,
+        };
+      }),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const ps = professionalSkills.find((s) => s.id === where.id);
+          if (!ps) throw new Error("not found");
+          Object.assign(ps, data);
+          return {
+            ...ps,
+            skill: skills.find((s) => s.id === ps.skillId) ?? null,
+          };
+        },
+      ),
+    },
+    document: {
+      create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const d: FakeDocument = {
+          id: nextId(),
+          professionalId: data["professionalId"] as string,
+          organizationId: data["organizationId"] as string,
+          documentType: data["documentType"] as string,
+          name: data["name"] as string,
+          storageKey: data["storageKey"] as string,
+          mimeType: data["mimeType"] as string,
+          sizeBytes: data["sizeBytes"] as number,
+          verificationStatus: "DRAFT",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          createdBy: (data["createdBy"] as string | null) ?? null,
+          updatedBy: null,
+        };
+        documents.push(d);
+        return d;
+      }),
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const d = documents.find((doc) => doc.id === where.id);
+          if (!d) throw new Error("not found");
+          Object.assign(d, data, { updatedAt: new Date() });
+          return d;
+        },
+      ),
+    },
     availability: { upsert: availabilityUpsert },
   };
 
@@ -1055,8 +1426,11 @@ export function buildInMemoryPrisma() {
                     membership.userId === user.id &&
                     membership.deletedAt === null &&
                     membership.organizationId ===
-                      (where["memberships"] as { some: { organizationId: string } }).some
-                        .organizationId,
+                      (
+                        where["memberships"] as {
+                          some: { organizationId: string };
+                        }
+                      ).some.organizationId,
                 )
                 .map(attach.membership),
             })),
@@ -1067,7 +1441,13 @@ export function buildInMemoryPrisma() {
       ),
       create: userCreate,
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
           const user = users.find((entry) => entry.id === where.id);
           if (!user) throw new Error("not found");
           Object.assign(user, data, { updatedAt: new Date() });
@@ -1075,7 +1455,9 @@ export function buildInMemoryPrisma() {
             ...user,
             memberships: memberships
               .filter(
-                (membership) => membership.userId === user.id && membership.deletedAt === null,
+                (membership) =>
+                  membership.userId === user.id &&
+                  membership.deletedAt === null,
               )
               .map(attach.membership),
           };
@@ -1084,10 +1466,14 @@ export function buildInMemoryPrisma() {
       updateMany: userUpdateMany,
     },
     membership: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        const membership = memberships.find((entry) => membershipMatches(entry, where));
-        return membership ? attach.membership(membership) : null;
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          const membership = memberships.find((entry) =>
+            membershipMatches(entry, where),
+          );
+          return membership ? attach.membership(membership) : null;
+        },
+      ),
       findMany: jest.fn(
         async ({
           where,
@@ -1100,7 +1486,9 @@ export function buildInMemoryPrisma() {
           take?: number;
           orderBy?: unknown;
         }) => {
-          let rows = memberships.filter((membership) => membershipMatches(membership, where));
+          let rows = memberships.filter((membership) =>
+            membershipMatches(membership, where),
+          );
           const orderings = Array.isArray(orderBy) ? orderBy : [orderBy];
           if (
             orderings.some(
@@ -1111,7 +1499,8 @@ export function buildInMemoryPrisma() {
             )
           ) {
             rows = [...rows].sort(
-              (a, b) => (a.joinedAt?.getTime() ?? 0) - (b.joinedAt?.getTime() ?? 0),
+              (a, b) =>
+                (a.joinedAt?.getTime() ?? 0) - (b.joinedAt?.getTime() ?? 0),
             );
           }
           if (skip !== undefined || take !== undefined) {
@@ -1122,7 +1511,9 @@ export function buildInMemoryPrisma() {
       ),
       count: jest.fn(
         async ({ where }: { where: Record<string, unknown> }) =>
-          memberships.filter((membership) => membershipMatches(membership, where)).length,
+          memberships.filter((membership) =>
+            membershipMatches(membership, where),
+          ).length,
       ),
       create: membershipCreate,
       update: membershipUpdate,
@@ -1133,19 +1524,33 @@ export function buildInMemoryPrisma() {
       deleteMany: membershipRoleDeleteMany,
     },
     organization: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return (
-          organizations.find((organization) => {
-            if (where["deletedAt"] === null && organization.deletedAt !== null) return false;
-            if (where["id"] !== undefined && organization.id !== where["id"]) return false;
-            if (where["slug"] !== undefined && organization.slug !== where["slug"]) return false;
-            if (where["status"] !== undefined && organization.status !== where["status"]) {
-              return false;
-            }
-            return true;
-          }) ?? null
-        );
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          return (
+            organizations.find((organization) => {
+              if (
+                where["deletedAt"] === null &&
+                organization.deletedAt !== null
+              )
+                return false;
+              if (where["id"] !== undefined && organization.id !== where["id"])
+                return false;
+              if (
+                where["slug"] !== undefined &&
+                organization.slug !== where["slug"]
+              )
+                return false;
+              if (
+                where["status"] !== undefined &&
+                organization.status !== where["status"]
+              ) {
+                return false;
+              }
+              return true;
+            }) ?? null
+          );
+        },
+      ),
       findMany: jest.fn(
         async ({
           where,
@@ -1156,10 +1561,15 @@ export function buildInMemoryPrisma() {
           skip?: number;
           take?: number;
         }) => {
-          const or = where["OR"] as { name?: { contains: string } }[] | undefined;
+          const or = where["OR"] as
+            { name?: { contains: string } }[] | undefined;
           return organizations
             .filter((organization) => {
-              if (where["deletedAt"] === null && organization.deletedAt !== null) return false;
+              if (
+                where["deletedAt"] === null &&
+                organization.deletedAt !== null
+              )
+                return false;
               if (or) {
                 const search = (or[0]?.name?.contains ?? "").toLowerCase();
                 return (
@@ -1176,13 +1586,22 @@ export function buildInMemoryPrisma() {
       count: jest.fn(
         async ({ where }: { where: Record<string, unknown> }) =>
           organizations.filter(
-            (organization) => !(where["deletedAt"] === null && organization.deletedAt !== null),
+            (organization) =>
+              !(where["deletedAt"] === null && organization.deletedAt !== null),
           ).length,
       ),
       create: organizationCreate,
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
-          const organization = organizations.find((entry) => entry.id === where.id);
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const organization = organizations.find(
+            (entry) => entry.id === where.id,
+          );
           if (!organization) throw new Error("not found");
           Object.assign(organization, data, { updatedAt: new Date() });
           return organization;
@@ -1190,13 +1609,15 @@ export function buildInMemoryPrisma() {
       ),
     },
     organizationSettings: {
-      findFirst: jest.fn(async ({ where }: { where: { organizationId: string } }) => {
-        return (
-          organizationSettings.find(
-            (settings) => settings.organizationId === where.organizationId,
-          ) ?? null
-        );
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: { organizationId: string } }) => {
+          return (
+            organizationSettings.find(
+              (settings) => settings.organizationId === where.organizationId,
+            ) ?? null
+          );
+        },
+      ),
       create: organizationSettingsCreate,
       update: jest.fn(
         async ({
@@ -1220,26 +1641,38 @@ export function buildInMemoryPrisma() {
     },
     // Workforce models
     profession: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        const p = professions.find((entry) => {
-          if (where["deletedAt"] === null && entry.deletedAt !== null) return false;
-          if (where["id"] !== undefined && entry.id !== where["id"]) return false;
-          if (where["key"] !== undefined && entry.key !== where["key"]) return false;
-          return true;
-        });
-        return p ? attachProfession(p) : null;
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          const p = professions.find((entry) => {
+            if (where["deletedAt"] === null && entry.deletedAt !== null)
+              return false;
+            if (where["id"] !== undefined && entry.id !== where["id"])
+              return false;
+            if (where["key"] !== undefined && entry.key !== where["key"])
+              return false;
+            return true;
+          });
+          return p ? attachProfession(p) : null;
+        },
+      ),
       findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
         professions
           .filter((p) => {
-            if (where["deletedAt"] === null && p.deletedAt !== null) return false;
+            if (where["deletedAt"] === null && p.deletedAt !== null)
+              return false;
             return true;
           })
           .map(attachProfession),
       ),
       create: professionCreate,
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
           const p = professions.find((entry) => entry.id === where.id);
           if (!p) throw new Error("not found");
           Object.assign(p, data, { updatedAt: new Date() });
@@ -1259,18 +1692,25 @@ export function buildInMemoryPrisma() {
       createMany: professionDefaultSkillCreateMany,
     },
     specialty: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return (
-          specialties.find((s) => {
-            if (where["deletedAt"] === null && s.deletedAt !== null) return false;
-            if (where["id"] !== undefined && s.id !== where["id"]) return false;
-            if (where["key"] !== undefined && s.key !== where["key"]) return false;
-            return true;
-          }) ?? null
-        );
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          return (
+            specialties.find((s) => {
+              if (where["deletedAt"] === null && s.deletedAt !== null)
+                return false;
+              if (where["id"] !== undefined && s.id !== where["id"])
+                return false;
+              if (where["key"] !== undefined && s.key !== where["key"])
+                return false;
+              return true;
+            }) ?? null
+          );
+        },
+      ),
       findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
-        specialties.filter((s) => !(where["deletedAt"] === null && s.deletedAt !== null)),
+        specialties.filter(
+          (s) => !(where["deletedAt"] === null && s.deletedAt !== null),
+        ),
       ),
       create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
         const s: FakeSpecialty = {
@@ -1289,7 +1729,13 @@ export function buildInMemoryPrisma() {
         return s;
       }),
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
           const s = specialties.find((entry) => entry.id === where.id);
           if (!s) throw new Error("not found");
           Object.assign(s, data, { updatedAt: new Date() });
@@ -1298,16 +1744,21 @@ export function buildInMemoryPrisma() {
       ),
     },
     registrationAuthority: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return (
-          registrationAuthorities.find((a) => {
-            if (where["deletedAt"] === null && a.deletedAt !== null) return false;
-            if (where["id"] !== undefined && a.id !== where["id"]) return false;
-            if (where["key"] !== undefined && a.key !== where["key"]) return false;
-            return true;
-          }) ?? null
-        );
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          return (
+            registrationAuthorities.find((a) => {
+              if (where["deletedAt"] === null && a.deletedAt !== null)
+                return false;
+              if (where["id"] !== undefined && a.id !== where["id"])
+                return false;
+              if (where["key"] !== undefined && a.key !== where["key"])
+                return false;
+              return true;
+            }) ?? null
+          );
+        },
+      ),
       findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
         registrationAuthorities.filter(
           (a) => !(where["deletedAt"] === null && a.deletedAt !== null),
@@ -1331,8 +1782,16 @@ export function buildInMemoryPrisma() {
         return a;
       }),
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
-          const a = registrationAuthorities.find((entry) => entry.id === where.id);
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const a = registrationAuthorities.find(
+            (entry) => entry.id === where.id,
+          );
           if (!a) throw new Error("not found");
           Object.assign(a, data, { updatedAt: new Date() });
           return a;
@@ -1340,28 +1799,28 @@ export function buildInMemoryPrisma() {
       ),
     },
     credential: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return (
-          credentials.find((c) => {
-            if (where["deletedAt"] === null && c.deletedAt !== null) return false;
-            if (where["id"] !== undefined && c.id !== where["id"]) return false;
-            if (where["key"] !== undefined && c.key !== where["key"]) return false;
-            return true;
-          }) ?? null
-        );
-      }),
-      findMany: jest.fn(
-        async ({
-          where,
-        }: {
-          where: Record<string, unknown>;
-        }) =>
-          credentials.filter((c) => {
-            if (where["deletedAt"] === null && c.deletedAt !== null) return false;
-            const ids = (where["id"] as { in?: string[] } | undefined)?.in;
-            if (ids !== undefined && !ids.includes(c.id)) return false;
-            return true;
-          }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          return (
+            credentials.find((c) => {
+              if (where["deletedAt"] === null && c.deletedAt !== null)
+                return false;
+              if (where["id"] !== undefined && c.id !== where["id"])
+                return false;
+              if (where["key"] !== undefined && c.key !== where["key"])
+                return false;
+              return true;
+            }) ?? null
+          );
+        },
+      ),
+      findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        credentials.filter((c) => {
+          if (where["deletedAt"] === null && c.deletedAt !== null) return false;
+          const ids = (where["id"] as { in?: string[] } | undefined)?.in;
+          if (ids !== undefined && !ids.includes(c.id)) return false;
+          return true;
+        }),
       ),
       create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
         const c: FakeCredential = {
@@ -1381,7 +1840,13 @@ export function buildInMemoryPrisma() {
         return c;
       }),
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
           const c = credentials.find((entry) => entry.id === where.id);
           if (!c) throw new Error("not found");
           Object.assign(c, data, { updatedAt: new Date() });
@@ -1390,18 +1855,25 @@ export function buildInMemoryPrisma() {
       ),
     },
     skill: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return (
-          skills.find((s) => {
-            if (where["deletedAt"] === null && s.deletedAt !== null) return false;
-            if (where["id"] !== undefined && s.id !== where["id"]) return false;
-            if (where["key"] !== undefined && s.key !== where["key"]) return false;
-            return true;
-          }) ?? null
-        );
-      }),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          return (
+            skills.find((s) => {
+              if (where["deletedAt"] === null && s.deletedAt !== null)
+                return false;
+              if (where["id"] !== undefined && s.id !== where["id"])
+                return false;
+              if (where["key"] !== undefined && s.key !== where["key"])
+                return false;
+              return true;
+            }) ?? null
+          );
+        },
+      ),
       findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
-        skills.filter((s) => !(where["deletedAt"] === null && s.deletedAt !== null)),
+        skills.filter(
+          (s) => !(where["deletedAt"] === null && s.deletedAt !== null),
+        ),
       ),
       create: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
         const s: FakeSkill = {
@@ -1421,7 +1893,13 @@ export function buildInMemoryPrisma() {
         return s;
       }),
       update: jest.fn(
-        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        async ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
           const s = skills.find((entry) => entry.id === where.id);
           if (!s) throw new Error("not found");
           Object.assign(s, data, { updatedAt: new Date() });
@@ -1438,20 +1916,25 @@ export function buildInMemoryPrisma() {
     },
     professionalRegistration: {
       findFirst: professionalRegistrationFindFirst,
-      findMany: jest.fn(
-        async ({ where }: { where: Record<string, unknown> }) =>
-          professionalRegistrations
-            .filter((r) => {
-              if (where["deletedAt"] === null && r.deletedAt !== null) return false;
-              if (where["professionalId"] !== undefined && r.professionalId !== where["professionalId"]) {
-                return false;
-              }
-              return true;
-            })
-            .map((r) => ({
-              ...r,
-              authority: registrationAuthorities.find((a) => a.id === r.authorityId) ?? null,
-            })),
+      findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        professionalRegistrations
+          .filter((r) => {
+            if (where["deletedAt"] === null && r.deletedAt !== null)
+              return false;
+            if (
+              where["professionalId"] !== undefined &&
+              r.professionalId !== where["professionalId"]
+            ) {
+              return false;
+            }
+            return true;
+          })
+          .map((r) => ({
+            ...r,
+            authority:
+              registrationAuthorities.find((a) => a.id === r.authorityId) ??
+              null,
+          })),
       ),
       create: professionalRegistrationCreate,
       update: professionalRegistrationUpdate,
@@ -1460,24 +1943,47 @@ export function buildInMemoryPrisma() {
       findFirst: jest.fn(
         async ({ where }: { where: Record<string, unknown> }) => {
           const pc = professionalCredentials.find((c) => {
-            if (where["deletedAt"] === null && c.deletedAt !== null) return false;
+            if (where["deletedAt"] === null && c.deletedAt !== null)
+              return false;
             if (where["id"] !== undefined && c.id !== where["id"]) return false;
-            if (where["professionalId"] !== undefined && c.professionalId !== where["professionalId"]) return false;
-            if (where["credentialId"] !== undefined && c.credentialId !== where["credentialId"]) return false;
+            if (
+              where["professionalId"] !== undefined &&
+              c.professionalId !== where["professionalId"]
+            )
+              return false;
+            if (
+              where["credentialId"] !== undefined &&
+              c.credentialId !== where["credentialId"]
+            )
+              return false;
             return true;
           });
-          return pc ? { ...pc, credential: credentials.find((c) => c.id === pc.credentialId) ?? null } : null;
+          return pc
+            ? {
+                ...pc,
+                credential:
+                  credentials.find((c) => c.id === pc.credentialId) ?? null,
+              }
+            : null;
         },
       ),
-      findMany: jest.fn(
-        async ({ where }: { where: Record<string, unknown> }) =>
-          professionalCredentials
-            .filter((c) => {
-              if (where["deletedAt"] === null && c.deletedAt !== null) return false;
-              if (where["professionalId"] !== undefined && c.professionalId !== where["professionalId"]) return false;
-              return true;
-            })
-            .map((c) => ({ ...c, credential: credentials.find((cred) => cred.id === c.credentialId) ?? null })),
+      findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        professionalCredentials
+          .filter((c) => {
+            if (where["deletedAt"] === null && c.deletedAt !== null)
+              return false;
+            if (
+              where["professionalId"] !== undefined &&
+              c.professionalId !== where["professionalId"]
+            )
+              return false;
+            return true;
+          })
+          .map((c) => ({
+            ...c,
+            credential:
+              credentials.find((cred) => cred.id === c.credentialId) ?? null,
+          })),
       ),
       create: tx.professionalCredential.create,
       update: tx.professionalCredential.update,
@@ -1486,24 +1992,42 @@ export function buildInMemoryPrisma() {
       findFirst: jest.fn(
         async ({ where }: { where: Record<string, unknown> }) => {
           const ps = professionalSkills.find((s) => {
-            if (where["deletedAt"] === null && s.deletedAt !== null) return false;
+            if (where["deletedAt"] === null && s.deletedAt !== null)
+              return false;
             if (where["id"] !== undefined && s.id !== where["id"]) return false;
-            if (where["professionalId"] !== undefined && s.professionalId !== where["professionalId"]) return false;
-            if (where["skillId"] !== undefined && s.skillId !== where["skillId"]) return false;
+            if (
+              where["professionalId"] !== undefined &&
+              s.professionalId !== where["professionalId"]
+            )
+              return false;
+            if (
+              where["skillId"] !== undefined &&
+              s.skillId !== where["skillId"]
+            )
+              return false;
             return true;
           });
-          return ps ? { ...ps, skill: skills.find((s) => s.id === ps.skillId) ?? null } : null;
+          return ps
+            ? { ...ps, skill: skills.find((s) => s.id === ps.skillId) ?? null }
+            : null;
         },
       ),
-      findMany: jest.fn(
-        async ({ where }: { where: Record<string, unknown> }) =>
-          professionalSkills
-            .filter((s) => {
-              if (where["deletedAt"] === null && s.deletedAt !== null) return false;
-              if (where["professionalId"] !== undefined && s.professionalId !== where["professionalId"]) return false;
-              return true;
-            })
-            .map((s) => ({ ...s, skill: skills.find((sk) => sk.id === s.skillId) ?? null })),
+      findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        professionalSkills
+          .filter((s) => {
+            if (where["deletedAt"] === null && s.deletedAt !== null)
+              return false;
+            if (
+              where["professionalId"] !== undefined &&
+              s.professionalId !== where["professionalId"]
+            )
+              return false;
+            return true;
+          })
+          .map((s) => ({
+            ...s,
+            skill: skills.find((sk) => sk.id === s.skillId) ?? null,
+          })),
       ),
       create: tx.professionalSkill.create,
       update: tx.professionalSkill.update,
@@ -1512,21 +2036,37 @@ export function buildInMemoryPrisma() {
       findFirst: jest.fn(
         async ({ where }: { where: Record<string, unknown> }) =>
           documents.find((d) => {
-            if (where["deletedAt"] === null && d.deletedAt !== null) return false;
+            if (where["deletedAt"] === null && d.deletedAt !== null)
+              return false;
             if (where["id"] !== undefined && d.id !== where["id"]) return false;
-            if (where["professionalId"] !== undefined && d.professionalId !== where["professionalId"]) return false;
-            if (where["organizationId"] !== undefined && d.organizationId !== where["organizationId"]) return false;
+            if (
+              where["professionalId"] !== undefined &&
+              d.professionalId !== where["professionalId"]
+            )
+              return false;
+            if (
+              where["organizationId"] !== undefined &&
+              d.organizationId !== where["organizationId"]
+            )
+              return false;
             return true;
           }) ?? null,
       ),
-      findMany: jest.fn(
-        async ({ where }: { where: Record<string, unknown> }) =>
-          documents.filter((d) => {
-            if (where["deletedAt"] === null && d.deletedAt !== null) return false;
-            if (where["professionalId"] !== undefined && d.professionalId !== where["professionalId"]) return false;
-            if (where["organizationId"] !== undefined && d.organizationId !== where["organizationId"]) return false;
-            return true;
-          }),
+      findMany: jest.fn(async ({ where }: { where: Record<string, unknown> }) =>
+        documents.filter((d) => {
+          if (where["deletedAt"] === null && d.deletedAt !== null) return false;
+          if (
+            where["professionalId"] !== undefined &&
+            d.professionalId !== where["professionalId"]
+          )
+            return false;
+          if (
+            where["organizationId"] !== undefined &&
+            d.organizationId !== where["organizationId"]
+          )
+            return false;
+          return true;
+        }),
       ),
       create: tx.document.create,
       update: tx.document.update,
@@ -1536,23 +2076,33 @@ export function buildInMemoryPrisma() {
       findUnique: availabilityFindUnique,
     },
     role: {
-      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return (
-          roles.find((role) => {
-            if (where["deletedAt"] === null && role.deletedAt !== null) return false;
-            if (where["key"] !== undefined && role.key !== where["key"]) return false;
-            if (where["id"] !== undefined && role.id !== where["id"]) return false;
-            if (where["scope"] !== undefined && role.scope !== where["scope"]) return false;
-            return true;
-          }) ?? null
-        );
-      }),
-      findMany: jest.fn(async () => roles.filter((role) => role.deletedAt === null)),
+      findFirst: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) => {
+          return (
+            roles.find((role) => {
+              if (where["deletedAt"] === null && role.deletedAt !== null)
+                return false;
+              if (where["key"] !== undefined && role.key !== where["key"])
+                return false;
+              if (where["id"] !== undefined && role.id !== where["id"])
+                return false;
+              if (where["scope"] !== undefined && role.scope !== where["scope"])
+                return false;
+              return true;
+            }) ?? null
+          );
+        },
+      ),
+      findMany: jest.fn(async () =>
+        roles.filter((role) => role.deletedAt === null),
+      ),
     },
     rolePermission: {
       findMany: jest.fn(async ({ where }: { where: { roleId?: string } }) => {
         const role = roles.find((entry) => entry.id === where.roleId);
-        return (role?.rolePermissions ?? []).map((rp) => ({ permission: rp.permission }));
+        return (role?.rolePermissions ?? []).map((rp) => ({
+          permission: rp.permission,
+        }));
       }),
     },
     permission: {
@@ -1564,7 +2114,9 @@ export function buildInMemoryPrisma() {
       ),
     },
     $transaction: jest.fn(
-      async (arg: Promise<unknown>[] | ((txClient: unknown) => Promise<unknown>)) => {
+      async (
+        arg: Promise<unknown>[] | ((txClient: unknown) => Promise<unknown>),
+      ) => {
         if (Array.isArray(arg)) {
           return Promise.all(arg);
         }

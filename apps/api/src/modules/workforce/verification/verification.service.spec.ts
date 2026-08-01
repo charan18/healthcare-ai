@@ -28,7 +28,11 @@ function professionalRow(overrides: Record<string, unknown> = {}) {
     createdAt: new Date("2026-01-01T00:00:00Z"),
     updatedAt: new Date("2026-01-01T00:00:00Z"),
     deletedAt: null,
-    profession: { id: "f0000000-0000-4000-8000-000000000005", key: "NURSE", name: "Nurse" },
+    profession: {
+      id: "f0000000-0000-4000-8000-000000000005",
+      key: "NURSE",
+      name: "Nurse",
+    },
     specialty: null,
     registrations: [],
     credentials: [],
@@ -114,7 +118,10 @@ describe("VerificationService.submit", () => {
 
     expect(professionalsRepository.update).toHaveBeenCalledWith(
       PROF_ID,
-      expect.objectContaining({ verificationStatus: "SUBMITTED", updatedBy: USER_ID }),
+      expect.objectContaining({
+        verificationStatus: "SUBMITTED",
+        updatedBy: USER_ID,
+      }),
     );
     expect(events.publish).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -130,8 +137,16 @@ describe("VerificationService.submit", () => {
   it("allows re-submit from REJECTED status", async () => {
     const { service, professionalsRepository } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "REJECTED" })),
-        update: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "SUBMITTED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "REJECTED" }),
+          ),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "SUBMITTED" }),
+          ),
       },
     });
 
@@ -146,31 +161,41 @@ describe("VerificationService.submit", () => {
   it("rejects submit from VERIFIED status with UnprocessableEntityException", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "VERIFIED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "VERIFIED" }),
+          ),
       },
     });
 
-    await expect(service.submit(PROF_ID, ORG_ID, USER_ID, false)).rejects.toBeInstanceOf(
-      UnprocessableEntityException,
-    );
+    await expect(
+      service.submit(PROF_ID, ORG_ID, USER_ID, false),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
   });
 
   it("rejects submit from SUBMITTED status with UnprocessableEntityException", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "SUBMITTED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "SUBMITTED" }),
+          ),
       },
     });
 
-    await expect(service.submit(PROF_ID, ORG_ID, USER_ID, false)).rejects.toBeInstanceOf(
-      UnprocessableEntityException,
-    );
+    await expect(
+      service.submit(PROF_ID, ORG_ID, USER_ID, false),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
   });
 
   it("enforces self-only rule: another user without canVerifyOrUpdateAny gets ForbiddenException", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ userId: USER_ID })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(professionalRow({ userId: USER_ID })),
       },
     });
 
@@ -182,8 +207,14 @@ describe("VerificationService.submit", () => {
   it("bypasses the self-only rule when canVerifyOrUpdateAny is true", async () => {
     const { service, professionalsRepository } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ userId: USER_ID })),
-        update: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "SUBMITTED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(professionalRow({ userId: USER_ID })),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "SUBMITTED" }),
+          ),
       },
     });
 
@@ -200,9 +231,9 @@ describe("VerificationService.submit", () => {
       professionalsRepository: { findById: jest.fn().mockResolvedValue(null) },
     });
 
-    await expect(service.submit(PROF_ID, ORG_ID, USER_ID, false)).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(
+      service.submit(PROF_ID, ORG_ID, USER_ID, false),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
@@ -210,8 +241,16 @@ describe("VerificationService.approve", () => {
   it("transitions SUBMITTED → VERIFIED and publishes VERIFICATION_APPROVED", async () => {
     const { service, professionalsRepository, events } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "SUBMITTED" })),
-        update: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "VERIFIED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "SUBMITTED" }),
+          ),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "VERIFIED" }),
+          ),
       },
     });
 
@@ -230,8 +269,16 @@ describe("VerificationService.approve", () => {
   it("transitions UNDER_REVIEW → VERIFIED", async () => {
     const { service, professionalsRepository } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "UNDER_REVIEW" })),
-        update: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "VERIFIED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "UNDER_REVIEW" }),
+          ),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "VERIFIED" }),
+          ),
       },
     });
 
@@ -246,13 +293,15 @@ describe("VerificationService.approve", () => {
   it("rejects approve from DRAFT status with UnprocessableEntityException", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "DRAFT" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(professionalRow({ verificationStatus: "DRAFT" })),
       },
     });
 
-    await expect(service.approve(PROF_ID, ORG_ID, ACTOR_ID)).rejects.toBeInstanceOf(
-      UnprocessableEntityException,
-    );
+    await expect(
+      service.approve(PROF_ID, ORG_ID, ACTOR_ID),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
   });
 });
 
@@ -260,8 +309,16 @@ describe("VerificationService.reject", () => {
   it("transitions SUBMITTED → REJECTED and includes reason in metadata", async () => {
     const { service, professionalsRepository, events } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "SUBMITTED" })),
-        update: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "REJECTED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "SUBMITTED" }),
+          ),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "REJECTED" }),
+          ),
       },
     });
 
@@ -283,7 +340,11 @@ describe("VerificationService.reject", () => {
   it("rejects reject from VERIFIED status with UnprocessableEntityException", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "VERIFIED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "VERIFIED" }),
+          ),
       },
     });
 
@@ -295,8 +356,16 @@ describe("VerificationService.reject", () => {
   it("transitions UNDER_REVIEW → REJECTED", async () => {
     const { service, professionalsRepository } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "UNDER_REVIEW" })),
-        update: jest.fn().mockResolvedValue(professionalRow({ verificationStatus: "REJECTED" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "UNDER_REVIEW" }),
+          ),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            professionalRow({ verificationStatus: "REJECTED" }),
+          ),
       },
     });
 

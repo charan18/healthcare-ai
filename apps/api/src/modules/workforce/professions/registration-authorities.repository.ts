@@ -39,11 +39,15 @@ export class RegistrationAuthoritiesRepository {
   }
 
   async findById(id: string): Promise<RegistrationAuthority | null> {
-    return this.prisma.registrationAuthority.findFirst({ where: { id, deletedAt: null } });
+    return this.prisma.registrationAuthority.findFirst({
+      where: { id, deletedAt: null },
+    });
   }
 
   async findByKey(key: string): Promise<RegistrationAuthority | null> {
-    return this.prisma.registrationAuthority.findFirst({ where: { key, deletedAt: null } });
+    return this.prisma.registrationAuthority.findFirst({
+      where: { key, deletedAt: null },
+    });
   }
 
   async update(
@@ -60,8 +64,12 @@ export class RegistrationAuthoritiesRepository {
       where: { id },
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.countryCode !== undefined ? { countryCode: data.countryCode } : {}),
-        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.countryCode !== undefined
+          ? { countryCode: data.countryCode }
+          : {}),
+        ...(data.description !== undefined
+          ? { description: data.description }
+          : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
         updatedBy: data.updatedBy ?? null,
       },

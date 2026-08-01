@@ -2,7 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import type { EmploymentType, ProfessionalStatus, UpdateHealthcareProfessionalInput } from "@hwp/types";
+import type {
+  EmploymentType,
+  ProfessionalStatus,
+  UpdateHealthcareProfessionalInput,
+} from "@hwp/types";
 import { EMPLOYMENT_TYPES, PROFESSIONAL_STATUSES } from "@hwp/types";
 import { ApiClientError } from "@hwp/api-client";
 
@@ -20,12 +24,15 @@ import { AvailabilitySection } from "./availability-section";
 import { VerificationSection } from "./verification-section";
 
 const VERIFICATION_BADGE: Record<string, string> = {
-  VERIFIED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  VERIFIED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
   SUBMITTED: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  UNDER_REVIEW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  UNDER_REVIEW:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   REJECTED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   DRAFT: "bg-secondary text-secondary-foreground",
-  EXPIRED: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+  EXPIRED:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
 };
 
 type Tab =
@@ -61,15 +68,20 @@ export function ProfessionalProfile({ professionalId }: Props) {
 
   const [draftProfessionId, setDraftProfessionId] = useState("");
   const [draftSpecialtyId, setDraftSpecialtyId] = useState("");
-  const [draftEmploymentType, setDraftEmploymentType] = useState<EmploymentType>("FULL_TIME");
+  const [draftEmploymentType, setDraftEmploymentType] =
+    useState<EmploymentType>("FULL_TIME");
   const [draftExperienceYears, setDraftExperienceYears] = useState("0");
   const [draftBio, setDraftBio] = useState("");
   const [draftStatus, setDraftStatus] = useState<ProfessionalStatus>("ACTIVE");
 
-  const me = useQuery({ queryKey: ["auth", "me"], queryFn: () => apiClient.users.me() });
+  const me = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => apiClient.users.me(),
+  });
   const permissions = new Set(me.data?.permissions ?? []);
 
-  const canUpdate = permissions.has("workforce.update") || permissions.has("workforce.self");
+  const canUpdate =
+    permissions.has("workforce.update") || permissions.has("workforce.self");
   const canManageRecords =
     permissions.has("workforce.update") || permissions.has("workforce.self");
   const canVerify = permissions.has("workforce.verify");
@@ -114,7 +126,11 @@ export function ProfessionalProfile({ professionalId }: Props) {
 
   const update = useMutation({
     mutationFn: (input: UpdateHealthcareProfessionalInput) =>
-      apiClient.professionals.update(organizationId as string, professionalId, input),
+      apiClient.professionals.update(
+        organizationId as string,
+        professionalId,
+        input,
+      ),
     onSuccess: () => {
       setEditing(false);
       setEditError(null);
@@ -122,7 +138,9 @@ export function ProfessionalProfile({ professionalId }: Props) {
     },
     onError: (error) => {
       setEditError(
-        error instanceof ApiClientError ? error.message : "Could not update profile.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not update profile.",
       );
     },
   });
@@ -142,7 +160,9 @@ export function ProfessionalProfile({ professionalId }: Props) {
 
   if (organizationId === null) {
     return (
-      <p className="text-sm text-muted-foreground">Select an organization to view this profile.</p>
+      <p className="text-sm text-muted-foreground">
+        Select an organization to view this profile.
+      </p>
     );
   }
 
@@ -153,7 +173,8 @@ export function ProfessionalProfile({ professionalId }: Props) {
   if (professional.isError) {
     return (
       <p className="text-sm text-destructive">
-        Could not load professional profile. It may not exist or you may lack permission.
+        Could not load professional profile. It may not exist or you may lack
+        permission.
       </p>
     );
   }
@@ -216,9 +237,13 @@ export function ProfessionalProfile({ professionalId }: Props) {
                     onChange={(e) => setDraftProfessionId(e.target.value)}
                   >
                     <option value="">Unchanged</option>
-                    {professions.data?.filter((pr) => pr.isActive).map((pr) => (
-                      <option key={pr.id} value={pr.id}>{pr.name}</option>
-                    ))}
+                    {professions.data
+                      ?.filter((pr) => pr.isActive)
+                      .map((pr) => (
+                        <option key={pr.id} value={pr.id}>
+                          {pr.name}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
@@ -230,9 +255,13 @@ export function ProfessionalProfile({ professionalId }: Props) {
                     onChange={(e) => setDraftSpecialtyId(e.target.value)}
                   >
                     <option value="">None</option>
-                    {specialties.data?.filter((s) => s.isActive).map((s) => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
+                    {specialties.data
+                      ?.filter((s) => s.isActive)
+                      .map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
@@ -241,10 +270,14 @@ export function ProfessionalProfile({ professionalId }: Props) {
                     id="edit-employment"
                     className="h-9 w-full rounded-md border bg-background px-2 text-sm"
                     value={draftEmploymentType}
-                    onChange={(e) => setDraftEmploymentType(e.target.value as EmploymentType)}
+                    onChange={(e) =>
+                      setDraftEmploymentType(e.target.value as EmploymentType)
+                    }
                   >
                     {EMPLOYMENT_TYPES.map((type) => (
-                      <option key={type} value={type}>{type.replace(/_/g, " ")}</option>
+                      <option key={type} value={type}>
+                        {type.replace(/_/g, " ")}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -254,10 +287,14 @@ export function ProfessionalProfile({ professionalId }: Props) {
                     id="edit-status"
                     className="h-9 w-full rounded-md border bg-background px-2 text-sm"
                     value={draftStatus}
-                    onChange={(e) => setDraftStatus(e.target.value as ProfessionalStatus)}
+                    onChange={(e) =>
+                      setDraftStatus(e.target.value as ProfessionalStatus)
+                    }
                   >
                     {PROFESSIONAL_STATUSES.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -283,7 +320,9 @@ export function ProfessionalProfile({ professionalId }: Props) {
                   onChange={(e) => setDraftBio(e.target.value)}
                 />
               </div>
-              {editError && <p className="text-sm text-destructive">{editError}</p>}
+              {editError && (
+                <p className="text-sm text-destructive">{editError}</p>
+              )}
               <div className="flex gap-2">
                 <Button type="submit" disabled={update.isPending}>
                   {update.isPending ? "Saving…" : "Save Changes"}
@@ -291,7 +330,10 @@ export function ProfessionalProfile({ professionalId }: Props) {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setEditing(false); setEditError(null); }}
+                  onClick={() => {
+                    setEditing(false);
+                    setEditError(null);
+                  }}
                 >
                   Cancel
                 </Button>
@@ -304,7 +346,10 @@ export function ProfessionalProfile({ professionalId }: Props) {
       {/* Tabs */}
       <div>
         <div className="border-b">
-          <nav className="-mb-px flex gap-1 overflow-x-auto" aria-label="Profile sections">
+          <nav
+            className="-mb-px flex gap-1 overflow-x-auto"
+            aria-label="Profile sections"
+          >
             {TABS.map((tab) => (
               <button
                 key={tab.key}
@@ -350,7 +395,9 @@ export function ProfessionalProfile({ professionalId }: Props) {
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Member since</dt>
-                  <dd className="font-medium">{new Date(p.createdAt).toLocaleDateString()}</dd>
+                  <dd className="font-medium">
+                    {new Date(p.createdAt).toLocaleDateString()}
+                  </dd>
                 </div>
                 {p.bio && (
                   <div className="sm:col-span-2">

@@ -1,5 +1,8 @@
 import { Body, Controller, Param, ParseUUIDPipe, Post } from "@nestjs/common";
-import type { CurrentOrganization, PublicHealthcareProfessionalDetail } from "@hwp/types";
+import type {
+  CurrentOrganization,
+  PublicHealthcareProfessionalDetail,
+} from "@hwp/types";
 
 import { CurrentOrganization as CurrentOrganizationDecorator } from "../../../common/decorators/current-organization.decorator";
 import { CurrentUser } from "../../../common/decorators/current-user.decorator";

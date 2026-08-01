@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type { PublicSkill } from "@hwp/types";
 
@@ -29,7 +33,10 @@ export class SkillsService {
       });
       return this.toPublic(skill);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
         throw new ConflictException("A skill with this key already exists");
       }
       throw error;
@@ -49,7 +56,11 @@ export class SkillsService {
     return this.toPublic(skill);
   }
 
-  async update(id: string, dto: UpdateSkillDto, actorId: string): Promise<PublicSkill> {
+  async update(
+    id: string,
+    dto: UpdateSkillDto,
+    actorId: string,
+  ): Promise<PublicSkill> {
     const existing = await this.skillsRepository.findById(id);
     if (!existing) {
       throw new NotFoundException("Skill not found");

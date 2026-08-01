@@ -8,8 +8,14 @@ import {
 import { Prisma } from "@prisma/client";
 import type { PublicProfessionalSkill } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import { ProfessionalsRepository } from "../professionals/professionals.repository";
 import type { AddProfessionalSkillDto } from "./dto/add-professional-skill.dto";
 import {
@@ -54,14 +60,21 @@ export class ProfessionalSkillsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<PublicProfessionalSkill> {
-    await this.assertOwnerOrAdmin(professionalId, organizationId, actorId, canUpdateAny);
+    await this.assertOwnerOrAdmin(
+      professionalId,
+      organizationId,
+      actorId,
+      canUpdateAny,
+    );
 
     const existing = await this.professionalSkillsRepository.findBySkill(
       professionalId,
       dto.skillId,
     );
     if (existing) {
-      throw new ConflictException("This skill is already attached to the professional");
+      throw new ConflictException(
+        "This skill is already attached to the professional",
+      );
     }
 
     try {
@@ -84,8 +97,13 @@ export class ProfessionalSkillsService {
 
       return this.toPublic(ps);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("This skill is already attached to the professional");
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException(
+          "This skill is already attached to the professional",
+        );
       }
       throw error;
     }
@@ -103,7 +121,9 @@ export class ProfessionalSkillsService {
       throw new NotFoundException("Healthcare professional not found");
     }
     const skills =
-      await this.professionalSkillsRepository.findAllForProfessional(professionalId);
+      await this.professionalSkillsRepository.findAllForProfessional(
+        professionalId,
+      );
     return skills.map((ps) => this.toPublic(ps));
   }
 
@@ -114,8 +134,16 @@ export class ProfessionalSkillsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<void> {
-    await this.assertOwnerOrAdmin(professionalId, organizationId, actorId, canUpdateAny);
-    const ps = await this.professionalSkillsRepository.findById(id, professionalId);
+    await this.assertOwnerOrAdmin(
+      professionalId,
+      organizationId,
+      actorId,
+      canUpdateAny,
+    );
+    const ps = await this.professionalSkillsRepository.findById(
+      id,
+      professionalId,
+    );
     if (!ps) {
       throw new NotFoundException("Professional skill not found");
     }

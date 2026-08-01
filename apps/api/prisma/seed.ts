@@ -45,7 +45,9 @@ async function seedPermissions(): Promise<Map<string, string>> {
   return ids;
 }
 
-async function seedRoles(permissionIds: Map<string, string>): Promise<Map<string, string>> {
+async function seedRoles(
+  permissionIds: Map<string, string>,
+): Promise<Map<string, string>> {
   const roleIds = new Map<string, string>();
 
   for (const roleKey of Object.values(ROLE_KEYS)) {
@@ -100,7 +102,12 @@ async function ensureMembership(
         },
       })
     : await prisma.membership.create({
-        data: { userId, organizationId, status: "ACTIVE", joinedAt: new Date() },
+        data: {
+          userId,
+          organizationId,
+          status: "ACTIVE",
+          joinedAt: new Date(),
+        },
       });
   // Multi-role model (ADR-0007): the role is attached via the join table.
   await prisma.membershipRole.upsert({
@@ -198,17 +205,38 @@ async function main(): Promise<void> {
       status: "ACTIVE",
     },
   });
-  await ensureMembership(scheduler.id, demoHospital.id, roleIds.get(ROLE_KEYS.SCHEDULER) as string);
+  await ensureMembership(
+    scheduler.id,
+    demoHospital.id,
+    roleIds.get(ROLE_KEYS.SCHEDULER) as string,
+  );
 
   // ── Demo professionals ───────────────────────────────────────────────────
-  await seedDemoProfessional(demoHospital.id, professionIds, specialtyIds, roleIds);
+  await seedDemoProfessional(
+    demoHospital.id,
+    professionIds,
+    specialtyIds,
+    roleIds,
+  );
 
-  console.log("Seed complete. Accounts (link on first Auth0 login by verified email):");
-  console.log(`  - ${platformAdminEmail} (PLATFORM_ADMIN, Blue Orbit Innovation Labs)`);
-  console.log("  - admin@citygeneral.example (HOSPITAL_ADMIN, City General Hospital)");
-  console.log("  - scheduler@citygeneral.example (SCHEDULER, City General Hospital)");
-  console.log("  - nurse@citygeneral.example (HEALTHCARE_PROFESSIONAL, City General Hospital)");
-  console.log("  - doctor@citygeneral.example (HEALTHCARE_PROFESSIONAL, City General Hospital)");
+  console.log(
+    "Seed complete. Accounts (link on first Auth0 login by verified email):",
+  );
+  console.log(
+    `  - ${platformAdminEmail} (PLATFORM_ADMIN, Blue Orbit Innovation Labs)`,
+  );
+  console.log(
+    "  - admin@citygeneral.example (HOSPITAL_ADMIN, City General Hospital)",
+  );
+  console.log(
+    "  - scheduler@citygeneral.example (SCHEDULER, City General Hospital)",
+  );
+  console.log(
+    "  - nurse@citygeneral.example (HEALTHCARE_PROFESSIONAL, City General Hospital)",
+  );
+  console.log(
+    "  - doctor@citygeneral.example (HEALTHCARE_PROFESSIONAL, City General Hospital)",
+  );
 }
 
 // ─── Workforce catalog seed helpers ────────────────────────────────────────
@@ -365,14 +393,34 @@ async function seedCredentials(): Promise<Map<string, string>> {
 async function seedSkills(): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   const skills = [
-    { key: "ventilator_management", name: "Ventilator Management", category: "critical_care" },
+    {
+      key: "ventilator_management",
+      name: "Ventilator Management",
+      category: "critical_care",
+    },
     { key: "trauma_care", name: "Trauma Care", category: "emergency" },
-    { key: "emergency_triage", name: "Emergency Triage", category: "emergency" },
+    {
+      key: "emergency_triage",
+      name: "Emergency Triage",
+      category: "emergency",
+    },
     { key: "ot_assistance", name: "OT Assistance", category: "surgical" },
     { key: "dialysis", name: "Dialysis", category: "renal" },
-    { key: "nicu_experience", name: "NICU Experience", category: "critical_care" },
-    { key: "ecg_interpretation", name: "ECG Interpretation", category: "cardiology" },
-    { key: "blood_collection", name: "Blood Collection", category: "phlebotomy" },
+    {
+      key: "nicu_experience",
+      name: "NICU Experience",
+      category: "critical_care",
+    },
+    {
+      key: "ecg_interpretation",
+      name: "ECG Interpretation",
+      category: "cardiology",
+    },
+    {
+      key: "blood_collection",
+      name: "Blood Collection",
+      category: "phlebotomy",
+    },
     { key: "iv_cannulation", name: "IV Cannulation", category: "clinical" },
     { key: "critical_care", name: "Critical Care", category: "critical_care" },
   ];
@@ -452,11 +500,21 @@ async function seedDefaultSkillLinks(
   const links: Array<{ professionKey: string; skillKeys: string[] }> = [
     {
       professionKey: "doctor",
-      skillKeys: ["emergency_triage", "trauma_care", "ecg_interpretation", "critical_care"],
+      skillKeys: [
+        "emergency_triage",
+        "trauma_care",
+        "ecg_interpretation",
+        "critical_care",
+      ],
     },
     {
       professionKey: "nurse",
-      skillKeys: ["iv_cannulation", "blood_collection", "emergency_triage", "ventilator_management"],
+      skillKeys: [
+        "iv_cannulation",
+        "blood_collection",
+        "emergency_triage",
+        "ventilator_management",
+      ],
     },
     {
       professionKey: "healthcare_assistant",

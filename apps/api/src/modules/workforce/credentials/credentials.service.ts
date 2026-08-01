@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type { PublicCredential } from "@hwp/types";
 
@@ -14,7 +18,10 @@ import { CredentialsRepository } from "./credentials.repository";
 export class CredentialsService {
   constructor(private readonly credentialsRepository: CredentialsRepository) {}
 
-  async create(dto: CreateCredentialDto, actorId: string): Promise<PublicCredential> {
+  async create(
+    dto: CreateCredentialDto,
+    actorId: string,
+  ): Promise<PublicCredential> {
     const existing = await this.credentialsRepository.findByKey(dto.key);
     if (existing) {
       throw new ConflictException("A credential with this key already exists");
@@ -29,8 +36,13 @@ export class CredentialsService {
       });
       return this.toPublic(credential);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("A credential with this key already exists");
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException(
+          "A credential with this key already exists",
+        );
       }
       throw error;
     }
@@ -49,7 +61,11 @@ export class CredentialsService {
     return this.toPublic(credential);
   }
 
-  async update(id: string, dto: UpdateCredentialDto, actorId: string): Promise<PublicCredential> {
+  async update(
+    id: string,
+    dto: UpdateCredentialDto,
+    actorId: string,
+  ): Promise<PublicCredential> {
     const existing = await this.credentialsRepository.findById(id);
     if (!existing) {
       throw new NotFoundException("Credential not found");

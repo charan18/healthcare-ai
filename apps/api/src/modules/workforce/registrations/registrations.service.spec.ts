@@ -92,10 +92,9 @@ describe("RegistrationsService.create", () => {
       false,
     );
 
-    expect(registrationsRepository.findByAuthorityAndNumber).toHaveBeenCalledWith(
-      AUTHORITY_ID,
-      "NMC-2026-001",
-    );
+    expect(
+      registrationsRepository.findByAuthorityAndNumber,
+    ).toHaveBeenCalledWith(AUTHORITY_ID, "NMC-2026-001");
     expect(registrationsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         professionalId: PROF_ID,
@@ -122,7 +121,11 @@ describe("RegistrationsService.create", () => {
     await service.create(
       PROF_ID,
       ORG_ID,
-      { authorityId: AUTHORITY_ID, registrationNumber: "ADMIN-001", issueDate: "2025-01-01" },
+      {
+        authorityId: AUTHORITY_ID,
+        registrationNumber: "ADMIN-001",
+        issueDate: "2025-01-01",
+      },
       ACTOR_ID,
       true,
     );
@@ -133,7 +136,9 @@ describe("RegistrationsService.create", () => {
   it("throws ForbiddenException when the caller does not own the profile and canUpdateAny is false", async () => {
     const { service } = build({
       professionalsRepository: {
-        findById: jest.fn().mockResolvedValue(professionalRow({ userId: "someone-else" })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(professionalRow({ userId: "someone-else" })),
       },
     });
 
@@ -141,7 +146,11 @@ describe("RegistrationsService.create", () => {
       service.create(
         PROF_ID,
         ORG_ID,
-        { authorityId: AUTHORITY_ID, registrationNumber: "NMC-2026-002", issueDate: "2025-01-01" },
+        {
+          authorityId: AUTHORITY_ID,
+          registrationNumber: "NMC-2026-002",
+          issueDate: "2025-01-01",
+        },
         ACTOR_ID,
         false,
       ),
@@ -151,7 +160,9 @@ describe("RegistrationsService.create", () => {
   it("throws ConflictException when the registration number already exists with that authority", async () => {
     const { service } = build({
       registrationsRepository: {
-        findByAuthorityAndNumber: jest.fn().mockResolvedValue(registrationRow()),
+        findByAuthorityAndNumber: jest
+          .fn()
+          .mockResolvedValue(registrationRow()),
       },
     });
 
@@ -159,7 +170,11 @@ describe("RegistrationsService.create", () => {
       service.create(
         PROF_ID,
         ORG_ID,
-        { authorityId: AUTHORITY_ID, registrationNumber: "NMC-2026-001", issueDate: "2025-01-01" },
+        {
+          authorityId: AUTHORITY_ID,
+          registrationNumber: "NMC-2026-001",
+          issueDate: "2025-01-01",
+        },
         USER_ID,
         false,
       ),
@@ -177,7 +192,11 @@ describe("RegistrationsService.create", () => {
       service.create(
         PROF_ID,
         ORG_ID,
-        { authorityId: AUTHORITY_ID, registrationNumber: "X", issueDate: "2025-01-01" },
+        {
+          authorityId: AUTHORITY_ID,
+          registrationNumber: "X",
+          issueDate: "2025-01-01",
+        },
         USER_ID,
         false,
       ),
@@ -185,10 +204,13 @@ describe("RegistrationsService.create", () => {
   });
 
   it("re-wraps a Prisma P2002 error as ConflictException", async () => {
-    const p2002 = new Prisma.PrismaClientKnownRequestError("unique constraint", {
-      code: "P2002",
-      clientVersion: "5.0.0",
-    });
+    const p2002 = new Prisma.PrismaClientKnownRequestError(
+      "unique constraint",
+      {
+        code: "P2002",
+        clientVersion: "5.0.0",
+      },
+    );
     const { service } = build({
       registrationsRepository: {
         findByAuthorityAndNumber: jest.fn().mockResolvedValue(null),
@@ -200,7 +222,11 @@ describe("RegistrationsService.create", () => {
       service.create(
         PROF_ID,
         ORG_ID,
-        { authorityId: AUTHORITY_ID, registrationNumber: "NMC-RACE", issueDate: "2025-01-01" },
+        {
+          authorityId: AUTHORITY_ID,
+          registrationNumber: "NMC-RACE",
+          issueDate: "2025-01-01",
+        },
         USER_ID,
         false,
       ),
@@ -212,16 +238,27 @@ describe("RegistrationsService.verify", () => {
   it("approves a valid registration and publishes REGISTRATION_VERIFIED", async () => {
     const { service, registrationsRepository, events } = build({
       registrationsRepository: {
-        findById: jest.fn().mockResolvedValue(
-          registrationRow({ expiryDate: new Date(Date.now() + 86_400_000) }),
-        ),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            registrationRow({ expiryDate: new Date(Date.now() + 86_400_000) }),
+          ),
         update: jest.fn().mockResolvedValue(
-          registrationRow({ verificationStatus: "VERIFIED", verifiedBy: ACTOR_ID }),
+          registrationRow({
+            verificationStatus: "VERIFIED",
+            verifiedBy: ACTOR_ID,
+          }),
         ),
       },
     });
 
-    const result = await service.verify(REG_ID, PROF_ID, ORG_ID, "approve", ACTOR_ID);
+    const result = await service.verify(
+      REG_ID,
+      PROF_ID,
+      ORG_ID,
+      "approve",
+      ACTOR_ID,
+    );
 
     expect(registrationsRepository.update).toHaveBeenCalledWith(
       REG_ID,
@@ -242,9 +279,11 @@ describe("RegistrationsService.verify", () => {
   it("rejects an attempt to approve an expired registration with UnprocessableEntityException", async () => {
     const { service } = build({
       registrationsRepository: {
-        findById: jest.fn().mockResolvedValue(
-          registrationRow({ expiryDate: new Date("2020-01-01T00:00:00Z") }),
-        ),
+        findById: jest
+          .fn()
+          .mockResolvedValue(
+            registrationRow({ expiryDate: new Date("2020-01-01T00:00:00Z") }),
+          ),
       },
     });
 
@@ -257,11 +296,22 @@ describe("RegistrationsService.verify", () => {
     const { service, registrationsRepository, events } = build({
       registrationsRepository: {
         findById: jest.fn().mockResolvedValue(registrationRow()),
-        update: jest.fn().mockResolvedValue(registrationRow({ verificationStatus: "REJECTED" })),
+        update: jest
+          .fn()
+          .mockResolvedValue(
+            registrationRow({ verificationStatus: "REJECTED" }),
+          ),
       },
     });
 
-    const result = await service.verify(REG_ID, PROF_ID, ORG_ID, "reject", ACTOR_ID, "Document mismatch");
+    const result = await service.verify(
+      REG_ID,
+      PROF_ID,
+      ORG_ID,
+      "reject",
+      ACTOR_ID,
+      "Document mismatch",
+    );
 
     expect(registrationsRepository.update).toHaveBeenCalledWith(
       REG_ID,
@@ -270,7 +320,10 @@ describe("RegistrationsService.verify", () => {
     expect(events.publish).toHaveBeenCalledWith(
       expect.objectContaining({
         name: DOMAIN_EVENTS.REGISTRATION_VERIFIED,
-        metadata: expect.objectContaining({ action: "rejected", reason: "Document mismatch" }),
+        metadata: expect.objectContaining({
+          action: "rejected",
+          reason: "Document mismatch",
+        }),
       }),
     );
     expect(result.verificationStatus).toBe("REJECTED");
@@ -291,8 +344,15 @@ describe("RegistrationsService.verify", () => {
   it("can approve a registration with no expiry date (open-ended registration)", async () => {
     const { service, events } = build({
       registrationsRepository: {
-        findById: jest.fn().mockResolvedValue(registrationRow({ expiryDate: null })),
-        update: jest.fn().mockResolvedValue(registrationRow({ verificationStatus: "VERIFIED", expiryDate: null })),
+        findById: jest
+          .fn()
+          .mockResolvedValue(registrationRow({ expiryDate: null })),
+        update: jest.fn().mockResolvedValue(
+          registrationRow({
+            verificationStatus: "VERIFIED",
+            expiryDate: null,
+          }),
+        ),
       },
     });
 
@@ -327,6 +387,8 @@ describe("RegistrationsService.findAll / findOne", () => {
         findById: jest.fn().mockResolvedValue(null),
       },
     });
-    await expect(service.findOne(REG_ID, PROF_ID, ORG_ID)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      service.findOne(REG_ID, PROF_ID, ORG_ID),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

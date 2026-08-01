@@ -8,8 +8,14 @@ import {
 import { Prisma } from "@prisma/client";
 import type { PublicProfessionalCredential } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import { ProfessionalsRepository } from "../professionals/professionals.repository";
 import type { AddProfessionalCredentialDto } from "./dto/add-professional-credential.dto";
 import {
@@ -54,14 +60,22 @@ export class ProfessionalCredentialsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<PublicProfessionalCredential> {
-    await this.assertOwnerOrAdmin(professionalId, organizationId, actorId, canUpdateAny);
-
-    const existing = await this.professionalCredentialsRepository.findByCredential(
+    await this.assertOwnerOrAdmin(
       professionalId,
-      dto.credentialId,
+      organizationId,
+      actorId,
+      canUpdateAny,
     );
+
+    const existing =
+      await this.professionalCredentialsRepository.findByCredential(
+        professionalId,
+        dto.credentialId,
+      );
     if (existing) {
-      throw new ConflictException("This credential is already attached to the professional");
+      throw new ConflictException(
+        "This credential is already attached to the professional",
+      );
     }
 
     try {
@@ -86,8 +100,13 @@ export class ProfessionalCredentialsService {
 
       return this.toPublic(pc);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("This credential is already attached to the professional");
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException(
+          "This credential is already attached to the professional",
+        );
       }
       throw error;
     }
@@ -105,7 +124,9 @@ export class ProfessionalCredentialsService {
       throw new NotFoundException("Healthcare professional not found");
     }
     const credentials =
-      await this.professionalCredentialsRepository.findAllForProfessional(professionalId);
+      await this.professionalCredentialsRepository.findAllForProfessional(
+        professionalId,
+      );
     return credentials.map((pc) => this.toPublic(pc));
   }
 
@@ -116,8 +137,16 @@ export class ProfessionalCredentialsService {
     actorId: string,
     canUpdateAny: boolean,
   ): Promise<void> {
-    await this.assertOwnerOrAdmin(professionalId, organizationId, actorId, canUpdateAny);
-    const pc = await this.professionalCredentialsRepository.findById(id, professionalId);
+    await this.assertOwnerOrAdmin(
+      professionalId,
+      organizationId,
+      actorId,
+      canUpdateAny,
+    );
+    const pc = await this.professionalCredentialsRepository.findById(
+      id,
+      professionalId,
+    );
     if (!pc) {
       throw new NotFoundException("Professional credential not found");
     }
@@ -134,7 +163,9 @@ export class ProfessionalCredentialsService {
     );
   }
 
-  private toPublic(pc: ProfessionalCredentialWithCredential): PublicProfessionalCredential {
+  private toPublic(
+    pc: ProfessionalCredentialWithCredential,
+  ): PublicProfessionalCredential {
     return {
       id: pc.id,
       professionalId: pc.professionalId,

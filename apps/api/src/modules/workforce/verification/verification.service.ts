@@ -7,8 +7,14 @@ import {
 } from "@nestjs/common";
 import type { PublicHealthcareProfessionalDetail } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../../common/events/domain-event-bus";
-import { DOMAIN_EVENTS, domainEvent } from "../../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../../common/events/domain-events";
 import {
   ProfessionalsRepository,
   type ProfessionalWithRelations,
@@ -52,7 +58,10 @@ export class VerificationService {
     actorId: string,
     canVerifyOrUpdateAny: boolean,
   ): Promise<PublicHealthcareProfessionalDetail> {
-    const professional = await this.getProfessionalOrThrow(professionalId, organizationId);
+    const professional = await this.getProfessionalOrThrow(
+      professionalId,
+      organizationId,
+    );
 
     if (!canVerifyOrUpdateAny && professional.userId !== actorId) {
       throw new ForbiddenException(
@@ -85,7 +94,10 @@ export class VerificationService {
       }),
     );
 
-    const updated = await this.professionalsRepository.findById(professionalId, organizationId);
+    const updated = await this.professionalsRepository.findById(
+      professionalId,
+      organizationId,
+    );
     return this.professionalsService.toPublicDetail(updated!);
   }
 
@@ -94,7 +106,10 @@ export class VerificationService {
     organizationId: string,
     actorId: string,
   ): Promise<PublicHealthcareProfessionalDetail> {
-    const professional = await this.getProfessionalOrThrow(professionalId, organizationId);
+    const professional = await this.getProfessionalOrThrow(
+      professionalId,
+      organizationId,
+    );
 
     if (
       professional.verificationStatus !== "SUBMITTED" &&
@@ -121,7 +136,10 @@ export class VerificationService {
       }),
     );
 
-    const updated = await this.professionalsRepository.findById(professionalId, organizationId);
+    const updated = await this.professionalsRepository.findById(
+      professionalId,
+      organizationId,
+    );
     return this.professionalsService.toPublicDetail(updated!);
   }
 
@@ -131,7 +149,10 @@ export class VerificationService {
     actorId: string,
     reason: string,
   ): Promise<PublicHealthcareProfessionalDetail> {
-    const professional = await this.getProfessionalOrThrow(professionalId, organizationId);
+    const professional = await this.getProfessionalOrThrow(
+      professionalId,
+      organizationId,
+    );
 
     if (
       professional.verificationStatus !== "SUBMITTED" &&
@@ -158,7 +179,10 @@ export class VerificationService {
       }),
     );
 
-    const updated = await this.professionalsRepository.findById(professionalId, organizationId);
+    const updated = await this.professionalsRepository.findById(
+      professionalId,
+      organizationId,
+    );
     return this.professionalsService.toPublicDetail(updated!);
   }
 }

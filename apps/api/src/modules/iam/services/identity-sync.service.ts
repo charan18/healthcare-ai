@@ -10,7 +10,10 @@ import type { CurrentUser, IdentityClaims } from "@hwp/types";
 
 import type { Environment } from "../../../config/env.validation";
 import { RolesRepository } from "../../roles/roles.repository";
-import { UsersRepository, type UserWithMemberships } from "../../users/users.repository";
+import {
+  UsersRepository,
+  type UserWithMemberships,
+} from "../../users/users.repository";
 
 /**
  * Identity synchronization (ADR-0005, ADR-0006).
@@ -55,10 +58,17 @@ export class IdentitySyncService {
     return { id: user.id, email: user.email };
   }
 
-  private async resolveUser(claims: IdentityClaims): Promise<UserWithMemberships> {
-    const byIdentity = await this.usersRepository.findByAuth0UserId(claims.providerUserId);
+  private async resolveUser(
+    claims: IdentityClaims,
+  ): Promise<UserWithMemberships> {
+    const byIdentity = await this.usersRepository.findByAuth0UserId(
+      claims.providerUserId,
+    );
     if (byIdentity) {
-      const user = await this.usersRepository.applyIdentitySync(byIdentity.id, claims);
+      const user = await this.usersRepository.applyIdentitySync(
+        byIdentity.id,
+        claims,
+      );
       this.logger.info({ userId: user.id }, "Identity synchronized");
       return user;
     }
@@ -68,29 +78,52 @@ export class IdentitySyncService {
       // Linking requires proof of email ownership at the provider —
       // otherwise anyone could claim a pre-provisioned account.
       if (!claims.emailVerified) {
-        throw new UnauthorizedException("Email address is not verified at the identity provider");
+        throw new UnauthorizedException(
+          "Email address is not verified at the identity provider",
+        );
       }
-      const user = await this.usersRepository.applyIdentitySync(byEmail.id, claims);
-      this.logger.info({ userId: user.id }, "Identity linked to pre-provisioned account");
+      const user = await this.usersRepository.applyIdentitySync(
+        byEmail.id,
+        claims,
+      );
+      this.logger.info(
+        { userId: user.id },
+        "Identity linked to pre-provisioned account",
+      );
       return user;
     }
 
-    if (this.config.get("IAM_AUTO_PROVISION", { infer: true }) && claims.organizationSlug) {
-      const organizationId = await this.usersRepository.findActiveOrganizationIdBySlug(
-        claims.organizationSlug,
-      );
+    if (
+      this.config.get("IAM_AUTO_PROVISION", { infer: true }) &&
+      claims.organizationSlug
+    ) {
+      const organizationId =
+        await this.usersRepository.findActiveOrganizationIdBySlug(
+          claims.organizationSlug,
+        );
       if (!organizationId) {
-        throw new ForbiddenException("No active organization matches the identity");
+        throw new ForbiddenException(
+          "No active organization matches the identity",
+        );
       }
       const roleId = await this.rolesRepository.findIdByKey(
         this.config.get("IAM_DEFAULT_ROLE_KEY", { infer: true }),
       );
       if (!roleId) {
         // Misconfiguration must fail loudly — never silently skip roles.
-        throw new InternalServerErrorException("Default provisioning role is not configured");
+        throw new InternalServerErrorException(
+          "Default provisioning role is not configured",
+        );
       }
-      const user = await this.usersRepository.provisionFromIdentity(claims, organizationId, roleId);
-      this.logger.info({ userId: user.id, organizationId }, "Account provisioned on first login");
+      const user = await this.usersRepository.provisionFromIdentity(
+        claims,
+        organizationId,
+        roleId,
+      );
+      this.logger.info(
+        { userId: user.id, organizationId },
+        "Account provisioned on first login",
+      );
       return user;
     }
 

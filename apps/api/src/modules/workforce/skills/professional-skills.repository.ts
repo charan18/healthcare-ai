@@ -29,7 +29,9 @@ export class ProfessionalSkillsRepository {
     });
   }
 
-  async findAllForProfessional(professionalId: string): Promise<ProfessionalSkillWithSkill[]> {
+  async findAllForProfessional(
+    professionalId: string,
+  ): Promise<ProfessionalSkillWithSkill[]> {
     return this.prisma.professionalSkill.findMany({
       where: { professionalId, deletedAt: null },
       include: { skill: true },

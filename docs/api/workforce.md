@@ -19,11 +19,13 @@ codes are enforced by the `PermissionsGuard` — see
 ### Professions
 
 #### `GET /professions`
+
 Returns all active professions with their configuration and default credential/skill ids.
 
 **Permission:** `profession.read`
 
 **Response:**
+
 ```json
 [
   {
@@ -47,11 +49,13 @@ Returns all active professions with their configuration and default credential/s
 ```
 
 #### `POST /professions`
+
 Creates a profession and its configuration atomically in a transaction.
 
 **Permission:** `profession.manage`
 
 **Body:**
+
 ```json
 {
   "key": "PHYSIOTHERAPIST",
@@ -68,13 +72,16 @@ Creates a profession and its configuration atomically in a transaction.
 **Status:** 201 Created
 
 #### `GET /professions/:id`
+
 **Permission:** `profession.read`
 
 #### `PATCH /professions/:id`
+
 Updates profession and configuration; syncs default credentials/skills.
 **Permission:** `profession.manage`
 
 #### `DELETE /professions/:id`
+
 Soft-deletes. **Permission:** `profession.manage`
 
 ---
@@ -82,16 +89,20 @@ Soft-deletes. **Permission:** `profession.manage`
 ### Registration Authorities
 
 #### `GET /registration-authorities`
+
 **Permission:** `profession.read`
 
 #### `POST /registration-authorities`
+
 **Permission:** `profession.manage`
 **Body:** `{ key, name, countryCode?, description? }`
 
 #### `PATCH /registration-authorities/:id`
+
 **Permission:** `profession.manage`
 
 #### `DELETE /registration-authorities/:id`
+
 **Permission:** `profession.manage`
 
 ---
@@ -131,6 +142,7 @@ One profile per user per organization is enforced (unique constraint + pre-check
 **Permission:** `workforce.create`
 
 **Body:**
+
 ```json
 {
   "userId": "<uuid>",
@@ -148,6 +160,7 @@ One profile per user per organization is enforced (unique constraint + pre-check
 **Status:** 201 Created — returns `PublicHealthcareProfessional`
 
 **Errors:**
+
 - 409 Conflict — duplicate profile for `(userId, organizationId)`
 - 403 Forbidden — caller lacks `workforce.create`
 
@@ -161,23 +174,24 @@ Paginated, filterable search.
 
 **Query parameters:**
 
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `page` | integer | Default 1 |
-| `pageSize` | integer | Default 20, max 100 |
-| `search` | string | Full-text on first name, last name, email |
-| `professionId` | UUID | Filter by profession |
-| `specialtyId` | UUID | Filter by specialty |
-| `employmentType` | enum | |
-| `verificationStatus` | enum | `DRAFT\|SUBMITTED\|UNDER_REVIEW\|VERIFIED\|REJECTED\|EXPIRED` |
-| `registrationStatus` | enum | Filters by any registration with this status |
-| `availabilityStatus` | enum | `AVAILABLE\|UNAVAILABLE\|BUSY\|ON_LEAVE` |
-| `status` | enum | `ACTIVE\|INACTIVE\|SUSPENDED` |
-| `minExperienceYears` | integer | |
-| `maxExperienceYears` | integer | |
-| `skillIds` | UUID[] | AND filter — must have all listed skills |
+| Parameter            | Type    | Description                                                   |
+| -------------------- | ------- | ------------------------------------------------------------- |
+| `page`               | integer | Default 1                                                     |
+| `pageSize`           | integer | Default 20, max 100                                           |
+| `search`             | string  | Full-text on first name, last name, email                     |
+| `professionId`       | UUID    | Filter by profession                                          |
+| `specialtyId`        | UUID    | Filter by specialty                                           |
+| `employmentType`     | enum    |                                                               |
+| `verificationStatus` | enum    | `DRAFT\|SUBMITTED\|UNDER_REVIEW\|VERIFIED\|REJECTED\|EXPIRED` |
+| `registrationStatus` | enum    | Filters by any registration with this status                  |
+| `availabilityStatus` | enum    | `AVAILABLE\|UNAVAILABLE\|BUSY\|ON_LEAVE`                      |
+| `status`             | enum    | `ACTIVE\|INACTIVE\|SUSPENDED`                                 |
+| `minExperienceYears` | integer |                                                               |
+| `maxExperienceYears` | integer |                                                               |
+| `skillIds`           | UUID[]  | AND filter — must have all listed skills                      |
 
 **Response:**
+
 ```json
 {
   "items": [...],
@@ -213,6 +227,7 @@ update **any** professional's profile; without it, the caller can only update
 their own (where `userId === currentUser.id`).
 
 **Body (all optional):**
+
 ```json
 {
   "professionId": "...",
@@ -246,6 +261,7 @@ Nested under `/organizations/:orgId/professionals/:professionalId/registrations`
 **Body:** `{ authorityId, registrationNumber, issueDate, expiryDate? }`
 
 **Errors:**
+
 - 409 — duplicate `(authorityId, registrationNumber)` combination
 - 403 — caller does not own this profile and lacks `workforce.update`
 
@@ -361,6 +377,7 @@ Upserts the availability record. Self-only enforcement: without `workforce.updat
 only the profile owner may call this endpoint.
 
 **Body:**
+
 ```json
 {
   "status": "AVAILABLE",

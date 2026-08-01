@@ -44,7 +44,9 @@ export class RegistrationsRepository {
     return registration;
   }
 
-  async findAllForProfessional(professionalId: string): Promise<RegistrationWithAuthority[]> {
+  async findAllForProfessional(
+    professionalId: string,
+  ): Promise<RegistrationWithAuthority[]> {
     return this.prisma.professionalRegistration.findMany({
       where: { professionalId, deletedAt: null },
       include: { authority: true },
@@ -52,7 +54,10 @@ export class RegistrationsRepository {
     });
   }
 
-  async findById(id: string, professionalId: string): Promise<RegistrationWithAuthority | null> {
+  async findById(
+    id: string,
+    professionalId: string,
+  ): Promise<RegistrationWithAuthority | null> {
     return this.prisma.professionalRegistration.findFirst({
       where: { id, professionalId, deletedAt: null },
       include: { authority: true },
@@ -92,17 +97,25 @@ export class RegistrationsRepository {
     return client.professionalRegistration.update({
       where: { id },
       data: {
-        ...(data.authorityId !== undefined ? { authorityId: data.authorityId } : {}),
+        ...(data.authorityId !== undefined
+          ? { authorityId: data.authorityId }
+          : {}),
         ...(data.registrationNumber !== undefined
           ? { registrationNumber: data.registrationNumber }
           : {}),
         ...(data.issueDate !== undefined ? { issueDate: data.issueDate } : {}),
-        ...(data.expiryDate !== undefined ? { expiryDate: data.expiryDate } : {}),
+        ...(data.expiryDate !== undefined
+          ? { expiryDate: data.expiryDate }
+          : {}),
         ...(data.verificationStatus !== undefined
           ? { verificationStatus: data.verificationStatus }
           : {}),
-        ...(data.verifiedAt !== undefined ? { verifiedAt: data.verifiedAt } : {}),
-        ...(data.verifiedBy !== undefined ? { verifiedBy: data.verifiedBy } : {}),
+        ...(data.verifiedAt !== undefined
+          ? { verifiedAt: data.verifiedAt }
+          : {}),
+        ...(data.verifiedBy !== undefined
+          ? { verifiedBy: data.verifiedBy }
+          : {}),
         updatedBy: data.updatedBy ?? null,
       },
       include: { authority: true },

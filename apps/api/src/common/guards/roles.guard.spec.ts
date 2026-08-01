@@ -32,7 +32,10 @@ function contextWith(roles?: string[]): ExecutionContext {
     getHandler: () => ({}),
     getClass: () => ({}),
     switchToHttp: () => ({
-      getRequest: () => ({ currentUser: { id: "u1", email: "a@b.c" }, organizationContext }),
+      getRequest: () => ({
+        currentUser: { id: "u1", email: "a@b.c" },
+        organizationContext,
+      }),
     }),
   } as unknown as ExecutionContext;
 }
@@ -44,12 +47,16 @@ describe("RolesGuard", () => {
 
   it("allows when the context holds a required role", () => {
     const guard = build({ required: ["PLATFORM_ADMIN"] });
-    expect(guard.canActivate(contextWith(["PLATFORM_ADMIN", "HOSPITAL_ADMIN"]))).toBe(true);
+    expect(
+      guard.canActivate(contextWith(["PLATFORM_ADMIN", "HOSPITAL_ADMIN"])),
+    ).toBe(true);
   });
 
   it("denies when no required role matches", () => {
     const guard = build({ required: ["PLATFORM_ADMIN"] });
-    expect(() => guard.canActivate(contextWith(["HOSPITAL_ADMIN"]))).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(contextWith(["HOSPITAL_ADMIN"]))).toThrow(
+      ForbiddenException,
+    );
   });
 
   it("denies when there is no organization context", () => {

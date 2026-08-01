@@ -37,7 +37,10 @@ export class DocumentsRepository {
     });
   }
 
-  async findAllForProfessional(professionalId: string, organizationId: string): Promise<Document[]> {
+  async findAllForProfessional(
+    professionalId: string,
+    organizationId: string,
+  ): Promise<Document[]> {
     return this.prisma.document.findMany({
       where: { professionalId, organizationId, deletedAt: null },
       orderBy: { createdAt: "desc" },

@@ -50,10 +50,15 @@ export class OrganizationsController {
   @Post()
   create(
     @CurrentUser() currentUser: CurrentUserPayload,
-    @CurrentOrganizationDecorator({ optional: true }) context: CurrentOrganization | null,
+    @CurrentOrganizationDecorator({ optional: true })
+    context: CurrentOrganization | null,
     @Body() dto: CreateOrganizationDto,
   ): Promise<PublicOrganization> {
-    return this.organizationsService.create(dto, currentUser.id, context?.hasSystemAccess ?? false);
+    return this.organizationsService.create(
+      dto,
+      currentUser.id,
+      context?.hasSystemAccess ?? false,
+    );
   }
 
   /**
@@ -64,12 +69,15 @@ export class OrganizationsController {
   @Get()
   list(
     @CurrentUser() currentUser: CurrentUserPayload,
-    @CurrentOrganizationDecorator({ optional: true }) context: CurrentOrganization | null,
+    @CurrentOrganizationDecorator({ optional: true })
+    context: CurrentOrganization | null,
     @Query() query: ListOrganizationsQueryDto,
   ): Promise<PublicOrganization[] | Paginated<PublicOrganization>> {
     if (query.scope === "all") {
       if (!context?.hasSystemAccess) {
-        throw new ForbiddenException("System access is required for the organization directory");
+        throw new ForbiddenException(
+          "System access is required for the organization directory",
+        );
       }
       return this.organizationsService.listAll(query);
     }
@@ -78,7 +86,9 @@ export class OrganizationsController {
 
   @Get(":orgId")
   @RequirePermissions("organization.read")
-  getById(@Param("orgId", ParseUUIDPipe) orgId: string): Promise<PublicOrganization> {
+  getById(
+    @Param("orgId", ParseUUIDPipe) orgId: string,
+  ): Promise<PublicOrganization> {
     return this.organizationsService.getById(orgId);
   }
 
@@ -98,7 +108,11 @@ export class OrganizationsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Body() dto: UpdateOrganizationSettingsDto,
   ): Promise<PublicOrganizationSettings> {
-    return this.organizationsService.updateSettings(context.organizationId, dto, currentUser.id);
+    return this.organizationsService.updateSettings(
+      context.organizationId,
+      dto,
+      currentUser.id,
+    );
   }
 
   @Patch(":orgId")

@@ -21,9 +21,12 @@ export default function ProfessionalsPage() {
           <span className="text-muted-foreground">/</span>
           <span className="text-sm font-medium">Professionals</span>
         </div>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight">Professionals</h1>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">
+          Professionals
+        </h1>
         <p className="mt-1 text-muted-foreground">
-          Search and manage healthcare professional profiles in this organization.
+          Search and manage healthcare professional profiles in this
+          organization.
         </p>
         <div className="mt-8">
           <ProfessionalsList />

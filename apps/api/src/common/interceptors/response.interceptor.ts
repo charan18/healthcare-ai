@@ -15,9 +15,17 @@ import type { ApiResponse } from "@hwp/types";
  * envelope so web, mobile and third-party consumers parse one shape.
  */
 @Injectable()
-export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<T>> {
-  intercept(context: ExecutionContext, next: CallHandler<T>): Observable<ApiResponse<T>> {
-    const request = context.switchToHttp().getRequest<Request & { id?: string }>();
+export class ResponseInterceptor<T> implements NestInterceptor<
+  T,
+  ApiResponse<T>
+> {
+  intercept(
+    context: ExecutionContext,
+    next: CallHandler<T>,
+  ): Observable<ApiResponse<T>> {
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { id?: string }>();
 
     return next.handle().pipe(
       map((data) => ({
@@ -25,7 +33,10 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<T>
         data,
         meta: {
           timestamp: new Date().toISOString(),
-          requestId: request.id ?? (request.headers["x-request-id"] as string) ?? "unknown",
+          requestId:
+            request.id ??
+            (request.headers["x-request-id"] as string) ??
+            "unknown",
           version: "v1",
         },
       })),

@@ -30,7 +30,9 @@ export class Auth0IdentityProvider implements IdentityProvider {
     private readonly claimsMapper: Auth0ClaimsMapper,
     jwks?: JWTVerifyGetKey,
   ) {
-    this.jwks = jwks ?? createRemoteJWKSet(new URL(".well-known/jwks.json", this.config.issuer));
+    this.jwks =
+      jwks ??
+      createRemoteJWKSet(new URL(".well-known/jwks.json", this.config.issuer));
   }
 
   async verifyAccessToken(token: string): Promise<IdentityClaims> {

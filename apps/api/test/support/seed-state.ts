@@ -230,7 +230,10 @@ export function addProfessionalRegistration(
 
 export function addAvailability(
   prisma: InMemoryPrisma,
-  overrides: Partial<FakeAvailability> & { professionalId: string; status: string },
+  overrides: Partial<FakeAvailability> & {
+    professionalId: string;
+    status: string;
+  },
 ): FakeAvailability {
   const avail: FakeAvailability = {
     id: overrides.id ?? nextId(),

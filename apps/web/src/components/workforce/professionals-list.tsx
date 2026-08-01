@@ -3,8 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { AvailabilityStatus, EmploymentType, VerificationStatus } from "@hwp/types";
-import { EMPLOYMENT_TYPES, VERIFICATION_STATUSES, AVAILABILITY_STATUSES } from "@hwp/types";
+import type {
+  AvailabilityStatus,
+  EmploymentType,
+  VerificationStatus,
+} from "@hwp/types";
+import {
+  EMPLOYMENT_TYPES,
+  VERIFICATION_STATUSES,
+  AVAILABILITY_STATUSES,
+} from "@hwp/types";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,12 +22,15 @@ import { useActiveOrganizationId } from "@/lib/organization";
 import { CreateProfessionalForm } from "./create-professional-form";
 
 const STATUS_BADGE: Record<string, string> = {
-  VERIFIED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  VERIFIED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
   SUBMITTED: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  UNDER_REVIEW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  UNDER_REVIEW:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   REJECTED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   DRAFT: "bg-secondary text-secondary-foreground",
-  EXPIRED: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
+  EXPIRED:
+    "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
 };
 
 export function ProfessionalsList() {
@@ -29,9 +40,13 @@ export function ProfessionalsList() {
   const [search, setSearch] = useState("");
   const [professionId, setProfessionId] = useState("");
   const [specialtyId, setSpecialtyId] = useState("");
-  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus | "">("");
+  const [verificationStatus, setVerificationStatus] = useState<
+    VerificationStatus | ""
+  >("");
   const [employmentType, setEmploymentType] = useState<EmploymentType | "">("");
-  const [availabilityStatus, setAvailabilityStatus] = useState<AvailabilityStatus | "">("");
+  const [availabilityStatus, setAvailabilityStatus] = useState<
+    AvailabilityStatus | ""
+  >("");
   const [minExperience, setMinExperience] = useState("");
   const [page, setPage] = useState(1);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -46,7 +61,10 @@ export function ProfessionalsList() {
     queryFn: () => apiClient.specialties.list(),
   });
 
-  const canRead = useQuery({ queryKey: ["auth", "me"], queryFn: () => apiClient.users.me() });
+  const canRead = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => apiClient.users.me(),
+  });
   const permissions = new Set(canRead.data?.permissions ?? []);
 
   const professionals = useQuery({
@@ -54,7 +72,16 @@ export function ProfessionalsList() {
       "professionals",
       organizationId,
       "list",
-      { search, professionId, specialtyId, verificationStatus, employmentType, availabilityStatus, minExperience, page },
+      {
+        search,
+        professionId,
+        specialtyId,
+        verificationStatus,
+        employmentType,
+        availabilityStatus,
+        minExperience,
+        page,
+      },
     ],
     queryFn: () =>
       apiClient.professionals.list(organizationId as string, {
@@ -63,10 +90,15 @@ export function ProfessionalsList() {
         search: search || undefined,
         professionId: professionId || undefined,
         specialtyId: specialtyId || undefined,
-        verificationStatus: (verificationStatus || undefined) as VerificationStatus | undefined,
-        employmentType: (employmentType || undefined) as EmploymentType | undefined,
-        availabilityStatus: (availabilityStatus || undefined) as AvailabilityStatus | undefined,
-        minExperienceYears: minExperience ? parseInt(minExperience, 10) : undefined,
+        verificationStatus: (verificationStatus || undefined) as
+          VerificationStatus | undefined,
+        employmentType: (employmentType || undefined) as
+          EmploymentType | undefined,
+        availabilityStatus: (availabilityStatus || undefined) as
+          AvailabilityStatus | undefined,
+        minExperienceYears: minExperience
+          ? parseInt(minExperience, 10)
+          : undefined,
       }),
     enabled: organizationId !== null,
   });
@@ -109,57 +141,89 @@ export function ProfessionalsList() {
           <Input
             placeholder="Search name or email…"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="w-52"
           />
           <select
             className="h-9 rounded-md border bg-background px-2 text-sm"
             value={professionId}
-            onChange={(e) => { setProfessionId(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setProfessionId(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All professions</option>
-            {professions.data?.filter((p) => p.isActive).map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
+            {professions.data
+              ?.filter((p) => p.isActive)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
           </select>
           <select
             className="h-9 rounded-md border bg-background px-2 text-sm"
             value={specialtyId}
-            onChange={(e) => { setSpecialtyId(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setSpecialtyId(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All specialties</option>
-            {specialties.data?.filter((s) => s.isActive).map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
+            {specialties.data
+              ?.filter((s) => s.isActive)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
           </select>
           <select
             className="h-9 rounded-md border bg-background px-2 text-sm"
             value={verificationStatus}
-            onChange={(e) => { setVerificationStatus(e.target.value as VerificationStatus | ""); setPage(1); }}
+            onChange={(e) => {
+              setVerificationStatus(e.target.value as VerificationStatus | "");
+              setPage(1);
+            }}
           >
             <option value="">All verification</option>
             {VERIFICATION_STATUSES.map((s) => (
-              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+              <option key={s} value={s}>
+                {s.replace(/_/g, " ")}
+              </option>
             ))}
           </select>
           <select
             className="h-9 rounded-md border bg-background px-2 text-sm"
             value={employmentType}
-            onChange={(e) => { setEmploymentType(e.target.value as EmploymentType | ""); setPage(1); }}
+            onChange={(e) => {
+              setEmploymentType(e.target.value as EmploymentType | "");
+              setPage(1);
+            }}
           >
             <option value="">All employment</option>
             {EMPLOYMENT_TYPES.map((t) => (
-              <option key={t} value={t}>{t.replace(/_/g, " ")}</option>
+              <option key={t} value={t}>
+                {t.replace(/_/g, " ")}
+              </option>
             ))}
           </select>
           <select
             className="h-9 rounded-md border bg-background px-2 text-sm"
             value={availabilityStatus}
-            onChange={(e) => { setAvailabilityStatus(e.target.value as AvailabilityStatus | ""); setPage(1); }}
+            onChange={(e) => {
+              setAvailabilityStatus(e.target.value as AvailabilityStatus | "");
+              setPage(1);
+            }}
           >
             <option value="">All availability</option>
             {AVAILABILITY_STATUSES.map((s) => (
-              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+              <option key={s} value={s}>
+                {s.replace(/_/g, " ")}
+              </option>
             ))}
           </select>
           <Input
@@ -167,7 +231,10 @@ export function ProfessionalsList() {
             type="number"
             min="0"
             value={minExperience}
-            onChange={(e) => { setMinExperience(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              setMinExperience(e.target.value);
+              setPage(1);
+            }}
             className="w-32"
           />
           <Button variant="ghost" size="sm" onClick={resetFilters}>
@@ -176,7 +243,9 @@ export function ProfessionalsList() {
         </div>
 
         {permissions.has("workforce.create") && (
-          <Button onClick={() => setShowCreateForm(true)}>New Professional</Button>
+          <Button onClick={() => setShowCreateForm(true)}>
+            New Professional
+          </Button>
         )}
       </div>
 
@@ -211,15 +280,27 @@ export function ProfessionalsList() {
                       <tr
                         key={professional.id}
                         className="cursor-pointer border-b last:border-0 hover:bg-muted/50"
-                        onClick={() => router.push(`/workforce/professionals/${professional.id}`)}
+                        onClick={() =>
+                          router.push(
+                            `/workforce/professionals/${professional.id}`,
+                          )
+                        }
                       >
                         <td className="p-4 font-medium">
                           {professional.firstName} {professional.lastName}
-                          <div className="text-xs font-normal text-muted-foreground">{professional.email}</div>
+                          <div className="text-xs font-normal text-muted-foreground">
+                            {professional.email}
+                          </div>
                         </td>
                         <td className="p-4">{professional.professionName}</td>
-                        <td className="p-4">{professional.specialtyName ?? <span className="text-muted-foreground">—</span>}</td>
-                        <td className="p-4">{professional.employmentType.replace(/_/g, " ")}</td>
+                        <td className="p-4">
+                          {professional.specialtyName ?? (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </td>
+                        <td className="p-4">
+                          {professional.employmentType.replace(/_/g, " ")}
+                        </td>
                         <td className="p-4">{professional.experienceYears}y</td>
                         <td className="p-4">
                           <span
@@ -230,9 +311,16 @@ export function ProfessionalsList() {
                         </td>
                         <td className="p-4">
                           {professional.availabilityStatus ? (
-                            <span className="text-xs">{professional.availabilityStatus.replace(/_/g, " ")}</span>
+                            <span className="text-xs">
+                              {professional.availabilityStatus.replace(
+                                /_/g,
+                                " ",
+                              )}
+                            </span>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-muted-foreground">
+                              —
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -267,7 +355,9 @@ export function ProfessionalsList() {
       )}
 
       {professionals.data?.items.length === 0 && (
-        <p className="text-sm text-muted-foreground">No professionals match your filters.</p>
+        <p className="text-sm text-muted-foreground">
+          No professionals match your filters.
+        </p>
       )}
     </div>
   );

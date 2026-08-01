@@ -37,7 +37,9 @@ export class RegistrationAuthoritiesController {
 
   @Get(":id")
   @RequirePermissions("profession.read")
-  findOne(@Param("id", ParseUUIDPipe) id: string): Promise<PublicRegistrationAuthority> {
+  findOne(
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<PublicRegistrationAuthority> {
     return this.registrationAuthoritiesService.findById(id);
   }
 
