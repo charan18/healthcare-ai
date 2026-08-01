@@ -13,7 +13,8 @@ identity provider, so the contract stays identical for web and React
 Native clients.
 
 Clients obtain tokens from Auth0 (Universal Login + PKCE for web, the
-native Auth0 SDK for mobile). See [docs/iam](../iam/README.md).
+native Auth0 SDK for mobile). See
+[docs/architecture/authentication.md](../architecture/authentication.md).
 
 There are intentionally **no `/auth/*` endpoints**: no login, logout,
 refresh or password endpoints exist in this API.

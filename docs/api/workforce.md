@@ -10,7 +10,7 @@ Every endpoint requires a valid bearer token (Auth0 RS256, verified per
 request). Organization context is resolved by the `OrganizationContextGuard`
 from the `:orgId` URL parameter or the `x-organization-id` header. Permission
 codes are enforced by the `PermissionsGuard` — see
-[permission-matrix.md](../rbac/permission-matrix.md).
+[authorization.md](authorization.md).
 
 ---
 

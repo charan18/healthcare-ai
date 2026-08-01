@@ -4,7 +4,7 @@
 
 The platform is a **modular monolith** — one deployable API, many strictly
 bounded feature modules. This is a deliberate choice over microservices
-(see [ADR-0001](../decisions/ADR-0001-modular-monolith.md)): the team gets
+(see [ADR-0001](../adr/ADR-0001-modular-monolith.md)): the team gets
 microservice-grade isolation without distributed-systems overhead, and modules
 can be extracted into services later if scale ever demands it.
 
