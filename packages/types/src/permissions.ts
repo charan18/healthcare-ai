@@ -30,6 +30,24 @@ export const PERMISSIONS = [
   // Users (profile administration within the organization)
   { key: "user.read", description: "View user profiles" },
   { key: "user.update", description: "Update user profiles and status" },
+  // Workforce (Sprint 4) — profession-driven profiles, credentialing, availability
+  { key: "workforce.read", description: "View healthcare professionals and workforce catalogs" },
+  { key: "workforce.create", description: "Create healthcare professional profiles" },
+  { key: "workforce.update", description: "Update any healthcare professional profile in the organization" },
+  { key: "workforce.delete", description: "Delete healthcare professional profiles" },
+  {
+    key: "workforce.self",
+    description: "Manage own healthcare professional profile and availability",
+  },
+  { key: "workforce.verify", description: "Submit, approve and reject workforce verification" },
+  { key: "profession.read", description: "View professions and registration authorities" },
+  { key: "profession.manage", description: "Manage professions, configurations and authorities" },
+  { key: "specialty.read", description: "View specialties" },
+  { key: "specialty.manage", description: "Manage specialties" },
+  { key: "credential.read", description: "View the credential catalog" },
+  { key: "credential.manage", description: "Manage the credential catalog" },
+  { key: "skill.read", description: "View the skill catalog" },
+  { key: "skill.manage", description: "Manage the skill catalog" },
   // Shifts
   { key: "shift.read", description: "View shifts" },
   { key: "shift.create", description: "Create shifts" },
@@ -59,7 +77,12 @@ export const ROLE_SCOPES = {
 
 export type RoleScope = (typeof ROLE_SCOPES)[keyof typeof ROLE_SCOPES];
 
-/** System roles. Membership is data (memberships), never code. */
+/**
+ * System roles. Membership is data (memberships), never code.
+ *
+ * SCHEDULER covers the HR workforce-operations function from Sprint 3
+ * (`HR → SCHEDULER`); it receives workforce manage/verify permissions.
+ */
 export const ROLE_KEYS = {
   PLATFORM_ADMIN: "PLATFORM_ADMIN",
   HOSPITAL_ADMIN: "HOSPITAL_ADMIN",
@@ -102,6 +125,20 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleKey, readonly PermissionKey[]> =
     "role.assign",
     "user.read",
     "user.update",
+    "workforce.read",
+    "workforce.create",
+    "workforce.update",
+    "workforce.delete",
+    "workforce.self",
+    "workforce.verify",
+    "profession.read",
+    "profession.manage",
+    "specialty.read",
+    "specialty.manage",
+    "credential.read",
+    "credential.manage",
+    "skill.read",
+    "skill.manage",
     "shift.read",
     "shift.create",
     "shift.update",
@@ -117,6 +154,15 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleKey, readonly PermissionKey[]> =
     "member.read",
     "role.read",
     "user.read",
+    "workforce.read",
+    "workforce.create",
+    "workforce.update",
+    "workforce.self",
+    "workforce.verify",
+    "profession.read",
+    "specialty.read",
+    "credential.read",
+    "skill.read",
     "shift.read",
     "shift.create",
     "shift.update",
@@ -131,6 +177,11 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleKey, readonly PermissionKey[]> =
     "member.read",
     "role.read",
     "user.read",
+    "workforce.read",
+    "profession.read",
+    "specialty.read",
+    "credential.read",
+    "skill.read",
     "shift.read",
     "attendance.read",
     "reporting.view",
@@ -138,6 +189,12 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleKey, readonly PermissionKey[]> =
   HEALTHCARE_PROFESSIONAL: [
     "organization.read",
     "organization.settings.read",
+    "workforce.read",
+    "workforce.self",
+    "profession.read",
+    "specialty.read",
+    "credential.read",
+    "skill.read",
     "shift.read",
     "attendance.check-in",
     "attendance.check-out",
@@ -146,6 +203,11 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleKey, readonly PermissionKey[]> =
     "organization.read",
     "organization.settings.read",
     "member.read",
+    "workforce.read",
+    "profession.read",
+    "specialty.read",
+    "credential.read",
+    "skill.read",
     "shift.read",
     "reporting.view",
   ],
