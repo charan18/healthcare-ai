@@ -1,0 +1,229 @@
+// Healthcare Workforce Platform — Prisma schema
+//
+// Conventions (docs/database/conventions.md):
+//   - UUID primary keys (`@default(uuid())`, `@db.Uuid`)
+//   - Soft deletes via `deletedAt DateTime?`
+//   - Audit columns: createdAt / updatedAt / createdBy / updatedBy
+//   - snake_case tables/columns via @@map / @map, camelCase in app code
+//   - Multi-tenancy: Organization ↔ User via Membership (ADR-0006)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+}
+
+enum RoleScope {
+  SYSTEM
+  ORGANIZATION
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+model Organization {
+  id                 String            @id @default(uuid()) @db.Uuid
+  name               String
+  slug               String            @unique
+  registrationNumber String?           @map("registration_number")
+  email              String?
+  phone              String?
+  address            String?
+  status             OrganizationStatus @default(ACTIVE)
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  deletedAt          DateTime?         @map("deleted_at")
+  createdBy          String?           @map("created_by") @db.Uuid
+  updatedBy          String?           @map("updated_by") @db.Uuid
+
+  memberships Membership[]
+  settings    OrganizationSettings?
+
+  @@map("organizations")
+}
+
+/**
+ * Operational configuration per organization (ADR-0007) — timezone,
+ * currency, week start and feature behavior defaults. Created with
+ * defaults alongside every organization so later sprints (scheduling,
+ * notifications, payroll) read settings instead of adding columns.
+ */
+model OrganizationSettings {
+  id                     String   @id @default(uuid()) @db.Uuid
+  organizationId         String   @unique @map("organization_id") @db.Uuid
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  timezone               String   @default("UTC")
+  currency               String   @default("USD")
+  // 0 = Sunday … 6 = Saturday.
+  weekStart              Int      @default(1) @map("week_start")
+  shiftApprovalRequired  Boolean  @default(false) @map("shift_approval_required")
+  notificationDefaults   Json     @default("{}") @map("notification_defaults")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+  createdBy              String?  @map("created_by") @db.Uuid
+  updatedBy              String?  @map("updated_by") @db.Uuid
+
+  @@map("organization_settings")
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  // External identity reference — the Auth0 `sub` claim (ADR-0005).
+  // Null until the account is linked on first Auth0 login. The local
+  // profile is owned by the platform, never by the identity provider.
+  auth0UserId  String?    @unique @map("auth0_user_id")
+  // Globally unique: first-login identity linking resolves the account
+  // by verified email (ADR-0005).
+  email        String     @unique
+  firstName    String     @map("first_name")
+  lastName     String     @map("last_name")
+  phone        String?
+  avatarUrl    String?    @map("avatar_url")
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?  @map("last_login_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  deletedAt    DateTime?  @map("deleted_at")
+  createdBy    String?    @map("created_by") @db.Uuid
+  updatedBy    String?    @map("updated_by") @db.Uuid
+
+  memberships Membership[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model Membership {
+  id                   String           @id @default(uuid()) @db.Uuid
+  userId               String           @map("user_id") @db.Uuid
+  user                 User             @relation(fields: [userId], references: [id])
+  organizationId       String           @map("organization_id") @db.Uuid
+  organization         Organization     @relation(fields: [organizationId], references: [id])
+  // Many-to-many roles via MembershipRole (ADR-0007) — a membership
+  // holds at least one role; effective permissions are their union.
+  roles                MembershipRole[]
+  status               MembershipStatus @default(INVITED)
+  joinedAt             DateTime?        @map("joined_at")
+  invitedBy            String?          @map("invited_by") @db.Uuid
+  invitationAcceptedAt DateTime?        @map("invitation_accepted_at")
+  // Invitation tokens are stored as SHA-256 hashes — never in plain text.
+  invitationTokenHash  String?          @unique @map("invitation_token_hash")
+  invitationExpiresAt  DateTime?        @map("invitation_expires_at")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+  deletedAt            DateTime?        @map("deleted_at")
+  createdBy            String?          @map("created_by") @db.Uuid
+  updatedBy            String?          @map("updated_by") @db.Uuid
+
+  @@unique([userId, organizationId])
+  @@index([organizationId, status])
+  @@index([userId, status])
+  @@map("memberships")
+}
+
+/** Join table: the roles a membership holds within its organization. */
+model MembershipRole {
+  id           String     @id @default(uuid()) @db.Uuid
+  membershipId String     @map("membership_id") @db.Uuid
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  roleId       String     @map("role_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id])
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@unique([membershipId, roleId])
+  @@index([roleId])
+  @@map("membership_roles")
+}
+
+/**
+ * Append-only audit trail (ADR-0007). Written by the AuditService from
+ * domain events — never updated, never deleted. Ids are stored without
+ * foreign keys so the trail survives the entities it describes; no PII
+ * beyond identifiers is recorded.
+ */
+model AuditEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  occurredAt     DateTime @map("occurred_at")
+  actorId        String?  @map("actor_id") @db.Uuid
+  organizationId String?  @map("organization_id") @db.Uuid
+  action         String
+  targetType     String   @map("target_type")
+  targetId       String   @map("target_id") @db.Uuid
+  metadata       Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([actorId])
+  @@map("audit_events")
+}
+
+model Role {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  name        String
+  description String?
+  // SYSTEM roles operate platform-wide; ORGANIZATION roles within one
+  // organization. Authorization reads this column — never role names.
+  scope       RoleScope @default(ORGANIZATION)
+  isSystem    Boolean   @default(true) @map("is_system")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedBy   String?   @map("updated_by") @db.Uuid
+
+  memberships     MembershipRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?  @map("created_by") @db.Uuid
+  updatedBy   String?  @map("updated_by") @db.Uuid
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String     @id @default(uuid()) @db.Uuid
+  roleId       String     @map("role_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id])
+  permissionId String     @map("permission_id") @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  deletedAt    DateTime?  @map("deleted_at")
+  createdBy    String?    @map("created_by") @db.Uuid
+  updatedBy    String?    @map("updated_by") @db.Uuid
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}

@@ -1,0 +1,1 @@
+export const INVITATION_TOKEN_BYTES = 32;

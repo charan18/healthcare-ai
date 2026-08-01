@@ -1,0 +1,106 @@
+name: hwp
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hwp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hwp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hwp_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-hwp}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-hwp} -d $${POSTGRES_DB:-hwp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - hwp
+
+  redis:
+    image: redis:7-alpine
+    container_name: hwp-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hwp
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    container_name: hwp-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-hwp}:${POSTGRES_PASSWORD:-hwp_dev_password}@postgres:5432/${POSTGRES_DB:-hwp}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CORS_ORIGINS: ${WEB_ORIGIN:-http://localhost:3000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Authentication is delegated to Auth0 (ADR-0005); the API verifies tokens.
+      AUTH0_ISSUER_URL: ${AUTH0_ISSUER_URL:?Set AUTH0_ISSUER_URL to your Auth0 tenant issuer URL}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?Set AUTH0_AUDIENCE to your Auth0 API identifier}
+      AUTH0_CLAIMS_NAMESPACE: ${AUTH0_CLAIMS_NAMESPACE:-https://hwp.blueorbit.dev}
+      IAM_AUTO_PROVISION: ${IAM_AUTO_PROVISION:-false}
+    ports:
+      - "4000:4000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - hwp
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${API_PUBLIC_URL:-http://localhost:4000/api}
+    container_name: hwp-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:?Set AUTH0_DOMAIN to your Auth0 tenant domain}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:?Set AUTH0_CLIENT_ID to your web app client id}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET:?Set AUTH0_CLIENT_SECRET to your web app client secret}
+      AUTH0_SECRET: ${AUTH0_SECRET:?Set AUTH0_SECRET (openssl rand -hex 32)}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:?Set AUTH0_AUDIENCE to your Auth0 API identifier}
+    ports:
+      - "3000:3000"
+    networks:
+      - hwp
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  hwp:
+    driver: bridge

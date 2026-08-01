@@ -1,0 +1,696 @@
+/**
+ * In-memory Prisma fake for e2e tests (ADR-0006/ADR-0007 model).
+ *
+ * Emulates the exact query shapes the repositories issue — where
+ * clauses, nested creates, pagination, ordering — over an in-memory
+ * graph of organizations, settings, users, memberships, membership
+ * roles, roles, permissions and audit events. The full relation graph
+ * is always attached; repositories pick what their include selects, so
+ * extra fields are harmless.
+ */
+import { createHash } from "node:crypto";
+
+import {
+  PERMISSIONS,
+  ROLE_KEYS,
+  ROLE_PERMISSION_MATRIX,
+  ROLE_SCOPE_MAP,
+  type RoleKey,
+} from "@hwp/types";
+
+export type FakeRole = {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  scope: string;
+  isSystem: boolean;
+  deletedAt: Date | null;
+  rolePermissions: {
+    deletedAt: Date | null;
+    permission: { key: string; deletedAt: Date | null };
+  }[];
+};
+
+export type FakeOrganization = {
+  id: string;
+  name: string;
+  slug: string;
+  registrationNumber: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  status: string;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+};
+
+export type FakeOrganizationSettings = {
+  id: string;
+  organizationId: string;
+  timezone: string;
+  currency: string;
+  weekStart: number;
+  shiftApprovalRequired: boolean;
+  notificationDefaults: Record<string, unknown>;
+  createdAt: Date;
+  updatedAt: Date;
+  createdBy: string | null;
+  updatedBy: string | null;
+};
+
+export type FakeUser = {
+  id: string;
+  auth0UserId: string | null;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  status: string;
+  lastLoginAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+};
+
+export type FakeMembership = {
+  id: string;
+  userId: string;
+  organizationId: string;
+  status: string;
+  joinedAt: Date | null;
+  invitedBy: string | null;
+  invitationAcceptedAt: Date | null;
+  invitationTokenHash: string | null;
+  invitationExpiresAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+};
+
+export type FakeMembershipRole = {
+  id: string;
+  membershipId: string;
+  roleId: string;
+  createdAt: Date;
+};
+
+export type FakeAuditEvent = {
+  id: string;
+  occurredAt: Date;
+  actorId: string | null;
+  organizationId: string | null;
+  action: string;
+  targetType: string;
+  targetId: string;
+  metadata: Record<string, unknown>;
+  createdAt: Date;
+};
+
+export function hashInvitationToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+let sequence = 0;
+/** UUID-shaped ids — routes validate params with ParseUUIDPipe. */
+export function nextId(): string {
+  sequence += 1;
+  return `f0000000-0000-4000-8000-${sequence.toString().padStart(12, "0")}`;
+}
+
+export function buildInMemoryPrisma() {
+  const roles: FakeRole[] = Object.values(ROLE_KEYS).map((key: RoleKey) => ({
+    id: `role-${key.toLowerCase()}`,
+    key,
+    name: key,
+    description: null,
+    scope: ROLE_SCOPE_MAP[key],
+    isSystem: true,
+    deletedAt: null,
+    rolePermissions: ROLE_PERMISSION_MATRIX[key].map((permissionKey) => ({
+      deletedAt: null,
+      permission: { key: permissionKey, deletedAt: null },
+    })),
+  }));
+  const organizations: FakeOrganization[] = [];
+  const organizationSettings: FakeOrganizationSettings[] = [];
+  const users: FakeUser[] = [];
+  const memberships: FakeMembership[] = [];
+  const membershipRoles: FakeMembershipRole[] = [];
+  const auditEvents: FakeAuditEvent[] = [];
+
+  const createSettingsRow = (
+    organizationId: string,
+    createdBy: string | null = null,
+  ): FakeOrganizationSettings => {
+    const settings: FakeOrganizationSettings = {
+      id: nextId(),
+      organizationId,
+      timezone: "UTC",
+      currency: "USD",
+      weekStart: 1,
+      shiftApprovalRequired: false,
+      notificationDefaults: {},
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy,
+      updatedBy: createdBy,
+    };
+    organizationSettings.push(settings);
+    return settings;
+  };
+
+  const attach = {
+    role: (role: FakeRole) => role,
+    organization: (organization: FakeOrganization) => organization,
+    user: (user: FakeUser) => user,
+    membership: (membership: FakeMembership) => ({
+      ...membership,
+      user: users.find((user) => user.id === membership.userId),
+      organization: organizations.find(
+        (organization) => organization.id === membership.organizationId,
+      ),
+      roles: membershipRoles
+        .filter((entry) => entry.membershipId === membership.id)
+        .map((entry) => ({
+          ...entry,
+          role: roles.find((role) => role.id === entry.roleId),
+        })),
+    }),
+  };
+
+  const matchesSearch = (value: string | null, search: string): boolean =>
+    value !== null && value.toLowerCase().includes(search.toLowerCase());
+
+  const userMatches = (user: FakeUser, where: Record<string, unknown>): boolean => {
+    if (where["deletedAt"] === null && user.deletedAt !== null) return false;
+    if (where["email"] !== undefined && user.email !== where["email"]) return false;
+    if (where["auth0UserId"] !== undefined && user.auth0UserId !== where["auth0UserId"]) {
+      return false;
+    }
+    if (where["id"] !== undefined && user.id !== where["id"]) return false;
+    if (where["status"] !== undefined && user.status !== where["status"]) return false;
+    const membershipConstraint = where["memberships"] as
+      { some: { organizationId: string; deletedAt: Date | null } } | undefined;
+    if (membershipConstraint) {
+      const some = membershipConstraint.some;
+      const has = memberships.some(
+        (membership) =>
+          membership.userId === user.id &&
+          membership.organizationId === some.organizationId &&
+          membership.deletedAt === some.deletedAt,
+      );
+      if (!has) return false;
+    }
+    const or = where["OR"] as { email?: { contains: string } }[] | undefined;
+    if (or) {
+      const search = (or[0]?.email?.contains ?? "").toLowerCase();
+      const hit =
+        matchesSearch(user.email, search) ||
+        matchesSearch(user.firstName, search) ||
+        matchesSearch(user.lastName, search);
+      if (!hit) return false;
+    }
+    return true;
+  };
+
+  const membershipMatches = (
+    membership: FakeMembership,
+    where: Record<string, unknown>,
+  ): boolean => {
+    if (where["deletedAt"] === null && membership.deletedAt !== null) return false;
+    if (where["id"] !== undefined && membership.id !== where["id"]) return false;
+    if (where["userId"] !== undefined && membership.userId !== where["userId"]) return false;
+    if (
+      where["organizationId"] !== undefined &&
+      membership.organizationId !== where["organizationId"]
+    ) {
+      return false;
+    }
+    if (
+      where["invitationTokenHash"] !== undefined &&
+      membership.invitationTokenHash !== where["invitationTokenHash"]
+    ) {
+      return false;
+    }
+    const status = where["status"] as string | { in: string[] } | undefined;
+    if (status !== undefined) {
+      if (typeof status === "string" && membership.status !== status) return false;
+      if (typeof status === "object" && !status.in.includes(membership.status)) return false;
+    }
+    const rolesConstraint = where["roles"] as { some: { role: { key: string } } } | undefined;
+    if (rolesConstraint) {
+      const expectedKey = rolesConstraint.some.role.key;
+      const has = membershipRoles.some(
+        (entry) =>
+          entry.membershipId === membership.id &&
+          roles.find((role) => role.id === entry.roleId)?.key === expectedKey,
+      );
+      if (!has) return false;
+    }
+    const or = where["OR"] as { user: { email?: { contains: string } } }[] | undefined;
+    if (or) {
+      const user = users.find((entry) => entry.id === membership.userId);
+      const search = (or[0]?.user.email?.contains ?? "").toLowerCase();
+      const hit =
+        user !== undefined &&
+        (matchesSearch(user.email, search) ||
+          matchesSearch(user.firstName, search) ||
+          matchesSearch(user.lastName, search));
+      if (!hit) return false;
+    }
+    return true;
+  };
+
+  const userFindFirst = jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
+    const user = users.find((entry) => userMatches(entry, where));
+    if (!user) return null;
+    return {
+      ...user,
+      memberships: memberships
+        .filter(
+          (membership) =>
+            membership.userId === user.id &&
+            membership.deletedAt === null &&
+            (where["memberships"] === undefined ||
+              membership.organizationId ===
+                (where["memberships"] as { some: { organizationId: string } }).some.organizationId),
+        )
+        .map(attach.membership),
+    };
+  });
+
+  const userCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+    if (users.some((user) => user.email === (data["email"] as string).toLowerCase())) {
+      const error = new Error("Unique constraint failed") as Error & { code: string };
+      error.code = "P2002";
+      throw error;
+    }
+    const user: FakeUser = {
+      id: nextId(),
+      auth0UserId: (data["auth0UserId"] as string) ?? null,
+      email: (data["email"] as string).toLowerCase(),
+      firstName: (data["firstName"] as string) ?? "",
+      lastName: (data["lastName"] as string) ?? "",
+      phone: (data["phone"] as string | null) ?? null,
+      avatarUrl: (data["avatarUrl"] as string | null) ?? null,
+      status: (data["status"] as string) ?? "ACTIVE",
+      lastLoginAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+    };
+    users.push(user);
+    return user;
+  });
+
+  const membershipRoleCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+    const entry: FakeMembershipRole = {
+      id: nextId(),
+      membershipId: data["membershipId"] as string,
+      roleId: data["roleId"] as string,
+      createdAt: new Date(),
+    };
+    membershipRoles.push(entry);
+    return entry;
+  });
+
+  const membershipRoleCreateMany = jest.fn(
+    async ({ data }: { data: { membershipId: string; roleId: string }[] }) => {
+      for (const row of data) {
+        membershipRoles.push({
+          id: nextId(),
+          membershipId: row.membershipId,
+          roleId: row.roleId,
+          createdAt: new Date(),
+        });
+      }
+      return { count: data.length };
+    },
+  );
+
+  const membershipRoleDeleteMany = jest.fn(
+    async ({ where }: { where: { membershipId: string } }) => {
+      let count = 0;
+      for (let index = membershipRoles.length - 1; index >= 0; index -= 1) {
+        if (membershipRoles[index]?.membershipId === where.membershipId) {
+          membershipRoles.splice(index, 1);
+          count += 1;
+        }
+      }
+      return { count };
+    },
+  );
+
+  const membershipCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+    const membership: FakeMembership = {
+      id: nextId(),
+      userId: data["userId"] as string,
+      organizationId: data["organizationId"] as string,
+      status: (data["status"] as string) ?? "INVITED",
+      joinedAt: (data["joinedAt"] as Date | null) ?? null,
+      invitedBy: (data["invitedBy"] as string | null) ?? null,
+      invitationAcceptedAt: null,
+      invitationTokenHash: (data["invitationTokenHash"] as string | null) ?? null,
+      invitationExpiresAt: (data["invitationExpiresAt"] as Date | null) ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+    };
+    memberships.push(membership);
+    // Nested role create: `roles: { create: [{ roleId }, …] }`.
+    const nestedRoles = (data["roles"] as { create?: { roleId: string }[] } | undefined)?.create;
+    for (const nested of nestedRoles ?? []) {
+      membershipRoles.push({
+        id: nextId(),
+        membershipId: membership.id,
+        roleId: nested.roleId,
+        createdAt: new Date(),
+      });
+    }
+    return membership;
+  });
+
+  const organizationCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+    if (organizations.some((organization) => organization.slug === data["slug"])) {
+      const error = new Error("Unique constraint failed") as Error & { code: string };
+      error.code = "P2002";
+      throw error;
+    }
+    const organization: FakeOrganization = {
+      id: nextId(),
+      name: data["name"] as string,
+      slug: data["slug"] as string,
+      registrationNumber: (data["registrationNumber"] as string | null) ?? null,
+      email: (data["email"] as string | null) ?? null,
+      phone: (data["phone"] as string | null) ?? null,
+      address: (data["address"] as string | null) ?? null,
+      status: "ACTIVE",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+    };
+    organizations.push(organization);
+    return organization;
+  });
+
+  const organizationSettingsCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) =>
+    createSettingsRow(
+      data["organizationId"] as string,
+      (data["createdBy"] as string | null) ?? null,
+    ),
+  );
+
+  const userUpdateMany = jest.fn(
+    async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+      let count = 0;
+      for (const user of users) {
+        if (userMatches(user, where)) {
+          Object.assign(user, data);
+          count += 1;
+        }
+      }
+      return { count };
+    },
+  );
+
+  const membershipUpdate = jest.fn(
+    async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+      const membership = memberships.find((entry) => entry.id === where.id);
+      if (!membership) throw new Error("not found");
+      Object.assign(membership, data, { updatedAt: new Date() });
+      return membership;
+    },
+  );
+
+  const auditEventCreate = jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+    const event: FakeAuditEvent = {
+      id: nextId(),
+      occurredAt: (data["occurredAt"] as Date) ?? new Date(),
+      actorId: (data["actorId"] as string | null) ?? null,
+      organizationId: (data["organizationId"] as string | null) ?? null,
+      action: data["action"] as string,
+      targetType: data["targetType"] as string,
+      targetId: data["targetId"] as string,
+      metadata: (data["metadata"] as Record<string, unknown>) ?? {},
+      createdAt: new Date(),
+    };
+    auditEvents.push(event);
+    return event;
+  });
+
+  const tx = {
+    user: { create: userCreate, updateMany: userUpdateMany, findFirst: userFindFirst },
+    membership: { create: membershipCreate, update: membershipUpdate },
+    membershipRole: {
+      create: membershipRoleCreate,
+      createMany: membershipRoleCreateMany,
+      deleteMany: membershipRoleDeleteMany,
+    },
+    organization: { create: organizationCreate },
+    organizationSettings: { create: organizationSettingsCreate },
+    auditEvent: { create: auditEventCreate },
+  };
+
+  const fake = {
+    state: {
+      roles,
+      organizations,
+      organizationSettings,
+      users,
+      memberships,
+      membershipRoles,
+      auditEvents,
+    },
+    attach,
+    createSettingsRow,
+    user: {
+      findFirst: userFindFirst,
+      findMany: jest.fn(
+        async ({
+          where,
+          skip = 0,
+          take = 20,
+        }: {
+          where: Record<string, unknown>;
+          skip?: number;
+          take?: number;
+          orderBy?: unknown;
+        }) =>
+          users
+            .filter((user) => userMatches(user, where))
+            .slice(skip, skip + take)
+            .map((user) => ({
+              ...user,
+              memberships: memberships
+                .filter(
+                  (membership) =>
+                    membership.userId === user.id &&
+                    membership.deletedAt === null &&
+                    membership.organizationId ===
+                      (where["memberships"] as { some: { organizationId: string } }).some
+                        .organizationId,
+                )
+                .map(attach.membership),
+            })),
+      ),
+      count: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) =>
+          users.filter((user) => userMatches(user, where)).length,
+      ),
+      create: userCreate,
+      update: jest.fn(
+        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+          const user = users.find((entry) => entry.id === where.id);
+          if (!user) throw new Error("not found");
+          Object.assign(user, data, { updatedAt: new Date() });
+          return {
+            ...user,
+            memberships: memberships
+              .filter(
+                (membership) => membership.userId === user.id && membership.deletedAt === null,
+              )
+              .map(attach.membership),
+          };
+        },
+      ),
+      updateMany: userUpdateMany,
+    },
+    membership: {
+      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
+        const membership = memberships.find((entry) => membershipMatches(entry, where));
+        return membership ? attach.membership(membership) : null;
+      }),
+      findMany: jest.fn(
+        async ({
+          where,
+          skip,
+          take,
+          orderBy,
+        }: {
+          where: Record<string, unknown>;
+          skip?: number;
+          take?: number;
+          orderBy?: unknown;
+        }) => {
+          let rows = memberships.filter((membership) => membershipMatches(membership, where));
+          const orderings = Array.isArray(orderBy) ? orderBy : [orderBy];
+          if (
+            orderings.some(
+              (ordering) =>
+                typeof ordering === "object" &&
+                ordering !== null &&
+                "joinedAt" in (ordering as Record<string, unknown>),
+            )
+          ) {
+            rows = [...rows].sort(
+              (a, b) => (a.joinedAt?.getTime() ?? 0) - (b.joinedAt?.getTime() ?? 0),
+            );
+          }
+          if (skip !== undefined || take !== undefined) {
+            rows = rows.slice(skip ?? 0, (skip ?? 0) + (take ?? 20));
+          }
+          return rows.map(attach.membership);
+        },
+      ),
+      count: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) =>
+          memberships.filter((membership) => membershipMatches(membership, where)).length,
+      ),
+      create: membershipCreate,
+      update: membershipUpdate,
+    },
+    membershipRole: {
+      create: membershipRoleCreate,
+      createMany: membershipRoleCreateMany,
+      deleteMany: membershipRoleDeleteMany,
+    },
+    organization: {
+      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
+        return (
+          organizations.find((organization) => {
+            if (where["deletedAt"] === null && organization.deletedAt !== null) return false;
+            if (where["id"] !== undefined && organization.id !== where["id"]) return false;
+            if (where["slug"] !== undefined && organization.slug !== where["slug"]) return false;
+            if (where["status"] !== undefined && organization.status !== where["status"]) {
+              return false;
+            }
+            return true;
+          }) ?? null
+        );
+      }),
+      findMany: jest.fn(
+        async ({
+          where,
+          skip = 0,
+          take = 20,
+        }: {
+          where: Record<string, unknown>;
+          skip?: number;
+          take?: number;
+        }) => {
+          const or = where["OR"] as { name?: { contains: string } }[] | undefined;
+          return organizations
+            .filter((organization) => {
+              if (where["deletedAt"] === null && organization.deletedAt !== null) return false;
+              if (or) {
+                const search = (or[0]?.name?.contains ?? "").toLowerCase();
+                return (
+                  matchesSearch(organization.name, search) ||
+                  matchesSearch(organization.slug, search) ||
+                  matchesSearch(organization.registrationNumber, search)
+                );
+              }
+              return true;
+            })
+            .slice(skip, skip + take);
+        },
+      ),
+      count: jest.fn(
+        async ({ where }: { where: Record<string, unknown> }) =>
+          organizations.filter(
+            (organization) => !(where["deletedAt"] === null && organization.deletedAt !== null),
+          ).length,
+      ),
+      create: organizationCreate,
+      update: jest.fn(
+        async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+          const organization = organizations.find((entry) => entry.id === where.id);
+          if (!organization) throw new Error("not found");
+          Object.assign(organization, data, { updatedAt: new Date() });
+          return organization;
+        },
+      ),
+    },
+    organizationSettings: {
+      findFirst: jest.fn(async ({ where }: { where: { organizationId: string } }) => {
+        return (
+          organizationSettings.find(
+            (settings) => settings.organizationId === where.organizationId,
+          ) ?? null
+        );
+      }),
+      create: organizationSettingsCreate,
+      update: jest.fn(
+        async ({
+          where,
+          data,
+        }: {
+          where: { organizationId: string };
+          data: Record<string, unknown>;
+        }) => {
+          const settings = organizationSettings.find(
+            (entry) => entry.organizationId === where.organizationId,
+          );
+          if (!settings) throw new Error("not found");
+          Object.assign(settings, data, { updatedAt: new Date() });
+          return settings;
+        },
+      ),
+    },
+    auditEvent: {
+      create: auditEventCreate,
+    },
+    role: {
+      findFirst: jest.fn(async ({ where }: { where: Record<string, unknown> }) => {
+        return (
+          roles.find((role) => {
+            if (where["deletedAt"] === null && role.deletedAt !== null) return false;
+            if (where["key"] !== undefined && role.key !== where["key"]) return false;
+            if (where["id"] !== undefined && role.id !== where["id"]) return false;
+            if (where["scope"] !== undefined && role.scope !== where["scope"]) return false;
+            return true;
+          }) ?? null
+        );
+      }),
+      findMany: jest.fn(async () => roles.filter((role) => role.deletedAt === null)),
+    },
+    rolePermission: {
+      findMany: jest.fn(async ({ where }: { where: { roleId?: string } }) => {
+        const role = roles.find((entry) => entry.id === where.roleId);
+        return (role?.rolePermissions ?? []).map((rp) => ({ permission: rp.permission }));
+      }),
+    },
+    permission: {
+      findMany: jest.fn(async () =>
+        PERMISSIONS.map((permission) => ({
+          key: permission.key,
+          description: permission.description,
+        })),
+      ),
+    },
+    $transaction: jest.fn(
+      async (arg: Promise<unknown>[] | ((txClient: unknown) => Promise<unknown>)) => {
+        if (Array.isArray(arg)) {
+          return Promise.all(arg);
+        }
+        return arg(tx);
+      },
+    ),
+  };
+  return fake;
+}
+
+export type InMemoryPrisma = ReturnType<typeof buildInMemoryPrisma>;

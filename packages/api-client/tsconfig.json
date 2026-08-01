@@ -1,0 +1,7 @@
+{
+  "extends": "@hwp/tsconfig/base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src"]
+}
