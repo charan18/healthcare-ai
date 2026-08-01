@@ -26,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Settings",
     requiredPermission: "organization.settings.read",
   },
+  { href: "/workforce", label: "Workforce", requiredPermission: "workforce.read" },
   { href: "/health", label: "System status" },
 ];
 
