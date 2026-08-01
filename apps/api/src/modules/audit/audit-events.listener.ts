@@ -1,7 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 
-import { DOMAIN_EVENTS, type DomainEvent } from "../../common/events/domain-events";
+import {
+  DOMAIN_EVENTS,
+  type DomainEvent,
+} from "../../common/events/domain-events";
 import { AUDIT_SERVICE, type AuditService } from "./audit.service";
 
 /**
@@ -18,7 +21,9 @@ import { AUDIT_SERVICE, type AuditService } from "./audit.service";
  */
 @Injectable()
 export class AuditEventsListener {
-  constructor(@Inject(AUDIT_SERVICE) private readonly auditService: AuditService) {}
+  constructor(
+    @Inject(AUDIT_SERVICE) private readonly auditService: AuditService,
+  ) {}
 
   @OnEvent(DOMAIN_EVENTS.ORGANIZATION_CREATED)
   @OnEvent(DOMAIN_EVENTS.ORGANIZATION_UPDATED)
@@ -30,6 +35,26 @@ export class AuditEventsListener {
   @OnEvent(DOMAIN_EVENTS.MEMBER_DEACTIVATED)
   @OnEvent(DOMAIN_EVENTS.MEMBER_REACTIVATED)
   @OnEvent(DOMAIN_EVENTS.MEMBER_REMOVED)
+  @OnEvent(DOMAIN_EVENTS.HEALTHCARE_PROFESSIONAL_CREATED)
+  @OnEvent(DOMAIN_EVENTS.HEALTHCARE_PROFESSIONAL_UPDATED)
+  @OnEvent(DOMAIN_EVENTS.HEALTHCARE_PROFESSIONAL_DELETED)
+  @OnEvent(DOMAIN_EVENTS.REGISTRATION_ADDED)
+  @OnEvent(DOMAIN_EVENTS.REGISTRATION_UPDATED)
+  @OnEvent(DOMAIN_EVENTS.REGISTRATION_VERIFIED)
+  @OnEvent(DOMAIN_EVENTS.CREDENTIAL_ADDED)
+  @OnEvent(DOMAIN_EVENTS.CREDENTIAL_REMOVED)
+  @OnEvent(DOMAIN_EVENTS.SKILL_ADDED)
+  @OnEvent(DOMAIN_EVENTS.SKILL_REMOVED)
+  @OnEvent(DOMAIN_EVENTS.DOCUMENT_ADDED)
+  @OnEvent(DOMAIN_EVENTS.DOCUMENT_REMOVED)
+  @OnEvent(DOMAIN_EVENTS.AVAILABILITY_UPDATED)
+  @OnEvent(DOMAIN_EVENTS.VERIFICATION_SUBMITTED)
+  @OnEvent(DOMAIN_EVENTS.VERIFICATION_APPROVED)
+  @OnEvent(DOMAIN_EVENTS.VERIFICATION_REJECTED)
+  @OnEvent(DOMAIN_EVENTS.PROFESSION_CREATED)
+  @OnEvent(DOMAIN_EVENTS.PROFESSION_UPDATED)
+  @OnEvent(DOMAIN_EVENTS.SPECIALTY_CREATED)
+  @OnEvent(DOMAIN_EVENTS.SPECIALTY_UPDATED)
   async onDomainEvent(event: DomainEvent): Promise<void> {
     await this.auditService.record(event);
   }

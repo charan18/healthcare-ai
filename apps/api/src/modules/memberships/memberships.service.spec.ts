@@ -63,15 +63,20 @@ function build(
   };
   const usersRepository = {
     findByEmail: jest.fn().mockResolvedValue(null),
-    createInvited: jest.fn().mockResolvedValue({ id: "user-invited", email: "new@example.com" }),
+    createInvited: jest
+      .fn()
+      .mockResolvedValue({ id: "user-invited", email: "new@example.com" }),
     activate: jest.fn().mockResolvedValue(undefined),
     ...overrides.users,
   };
   const prisma = {
-    $transaction: jest.fn(async (callback: (tx: unknown) => unknown) => callback({ __tx: true })),
+    $transaction: jest.fn(async (callback: (tx: unknown) => unknown) =>
+      callback({ __tx: true }),
+    ),
   };
   const config = {
-    get: (key: string) => (key === "WEB_BASE_URL" ? "https://app.example.com" : 72),
+    get: (key: string) =>
+      key === "WEB_BASE_URL" ? "https://app.example.com" : 72,
   } as unknown as ConfigService;
   const events = { publish: jest.fn().mockResolvedValue(undefined) };
 
@@ -127,28 +132,40 @@ describe("MembershipsService.invite", () => {
   it("rejects inviting an existing active member", async () => {
     const { service } = build({
       users: {
-        findByEmail: jest.fn().mockResolvedValue({ id: "user-2", email: "member@example.com" }),
+        findByEmail: jest
+          .fn()
+          .mockResolvedValue({ id: "user-2", email: "member@example.com" }),
       },
       memberships: {
-        findAnyByUserAndOrganization: jest
-          .fn()
-          .mockResolvedValue({ id: "m", deletedAt: null, status: MembershipStatus.ACTIVE }),
+        findAnyByUserAndOrganization: jest.fn().mockResolvedValue({
+          id: "m",
+          deletedAt: null,
+          status: MembershipStatus.ACTIVE,
+        }),
       },
     });
     await expect(
-      service.invite(ORG_ID, { email: "member@example.com", role: "READ_ONLY" }, "admin-1"),
+      service.invite(
+        ORG_ID,
+        { email: "member@example.com", role: "READ_ONLY" },
+        "admin-1",
+      ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("rotates the token and resets the roles when re-inviting a pending invitee", async () => {
     const { service, membershipsRepository } = build({
       users: {
-        findByEmail: jest.fn().mockResolvedValue({ id: "user-2", email: "member@example.com" }),
+        findByEmail: jest
+          .fn()
+          .mockResolvedValue({ id: "user-2", email: "member@example.com" }),
       },
       memberships: {
-        findAnyByUserAndOrganization: jest
-          .fn()
-          .mockResolvedValue({ id: "m-1", deletedAt: null, status: MembershipStatus.INVITED }),
+        findAnyByUserAndOrganization: jest.fn().mockResolvedValue({
+          id: "m-1",
+          deletedAt: null,
+          status: MembershipStatus.INVITED,
+        }),
         update: jest.fn().mockResolvedValue({ id: "m-1" }),
       },
     });
@@ -174,7 +191,11 @@ describe("MembershipsService.invite", () => {
   it("rejects a system-scope role assignment", async () => {
     const { service } = build();
     await expect(
-      service.invite(ORG_ID, { email: "x@example.com", role: "PLATFORM_ADMIN" }, "admin-1"),
+      service.invite(
+        ORG_ID,
+        { email: "x@example.com", role: "PLATFORM_ADMIN" },
+        "admin-1",
+      ),
     ).rejects.toBeInstanceOf(UnprocessableEntityException);
   });
 });
@@ -191,21 +212,25 @@ describe("MembershipsService.preview / accept", () => {
   it("previews a pending invitation", async () => {
     const { service, membershipsRepository } = build({
       memberships: {
-        findByInvitationTokenHash: jest.fn().mockResolvedValue(pendingInvitation()),
+        findByInvitationTokenHash: jest
+          .fn()
+          .mockResolvedValue(pendingInvitation()),
       },
     });
     const preview = await service.preview("a".repeat(64));
     expect(preview.organizationName).toBe("City General");
     expect(preview.role).toBe("HEALTHCARE_PROFESSIONAL");
     expect(preview.email).toBe("member@example.com");
-    expect(membershipsRepository.findByInvitationTokenHash).toHaveBeenCalledWith(
-      expect.stringMatching(/^[0-9a-f]{64}$/),
-    );
+    expect(
+      membershipsRepository.findByInvitationTokenHash,
+    ).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f]{64}$/));
   });
 
   it("returns a uniform 404 for unknown tokens", async () => {
     const { service } = build();
-    await expect(service.preview("b".repeat(64))).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.preview("b".repeat(64))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it("rejects an already-used invitation", async () => {
@@ -214,16 +239,22 @@ describe("MembershipsService.preview / accept", () => {
         findByInvitationTokenHash: jest.fn().mockResolvedValue(memberRecord()),
       },
     });
-    await expect(service.preview("c".repeat(64))).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.preview("c".repeat(64))).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it("rejects an expired invitation", async () => {
     const { service } = build({
       memberships: {
-        findByInvitationTokenHash: jest.fn().mockResolvedValue(pendingInvitationExpired()),
+        findByInvitationTokenHash: jest
+          .fn()
+          .mockResolvedValue(pendingInvitationExpired()),
       },
     });
-    await expect(service.preview("d".repeat(64))).rejects.toBeInstanceOf(GoneException);
+    await expect(service.preview("d".repeat(64))).rejects.toBeInstanceOf(
+      GoneException,
+    );
   });
 
   function pendingInvitationExpired() {
@@ -238,10 +269,14 @@ describe("MembershipsService.preview / accept", () => {
   it("accepts an invitation: activates membership + account", async () => {
     const { service, membershipsRepository, usersRepository, events } = build({
       memberships: {
-        findByInvitationTokenHash: jest.fn().mockResolvedValue(pendingInvitation()),
+        findByInvitationTokenHash: jest
+          .fn()
+          .mockResolvedValue(pendingInvitation()),
       },
     });
-    const result = await service.accept("user-2", "Member@Example.com", { token: "e".repeat(64) });
+    const result = await service.accept("user-2", "Member@Example.com", {
+      token: "e".repeat(64),
+    });
 
     expect(membershipsRepository.update).toHaveBeenCalledWith(
       "membership-1",
@@ -252,7 +287,10 @@ describe("MembershipsService.preview / accept", () => {
       }),
       expect.anything(),
     );
-    expect(usersRepository.activate).toHaveBeenCalledWith("user-2", expect.anything());
+    expect(usersRepository.activate).toHaveBeenCalledWith(
+      "user-2",
+      expect.anything(),
+    );
     expect(result).toEqual({
       membershipId: "membership-1",
       organizationId: ORG_ID,
@@ -260,14 +298,18 @@ describe("MembershipsService.preview / accept", () => {
       role: "HEALTHCARE_PROFESSIONAL",
     });
     expect(events.publish).toHaveBeenCalledWith(
-      expect.objectContaining({ name: DOMAIN_EVENTS.MEMBER_INVITATION_ACCEPTED }),
+      expect.objectContaining({
+        name: DOMAIN_EVENTS.MEMBER_INVITATION_ACCEPTED,
+      }),
     );
   });
 
   it("refuses acceptance by a different email address", async () => {
     const { service } = build({
       memberships: {
-        findByInvitationTokenHash: jest.fn().mockResolvedValue(pendingInvitation()),
+        findByInvitationTokenHash: jest
+          .fn()
+          .mockResolvedValue(pendingInvitation()),
       },
     });
     await expect(
@@ -317,11 +359,18 @@ describe("MembershipsService administration", () => {
   it("blocks changing your own roles", async () => {
     const { service } = build({
       memberships: {
-        findByIdInOrganization: jest.fn().mockResolvedValue(memberRecord({ userId: "admin-1" })),
+        findByIdInOrganization: jest
+          .fn()
+          .mockResolvedValue(memberRecord({ userId: "admin-1" })),
       },
     });
     await expect(
-      service.setRoles(ORG_ID, "membership-1", { roles: ["READ_ONLY"] }, "admin-1"),
+      service.setRoles(
+        ORG_ID,
+        "membership-1",
+        { roles: ["READ_ONLY"] },
+        "admin-1",
+      ),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
@@ -342,12 +391,19 @@ describe("MembershipsService administration", () => {
       memberships: {
         findByIdInOrganization: jest
           .fn()
-          .mockResolvedValue(memberRecord({ roles: [{ role: { key: "HOSPITAL_ADMIN" } }] })),
+          .mockResolvedValue(
+            memberRecord({ roles: [{ role: { key: "HOSPITAL_ADMIN" } }] }),
+          ),
         countActiveMembershipsWithRole: jest.fn().mockResolvedValue(1),
       },
     });
     await expect(
-      service.setRoles(ORG_ID, "membership-1", { roles: ["SCHEDULER"] }, "admin-1"),
+      service.setRoles(
+        ORG_ID,
+        "membership-1",
+        { roles: ["SCHEDULER"] },
+        "admin-1",
+      ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
@@ -356,7 +412,9 @@ describe("MembershipsService administration", () => {
       memberships: {
         findByIdInOrganization: jest
           .fn()
-          .mockResolvedValue(memberRecord({ roles: [{ role: { key: "HOSPITAL_ADMIN" } }] })),
+          .mockResolvedValue(
+            memberRecord({ roles: [{ role: { key: "HOSPITAL_ADMIN" } }] }),
+          ),
         countActiveMembershipsWithRole: jest.fn().mockResolvedValue(1),
       },
     });
@@ -390,12 +448,14 @@ describe("MembershipsService administration", () => {
       memberships: {
         findByIdInOrganization: jest
           .fn()
-          .mockResolvedValue(memberRecord({ status: MembershipStatus.INVITED })),
+          .mockResolvedValue(
+            memberRecord({ status: MembershipStatus.INVITED }),
+          ),
       },
     });
-    await expect(service.deactivate(ORG_ID, "membership-1", "admin-1")).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(
+      service.deactivate(ORG_ID, "membership-1", "admin-1"),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("reactivates a suspended membership", async () => {
@@ -403,7 +463,9 @@ describe("MembershipsService administration", () => {
       memberships: {
         findByIdInOrganization: jest
           .fn()
-          .mockResolvedValue(memberRecord({ status: MembershipStatus.SUSPENDED })),
+          .mockResolvedValue(
+            memberRecord({ status: MembershipStatus.SUSPENDED }),
+          ),
       },
     });
     await service.reactivate(ORG_ID, "membership-1", "admin-1");
@@ -419,7 +481,10 @@ describe("MembershipsService administration", () => {
   it("removes a membership (soft delete) and publishes the event", async () => {
     const { service, membershipsRepository, events } = build();
     await service.remove(ORG_ID, "membership-1", "admin-1");
-    expect(membershipsRepository.softRemove).toHaveBeenCalledWith("membership-1", "admin-1");
+    expect(membershipsRepository.softRemove).toHaveBeenCalledWith(
+      "membership-1",
+      "admin-1",
+    );
     expect(events.publish).toHaveBeenCalledWith(
       expect.objectContaining({ name: DOMAIN_EVENTS.MEMBER_REMOVED }),
     );
@@ -430,32 +495,43 @@ describe("MembershipsService administration", () => {
       memberships: {
         findByIdInOrganization: jest
           .fn()
-          .mockResolvedValue(memberRecord({ roles: [{ role: { key: "HOSPITAL_ADMIN" } }] })),
+          .mockResolvedValue(
+            memberRecord({ roles: [{ role: { key: "HOSPITAL_ADMIN" } }] }),
+          ),
         countActiveMembershipsWithRole: jest.fn().mockResolvedValue(1),
       },
     });
-    await expect(service.remove(ORG_ID, "membership-1", "admin-1")).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(
+      service.remove(ORG_ID, "membership-1", "admin-1"),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("blocks removing your own membership", async () => {
     const { service } = build({
       memberships: {
-        findByIdInOrganization: jest.fn().mockResolvedValue(memberRecord({ userId: "admin-1" })),
+        findByIdInOrganization: jest
+          .fn()
+          .mockResolvedValue(memberRecord({ userId: "admin-1" })),
       },
     });
-    await expect(service.remove(ORG_ID, "membership-1", "admin-1")).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(
+      service.remove(ORG_ID, "membership-1", "admin-1"),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it("throws NotFound for a membership outside the organization", async () => {
     const { service } = build({
-      memberships: { findByIdInOrganization: jest.fn().mockResolvedValue(null) },
+      memberships: {
+        findByIdInOrganization: jest.fn().mockResolvedValue(null),
+      },
     });
     await expect(
-      service.setRoles(ORG_ID, "membership-9", { roles: ["READ_ONLY"] }, "admin-1"),
+      service.setRoles(
+        ORG_ID,
+        "membership-9",
+        { roles: ["READ_ONLY"] },
+        "admin-1",
+      ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

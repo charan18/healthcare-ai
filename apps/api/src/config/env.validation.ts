@@ -7,7 +7,9 @@ import { z } from "zod";
  * misconfiguration must never reach production traffic.
  */
 const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
 
   DATABASE_URL: z
@@ -34,7 +36,9 @@ const envSchema = z.object({
         .filter(Boolean),
     ),
 
-  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace"])
+    .default("info"),
 
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
@@ -45,8 +49,13 @@ const envSchema = z.object({
     .string()
     .url()
     .transform((value) => (value.endsWith("/") ? value : `${value}/`)),
-  AUTH0_AUDIENCE: z.string().min(1, "AUTH0_AUDIENCE (API identifier) is required"),
-  AUTH0_CLAIMS_NAMESPACE: z.string().min(1).default("https://hwp.blueorbit.dev"),
+  AUTH0_AUDIENCE: z
+    .string()
+    .min(1, "AUTH0_AUDIENCE (API identifier) is required"),
+  AUTH0_CLAIMS_NAMESPACE: z
+    .string()
+    .min(1)
+    .default("https://hwp.blueorbit.dev"),
 
   // ---- First-login provisioning ----
   IAM_AUTO_PROVISION: z
@@ -75,7 +84,9 @@ const envSchema = z.object({
 export type Environment = z.infer<typeof envSchema>;
 
 /** @nestjs/config `validate` hook — throws on invalid environment. */
-export function validateEnvironment(config: Record<string, unknown>): Environment {
+export function validateEnvironment(
+  config: Record<string, unknown>,
+): Environment {
   const parsed = envSchema.safeParse(config);
   if (!parsed.success) {
     const issues = parsed.error.issues

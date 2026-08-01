@@ -23,6 +23,7 @@ import { OrganizationsModule } from "./modules/organizations/organizations.modul
 import { PermissionsModule } from "./modules/permissions/permissions.module";
 import { RolesModule } from "./modules/roles/roles.module";
 import { UsersModule } from "./modules/users/users.module";
+import { WorkforceModule } from "./modules/workforce/workforce.module";
 
 /**
  * Application root module (modular monolith).
@@ -68,6 +69,7 @@ import { UsersModule } from "./modules/users/users.module";
     OrganizationsModule,
     MembershipsModule,
     HealthModule,
+    WorkforceModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -13,7 +13,10 @@ export default function HealthPage() {
         <h1 className="text-2xl font-bold tracking-tight">System status</h1>
         <p className="mt-2 text-muted-foreground">
           Live view of the API and its backing services, sourced from{" "}
-          <code className="rounded bg-muted px-1.5 py-0.5 text-sm">GET /api/v1/health</code>.
+          <code className="rounded bg-muted px-1.5 py-0.5 text-sm">
+            GET /api/v1/health
+          </code>
+          .
         </p>
         <div className="mt-8">
           <HealthStatus />

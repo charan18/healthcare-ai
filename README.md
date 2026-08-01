@@ -26,13 +26,13 @@ owned entirely by the platform, replaceable infrastructure (storage,
 notifications, queues), structured logging with request correlation,
 and a mobile-ready API (no browser-only behaviour).
 
-Current status: **Sprint 3 complete** — multi-tenant organizations and
-the RBAC foundation are live (ADR-0006): users belong to many hospitals
-with per-organization roles, every request resolves a validated
-organization context, invitations run end-to-end (no e-mail yet), and
-tenant isolation is enforced by the guard chain. Authentication runs on
-Auth0 behind a provider-agnostic port (ADR-0005). See
-[docs/sprints](docs/sprints/).
+Current status: **Sprint 4 complete** — workforce management is live
+(ADR-0008): profession-driven healthcare professional profiles, credentialing,
+availability, and a formal verification state machine. Professions and their
+rules are data, not code — adding a new profession requires only a seed record.
+Twelve new workforce permissions extend the RBAC matrix. Multi-tenant isolation
+is enforced at both the guard and repository layer. Authentication runs on Auth0
+behind a provider-agnostic port (ADR-0005). See [docs/sprints](docs/sprints/).
 
 ## Technology
 

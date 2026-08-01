@@ -29,8 +29,12 @@ export function redactSecrets<T>(value: T): T {
   }
   if (typeof value === "object") {
     const output: Record<string, unknown> = {};
-    for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
-      output[key] = SECRET_KEYS.has(key.toLowerCase()) ? REDACTED : redactSecrets(inner);
+    for (const [key, inner] of Object.entries(
+      value as Record<string, unknown>,
+    )) {
+      output[key] = SECRET_KEYS.has(key.toLowerCase())
+        ? REDACTED
+        : redactSecrets(inner);
     }
     return output as T;
   }

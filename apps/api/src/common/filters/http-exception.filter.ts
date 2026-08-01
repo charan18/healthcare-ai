@@ -35,7 +35,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const isProduction = process.env.NODE_ENV === "production";
     const requestId =
-      request.id ?? (request.headers["x-request-id"] as string | undefined) ?? "unknown";
+      request.id ??
+      (request.headers["x-request-id"] as string | undefined) ??
+      "unknown";
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let code = "INTERNAL_ERROR";
@@ -62,7 +64,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
       if (code === "INTERNAL_ERROR") {
         code =
-          body && typeof body === "object" && body.code ? body.code : this.codeFromStatus(status);
+          body && typeof body === "object" && body.code
+            ? body.code
+            : this.codeFromStatus(status);
       }
     } else {
       this.logger.error(

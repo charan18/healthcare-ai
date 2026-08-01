@@ -1,4 +1,8 @@
-import { createParamDecorator, ForbiddenException, type ExecutionContext } from "@nestjs/common";
+import {
+  createParamDecorator,
+  ForbiddenException,
+  type ExecutionContext,
+} from "@nestjs/common";
 import type { CurrentOrganization as CurrentOrganizationPayload } from "@hwp/types";
 
 import type { AuthenticatedRequest } from "../types/authenticated-request";
@@ -24,7 +28,9 @@ export const CurrentOrganization = createParamDecorator(
   ): CurrentOrganizationPayload | null => {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     if (!request.organizationContext && !options?.optional) {
-      throw new ForbiddenException("An active organization is required for this action");
+      throw new ForbiddenException(
+        "An active organization is required for this action",
+      );
     }
     return request.organizationContext;
   },

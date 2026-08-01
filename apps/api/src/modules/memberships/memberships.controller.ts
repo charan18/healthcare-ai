@@ -11,7 +11,12 @@ import {
   Put,
   Query,
 } from "@nestjs/common";
-import type { CreatedInvitation, CurrentOrganization, Paginated, PublicMember } from "@hwp/types";
+import type {
+  CreatedInvitation,
+  CurrentOrganization,
+  Paginated,
+  PublicMember,
+} from "@hwp/types";
 
 import { CurrentOrganization as CurrentOrganizationDecorator } from "../../common/decorators/current-organization.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
@@ -41,7 +46,11 @@ export class MembershipsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Body() dto: InviteMemberDto,
   ): Promise<CreatedInvitation> {
-    return this.membershipsService.invite(context.organizationId, dto, currentUser.id);
+    return this.membershipsService.invite(
+      context.organizationId,
+      dto,
+      currentUser.id,
+    );
   }
 
   @Get()
@@ -81,7 +90,11 @@ export class MembershipsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("membershipId", ParseUUIDPipe) membershipId: string,
   ): Promise<PublicMember> {
-    return this.membershipsService.deactivate(context.organizationId, membershipId, currentUser.id);
+    return this.membershipsService.deactivate(
+      context.organizationId,
+      membershipId,
+      currentUser.id,
+    );
   }
 
   @Patch(":membershipId/reactivate")
@@ -91,7 +104,11 @@ export class MembershipsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("membershipId", ParseUUIDPipe) membershipId: string,
   ): Promise<PublicMember> {
-    return this.membershipsService.reactivate(context.organizationId, membershipId, currentUser.id);
+    return this.membershipsService.reactivate(
+      context.organizationId,
+      membershipId,
+      currentUser.id,
+    );
   }
 
   @Delete(":membershipId")
@@ -102,7 +119,11 @@ export class MembershipsController {
     @CurrentOrganizationDecorator() context: CurrentOrganization,
     @Param("membershipId", ParseUUIDPipe) membershipId: string,
   ): Promise<{ membershipId: string }> {
-    await this.membershipsService.remove(context.organizationId, membershipId, currentUser.id);
+    await this.membershipsService.remove(
+      context.organizationId,
+      membershipId,
+      currentUser.id,
+    );
     return { membershipId };
   }
 }

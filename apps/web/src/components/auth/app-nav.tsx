@@ -20,11 +20,20 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { href: "/account", label: "Account" },
   { href: "/account/users", label: "Users", requiredPermission: "user.read" },
-  { href: "/account/members", label: "Members", requiredPermission: "member.read" },
+  {
+    href: "/account/members",
+    label: "Members",
+    requiredPermission: "member.read",
+  },
   {
     href: "/account/settings",
     label: "Settings",
     requiredPermission: "organization.settings.read",
+  },
+  {
+    href: "/workforce",
+    label: "Workforce",
+    requiredPermission: "workforce.read",
   },
   { href: "/health", label: "System status" },
 ];
@@ -32,7 +41,10 @@ const NAV_ITEMS: NavItem[] = [
 /** Authenticated navigation — items filtered by live permissions. */
 export function AppNav() {
   const pathname = usePathname();
-  const me = useQuery({ queryKey: ["auth", "me"], queryFn: () => apiClient.users.me() });
+  const me = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => apiClient.users.me(),
+  });
 
   const permissions = new Set(me.data?.permissions ?? []);
 
@@ -45,7 +57,9 @@ export function AppNav() {
         <nav className="flex items-center gap-4" aria-label="Application">
           <OrganizationSwitcher />
           {NAV_ITEMS.filter(
-            (item) => !item.requiredPermission || permissions.has(item.requiredPermission),
+            (item) =>
+              !item.requiredPermission ||
+              permissions.has(item.requiredPermission),
           ).map((item) => (
             <Link
               key={item.href}

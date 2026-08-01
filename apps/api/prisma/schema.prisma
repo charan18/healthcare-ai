@@ -54,8 +54,10 @@ model Organization {
   createdBy          String?           @map("created_by") @db.Uuid
   updatedBy          String?           @map("updated_by") @db.Uuid
 
-  memberships Membership[]
-  settings    OrganizationSettings?
+  memberships  Membership[]
+  settings     OrganizationSettings?
+  professionals HealthcareProfessional[]
+  documents    Document[]
 
   @@map("organizations")
 }
@@ -105,7 +107,8 @@ model User {
   createdBy    String?    @map("created_by") @db.Uuid
   updatedBy    String?    @map("updated_by") @db.Uuid
 
-  memberships Membership[]
+  memberships   Membership[]
+  professionals HealthcareProfessional[]
 
   @@index([status])
   @@map("users")
@@ -226,4 +229,354 @@ model RolePermission {
   @@unique([roleId, permissionId])
   @@index([permissionId])
   @@map("role_permissions")
+}
+
+// =============================================================================
+// Workforce domain (Sprint 4) — profession-driven, never profession-hardcoded.
+// Future professions, skills, credentials and specialties are data rows only.
+// =============================================================================
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  LOCUM
+  TEMPORARY
+}
+
+enum ProfessionalStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum VerificationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  BUSY
+  ON_LEAVE
+}
+
+/**
+ * Configurable healthcare profession (Doctor, Nurse, Physiotherapist, …).
+ * New professions require no schema change — seed or admin CRUD only.
+ */
+model Profession {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  name        String
+  description String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedBy   String?   @map("updated_by") @db.Uuid
+
+  configuration ProfessionConfiguration?
+  professionals HealthcareProfessional[]
+  defaultCredentials ProfessionDefaultCredential[]
+  defaultSkills      ProfessionDefaultSkill[]
+
+  @@index([isActive])
+  @@map("professions")
+}
+
+/**
+ * Profession-driven defaults and policy (Sprint 4 additional requirement).
+ * defaultCredentials / defaultSkills are join rows — never hardcoded lists.
+ */
+model ProfessionConfiguration {
+  id                    String     @id @default(uuid()) @db.Uuid
+  professionId          String     @unique @map("profession_id") @db.Uuid
+  profession            Profession @relation(fields: [professionId], references: [id], onDelete: Cascade)
+  requiresRegistration  Boolean    @default(true) @map("requires_registration")
+  requiresVerification  Boolean    @default(true) @map("requires_verification")
+  /// Default shift length in minutes — consumed by Sprint 5 shift templates.
+  defaultShiftDuration  Int        @default(480) @map("default_shift_duration")
+  createdAt             DateTime   @default(now()) @map("created_at")
+  updatedAt             DateTime   @updatedAt @map("updated_at")
+  createdBy             String?    @map("created_by") @db.Uuid
+  updatedBy             String?    @map("updated_by") @db.Uuid
+
+  @@map("profession_configurations")
+}
+
+/** Recommended credentials for a profession — data-driven, not code. */
+model ProfessionDefaultCredential {
+  id           String     @id @default(uuid()) @db.Uuid
+  professionId String     @map("profession_id") @db.Uuid
+  profession   Profession @relation(fields: [professionId], references: [id], onDelete: Cascade)
+  credentialId String     @map("credential_id") @db.Uuid
+  credential   Credential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@unique([professionId, credentialId])
+  @@index([credentialId])
+  @@map("profession_default_credentials")
+}
+
+/** Recommended skills for a profession — data-driven, not code. */
+model ProfessionDefaultSkill {
+  id           String     @id @default(uuid()) @db.Uuid
+  professionId String     @map("profession_id") @db.Uuid
+  profession   Profession @relation(fields: [professionId], references: [id], onDelete: Cascade)
+  skillId      String     @map("skill_id") @db.Uuid
+  skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@unique([professionId, skillId])
+  @@index([skillId])
+  @@map("profession_default_skills")
+}
+
+/**
+ * Clinical specialty reusable across professions (Emergency Medicine,
+ * Cardiology, ICU, …). Not owned by a single profession.
+ */
+model Specialty {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  name        String
+  description String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedBy   String?   @map("updated_by") @db.Uuid
+
+  professionals HealthcareProfessional[]
+
+  @@index([isActive])
+  @@map("specialties")
+}
+
+/**
+ * Configurable registration authority (GMC, NMC, KMC, KNC, …).
+ * Never hardcoded — authorities are catalog rows.
+ */
+model RegistrationAuthority {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  name        String
+  countryCode String?   @map("country_code")
+  description String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedBy   String?   @map("updated_by") @db.Uuid
+
+  registrations ProfessionalRegistration[]
+
+  @@index([isActive])
+  @@map("registration_authorities")
+}
+
+/**
+ * Generic healthcare professional profile within an organization.
+ * One user may hold profiles in many organizations; one organization
+ * may have many professionals. Profession and specialty are FKs —
+ * never enums of business logic.
+ */
+model HealthcareProfessional {
+  id                 String             @id @default(uuid()) @db.Uuid
+  userId             String             @map("user_id") @db.Uuid
+  user               User               @relation(fields: [userId], references: [id])
+  organizationId     String             @map("organization_id") @db.Uuid
+  organization       Organization       @relation(fields: [organizationId], references: [id])
+  professionId       String             @map("profession_id") @db.Uuid
+  profession         Profession         @relation(fields: [professionId], references: [id])
+  specialtyId        String?            @map("specialty_id") @db.Uuid
+  specialty          Specialty?         @relation(fields: [specialtyId], references: [id])
+  employmentType     EmploymentType     @map("employment_type")
+  experienceYears    Int                @default(0) @map("experience_years")
+  bio                String?
+  profilePhoto       String?            @map("profile_photo")
+  verificationStatus VerificationStatus @default(DRAFT) @map("verification_status")
+  status             ProfessionalStatus @default(ACTIVE)
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  deletedAt          DateTime?          @map("deleted_at")
+  createdBy          String?            @map("created_by") @db.Uuid
+  updatedBy          String?            @map("updated_by") @db.Uuid
+
+  registrations ProfessionalRegistration[]
+  credentials   ProfessionalCredential[]
+  skills        ProfessionalSkill[]
+  documents     Document[]
+  availability  Availability?
+
+  @@unique([userId, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, professionId])
+  @@index([organizationId, verificationStatus])
+  @@index([specialtyId])
+  @@map("healthcare_professionals")
+}
+
+model ProfessionalRegistration {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  professionalId     String                 @map("professional_id") @db.Uuid
+  professional       HealthcareProfessional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  authorityId        String                 @map("authority_id") @db.Uuid
+  authority          RegistrationAuthority  @relation(fields: [authorityId], references: [id])
+  registrationNumber String                 @map("registration_number")
+  issueDate          DateTime               @map("issue_date") @db.Date
+  expiryDate         DateTime?              @map("expiry_date") @db.Date
+  verificationStatus VerificationStatus     @default(DRAFT) @map("verification_status")
+  verifiedAt         DateTime?              @map("verified_at")
+  verifiedBy         String?                @map("verified_by") @db.Uuid
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+  deletedAt          DateTime?              @map("deleted_at")
+  createdBy          String?                @map("created_by") @db.Uuid
+  updatedBy          String?                @map("updated_by") @db.Uuid
+
+  /// Registration numbers are unique within the issuing authority.
+  @@unique([authorityId, registrationNumber])
+  @@index([professionalId])
+  @@index([verificationStatus])
+  @@map("professional_registrations")
+}
+
+/** Generic credential catalog (MBBS, ACLS, BSc Nursing, …). */
+model Credential {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  name        String
+  description String?
+  category    String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedBy   String?   @map("updated_by") @db.Uuid
+
+  professionals      ProfessionalCredential[]
+  professionDefaults ProfessionDefaultCredential[]
+
+  @@index([isActive])
+  @@map("credentials")
+}
+
+model ProfessionalCredential {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  professionalId     String                 @map("professional_id") @db.Uuid
+  professional       HealthcareProfessional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  credentialId       String                 @map("credential_id") @db.Uuid
+  credential         Credential             @relation(fields: [credentialId], references: [id])
+  issuedAt           DateTime?              @map("issued_at") @db.Date
+  expiresAt          DateTime?              @map("expires_at") @db.Date
+  verificationStatus VerificationStatus     @default(DRAFT) @map("verification_status")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+  deletedAt          DateTime?              @map("deleted_at")
+  createdBy          String?                @map("created_by") @db.Uuid
+  updatedBy          String?                @map("updated_by") @db.Uuid
+
+  @@unique([professionalId, credentialId])
+  @@index([credentialId])
+  @@map("professional_credentials")
+}
+
+/** Generic skill catalog (Ventilator Management, IV Cannulation, …). */
+model Skill {
+  id          String    @id @default(uuid()) @db.Uuid
+  key         String    @unique
+  name        String
+  description String?
+  category    String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedBy   String?   @map("updated_by") @db.Uuid
+
+  professionals      ProfessionalSkill[]
+  professionDefaults ProfessionDefaultSkill[]
+
+  @@index([isActive])
+  @@map("skills")
+}
+
+model ProfessionalSkill {
+  id             String                 @id @default(uuid()) @db.Uuid
+  professionalId String                 @map("professional_id") @db.Uuid
+  professional   HealthcareProfessional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  skillId        String                 @map("skill_id") @db.Uuid
+  skill          Skill                  @relation(fields: [skillId], references: [id])
+  createdAt      DateTime               @default(now()) @map("created_at")
+  deletedAt      DateTime?              @map("deleted_at")
+  createdBy      String?                @map("created_by") @db.Uuid
+
+  @@unique([professionalId, skillId])
+  @@index([skillId])
+  @@map("professional_skills")
+}
+
+/**
+ * Document metadata only — binary payloads live behind StorageProvider.
+ * The storage key is opaque; the API never embeds provider-specific URLs
+ * in business logic.
+ */
+model Document {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  professionalId     String                 @map("professional_id") @db.Uuid
+  professional       HealthcareProfessional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  organizationId     String                 @map("organization_id") @db.Uuid
+  organization       Organization           @relation(fields: [organizationId], references: [id])
+  /// Configurable document kind (Medical License, Passport, …).
+  documentType       String                 @map("document_type")
+  name               String
+  storageKey         String                 @map("storage_key")
+  mimeType           String                 @map("mime_type")
+  sizeBytes          Int                    @map("size_bytes")
+  verificationStatus VerificationStatus     @default(DRAFT) @map("verification_status")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+  deletedAt          DateTime?              @map("deleted_at")
+  createdBy          String?                @map("created_by") @db.Uuid
+  updatedBy          String?                @map("updated_by") @db.Uuid
+
+  @@index([professionalId])
+  @@index([organizationId])
+  @@map("documents")
+}
+
+/**
+ * Availability preferences for scheduling (Sprint 5 marketplace depends
+ * on these fields — no schema redesign required).
+ */
+model Availability {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  professionalId      String                 @unique @map("professional_id") @db.Uuid
+  professional        HealthcareProfessional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  status              AvailabilityStatus     @default(AVAILABLE)
+  /// Free-text preferred shift label (e.g. "day", "night", "flexible").
+  preferredShift      String?                @map("preferred_shift")
+  /// Preferred weekdays as ISO numbers 1–7 (Mon–Sun), stored as JSON array.
+  preferredDays       Json                   @default("[]") @map("preferred_days")
+  maximumWeeklyHours  Int?                   @map("maximum_weekly_hours")
+  minimumNoticeHours  Int?                   @map("minimum_notice_hours")
+  notes               String?
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+  updatedBy           String?                @map("updated_by") @db.Uuid
+
+  @@index([status])
+  @@map("availabilities")
 }

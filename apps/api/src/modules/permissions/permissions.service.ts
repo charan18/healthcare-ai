@@ -32,13 +32,20 @@ export class PermissionsService {
     }
 
     const permissions = await this.repository.findPermissionKeysForRole(roleId);
-    await this.redis.set(cacheKey, JSON.stringify(permissions), "EX", CACHE_TTL_SECONDS);
+    await this.redis.set(
+      cacheKey,
+      JSON.stringify(permissions),
+      "EX",
+      CACHE_TTL_SECONDS,
+    );
     return new Set(permissions);
   }
 
   /** Union of the permissions of several roles (active membership + system roles). */
   async getPermissionsForRoles(roleIds: string[]): Promise<Set<PermissionKey>> {
-    const sets = await Promise.all(roleIds.map((roleId) => this.getPermissionsForRole(roleId)));
+    const sets = await Promise.all(
+      roleIds.map((roleId) => this.getPermissionsForRole(roleId)),
+    );
     return new Set(sets.flatMap((set) => [...set]));
   }
 

@@ -25,8 +25,14 @@ function membershipRow(overrides: Record<string, unknown> = {}) {
         role: {
           key: "HOSPITAL_ADMIN",
           rolePermissions: [
-            { deletedAt: null, permission: { key: "user.read", deletedAt: null } },
-            { deletedAt: null, permission: { key: "user.update", deletedAt: null } },
+            {
+              deletedAt: null,
+              permission: { key: "user.read", deletedAt: null },
+            },
+            {
+              deletedAt: null,
+              permission: { key: "user.update", deletedAt: null },
+            },
           ],
         },
       },
@@ -57,7 +63,9 @@ function build(repositoryOverrides: Record<string, unknown> = {}) {
   const usersRepository = {
     findById: jest.fn().mockResolvedValue(userRow()),
     findByIdInOrganization: jest.fn().mockResolvedValue(userRow()),
-    findManyInOrganization: jest.fn().mockResolvedValue({ items: [userRow()], total: 1 }),
+    findManyInOrganization: jest
+      .fn()
+      .mockResolvedValue({ items: [userRow()], total: 1 }),
     update: jest.fn().mockResolvedValue(userRow({ firstName: "Updated" })),
     ...repositoryOverrides,
   };
@@ -99,7 +107,9 @@ describe("UsersService", () => {
 
   it("getMe throws NotFound for a missing user", async () => {
     const { service } = build({ findById: jest.fn().mockResolvedValue(null) });
-    await expect(service.getMe("missing", null)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.getMe("missing", null)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it("listUsers is scoped to the resolved organization", async () => {
@@ -116,8 +126,12 @@ describe("UsersService", () => {
   });
 
   it("getUser throws NotFound for a user outside the organization", async () => {
-    const { service } = build({ findByIdInOrganization: jest.fn().mockResolvedValue(null) });
-    await expect(service.getUser("org-1", "other-user")).rejects.toBeInstanceOf(NotFoundException);
+    const { service } = build({
+      findByIdInOrganization: jest.fn().mockResolvedValue(null),
+    });
+    await expect(service.getUser("org-1", "other-user")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it("blocks changing your own status (self-lockout protection)", async () => {
@@ -129,9 +143,17 @@ describe("UsersService", () => {
 
   it("allows an admin to update another user's profile", async () => {
     const { service, usersRepository } = build();
-    const updated = await service.updateUser("org-1", "user-2", { firstName: "Updated" }, "user-1");
+    const updated = await service.updateUser(
+      "org-1",
+      "user-2",
+      { firstName: "Updated" },
+      "user-1",
+    );
 
-    expect(usersRepository.findByIdInOrganization).toHaveBeenCalledWith("org-1", "user-2");
+    expect(usersRepository.findByIdInOrganization).toHaveBeenCalledWith(
+      "org-1",
+      "user-2",
+    );
     expect(usersRepository.update).toHaveBeenCalledWith(
       "user-2",
       { firstName: "Updated" },
@@ -141,7 +163,9 @@ describe("UsersService", () => {
   });
 
   it("updateUser throws NotFound for a user outside the organization", async () => {
-    const { service } = build({ findByIdInOrganization: jest.fn().mockResolvedValue(null) });
+    const { service } = build({
+      findByIdInOrganization: jest.fn().mockResolvedValue(null),
+    });
     await expect(
       service.updateUser("org-1", "user-2", { firstName: "X" }, "user-1"),
     ).rejects.toBeInstanceOf(NotFoundException);

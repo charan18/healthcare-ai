@@ -23,7 +23,9 @@ import type { Environment } from "../../config/env.validation";
           genReqId: (req: IncomingMessage, res: ServerResponse) => {
             const incoming = req.headers["x-request-id"];
             const id =
-              typeof incoming === "string" && incoming.length > 0 ? incoming : randomUUID();
+              typeof incoming === "string" && incoming.length > 0
+                ? incoming
+                : randomUUID();
             res.setHeader("x-request-id", id);
             return id;
           },
@@ -34,7 +36,9 @@ import type { Environment } from "../../config/env.validation";
               method: req.method,
               url: req.url,
             }),
-            res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+            res: (res: { statusCode: number }) => ({
+              statusCode: res.statusCode,
+            }),
           },
           transport:
             config.get("NODE_ENV", { infer: true }) === "development"

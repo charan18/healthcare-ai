@@ -13,16 +13,16 @@ caller's single (or earliest joined) active membership.
 
 ## Organizations
 
-| Method | Path                          | Permission                     | Description                                            |
-| ------ | ----------------------------- | ------------------------------ | ------------------------------------------------------ |
-| POST   | `/organizations`              | _(authenticated, see flag)_    | Found an organization; creator becomes HOSPITAL_ADMIN  |
-| GET    | `/organizations`              | _(authenticated)_              | The caller's organizations (org switcher)              |
-| GET    | `/organizations?scope=all`    | SYSTEM access                  | Platform directory (paginated, `page/pageSize/search`) |
-| GET    | `/organizations/:orgId`       | `organization.read`            | Organization details                                   |
-| PATCH  | `/organizations/:orgId`       | `organization.update`          | Update details (slug immutable)                        |
-| DELETE | `/organizations/:orgId`       | `organization.delete`          | Soft delete (platform only)                            |
-| GET    | `/organizations/:orgId/settings` | `organization.settings.read` | Organization settings (timezone, currency, …)          |
-| PATCH  | `/organizations/:orgId/settings` | `organization.settings.update` | Update settings (partial body)                       |
+| Method | Path                             | Permission                     | Description                                            |
+| ------ | -------------------------------- | ------------------------------ | ------------------------------------------------------ |
+| POST   | `/organizations`                 | _(authenticated, see flag)_    | Found an organization; creator becomes HOSPITAL_ADMIN  |
+| GET    | `/organizations`                 | _(authenticated)_              | The caller's organizations (org switcher)              |
+| GET    | `/organizations?scope=all`       | SYSTEM access                  | Platform directory (paginated, `page/pageSize/search`) |
+| GET    | `/organizations/:orgId`          | `organization.read`            | Organization details                                   |
+| PATCH  | `/organizations/:orgId`          | `organization.update`          | Update details (slug immutable)                        |
+| DELETE | `/organizations/:orgId`          | `organization.delete`          | Soft delete (platform only)                            |
+| GET    | `/organizations/:orgId/settings` | `organization.settings.read`   | Organization settings (timezone, currency, …)          |
+| PATCH  | `/organizations/:orgId/settings` | `organization.settings.update` | Update settings (partial body)                         |
 
 `POST /organizations` body: `{ name, slug, registrationNumber?, email?,
 phone?, address? }` — `slug` matches

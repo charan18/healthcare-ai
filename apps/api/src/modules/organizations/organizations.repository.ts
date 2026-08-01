@@ -1,5 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import type { Organization, OrganizationSettings, Prisma } from "@prisma/client";
+import type {
+  Organization,
+  OrganizationSettings,
+  Prisma,
+} from "@prisma/client";
 
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 
@@ -47,8 +51,12 @@ export class OrganizationsRepository {
     });
   }
 
-  async findSettings(organizationId: string): Promise<OrganizationSettings | null> {
-    return this.prisma.organizationSettings.findFirst({ where: { organizationId } });
+  async findSettings(
+    organizationId: string,
+  ): Promise<OrganizationSettings | null> {
+    return this.prisma.organizationSettings.findFirst({
+      where: { organizationId },
+    });
   }
 
   async updateSettings(
@@ -72,7 +80,10 @@ export class OrganizationsRepository {
           ? { shiftApprovalRequired: data.shiftApprovalRequired }
           : {}),
         ...(data.notificationDefaults !== undefined
-          ? { notificationDefaults: data.notificationDefaults as Prisma.InputJsonValue }
+          ? {
+              notificationDefaults:
+                data.notificationDefaults as Prisma.InputJsonValue,
+            }
           : {}),
         updatedBy: data.updatedBy,
       },
@@ -80,7 +91,9 @@ export class OrganizationsRepository {
   }
 
   async findBySlug(slug: string): Promise<Organization | null> {
-    return this.prisma.organization.findFirst({ where: { slug, deletedAt: null } });
+    return this.prisma.organization.findFirst({
+      where: { slug, deletedAt: null },
+    });
   }
 
   /** Active organization by id — system-context resolution and invites. */
@@ -91,7 +104,9 @@ export class OrganizationsRepository {
   }
 
   async findById(id: string): Promise<Organization | null> {
-    return this.prisma.organization.findFirst({ where: { id, deletedAt: null } });
+    return this.prisma.organization.findFirst({
+      where: { id, deletedAt: null },
+    });
   }
 
   /** Organizations the given user actively belongs to (org switcher). */
@@ -119,7 +134,12 @@ export class OrganizationsRepository {
             OR: [
               { name: { contains: params.search, mode: "insensitive" } },
               { slug: { contains: params.search, mode: "insensitive" } },
-              { registrationNumber: { contains: params.search, mode: "insensitive" } },
+              {
+                registrationNumber: {
+                  contains: params.search,
+                  mode: "insensitive",
+                },
+              },
             ],
           }
         : {}),
@@ -153,7 +173,9 @@ export class OrganizationsRepository {
         ...(data.registrationNumber !== undefined
           ? { registrationNumber: data.registrationNumber }
           : {}),
-        ...(data.email !== undefined ? { email: data.email.toLowerCase() } : {}),
+        ...(data.email !== undefined
+          ? { email: data.email.toLowerCase() }
+          : {}),
         ...(data.phone !== undefined ? { phone: data.phone } : {}),
         ...(data.address !== undefined ? { address: data.address } : {}),
         updatedBy: data.updatedBy,

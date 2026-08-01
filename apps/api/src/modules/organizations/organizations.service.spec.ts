@@ -53,7 +53,9 @@ function build(
     create: jest.fn().mockResolvedValue(organizationRow()),
     createSettings: jest.fn().mockResolvedValue(settingsRow()),
     findSettings: jest.fn().mockResolvedValue(settingsRow()),
-    updateSettings: jest.fn().mockResolvedValue(settingsRow({ timezone: "Europe/Berlin" })),
+    updateSettings: jest
+      .fn()
+      .mockResolvedValue(settingsRow({ timezone: "Europe/Berlin" })),
     findBySlug: jest.fn().mockResolvedValue(null),
     findById: jest.fn().mockResolvedValue(organizationRow()),
     findManyForUser: jest.fn().mockResolvedValue([organizationRow()]),
@@ -63,7 +65,9 @@ function build(
     ...overrides.organizations,
   };
   const membershipsRepository = {
-    findOrganizationRoleByKey: jest.fn().mockResolvedValue({ id: "role-admin" }),
+    findOrganizationRoleByKey: jest
+      .fn()
+      .mockResolvedValue({ id: "role-admin" }),
     create: jest.fn().mockResolvedValue({ id: "membership-1" }),
     ...overrides.memberships,
   };
@@ -95,7 +99,8 @@ function build(
 
 describe("OrganizationsService.create", () => {
   it("creates the organization, its settings and the founder membership atomically", async () => {
-    const { service, organizationsRepository, membershipsRepository, events } = build();
+    const { service, organizationsRepository, membershipsRepository, events } =
+      build();
     const result = await service.create(
       { name: "City General Hospital", slug: "city-general-hospital" },
       "user-1",
@@ -103,7 +108,10 @@ describe("OrganizationsService.create", () => {
     );
 
     expect(organizationsRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ slug: "city-general-hospital", createdBy: "user-1" }),
+      expect.objectContaining({
+        slug: "city-general-hospital",
+        createdBy: "user-1",
+      }),
       expect.anything(),
     );
     expect(organizationsRepository.createSettings).toHaveBeenCalledWith(
@@ -131,10 +139,16 @@ describe("OrganizationsService.create", () => {
 
   it("rejects a duplicate slug with a conflict", async () => {
     const { service } = build({
-      organizations: { findBySlug: jest.fn().mockResolvedValue(organizationRow()) },
+      organizations: {
+        findBySlug: jest.fn().mockResolvedValue(organizationRow()),
+      },
     });
     await expect(
-      service.create({ name: "Copy", slug: "city-general-hospital" }, "user-1", false),
+      service.create(
+        { name: "Copy", slug: "city-general-hospital" },
+        "user-1",
+        false,
+      ),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
@@ -162,7 +176,9 @@ describe("OrganizationsService.create", () => {
     expect(organizationsRepository.create).toHaveBeenCalled();
     expect(organizationsRepository.createSettings).toHaveBeenCalled();
     expect(membershipsRepository.create).not.toHaveBeenCalled();
-    expect(membershipsRepository.findOrganizationRoleByKey).not.toHaveBeenCalled();
+    expect(
+      membershipsRepository.findOrganizationRoleByKey,
+    ).not.toHaveBeenCalled();
   });
 });
 
@@ -170,7 +186,9 @@ describe("OrganizationsService administration", () => {
   it("lists the caller's own organizations", async () => {
     const { service, organizationsRepository } = build();
     const result = await service.listMine("user-1");
-    expect(organizationsRepository.findManyForUser).toHaveBeenCalledWith("user-1");
+    expect(organizationsRepository.findManyForUser).toHaveBeenCalledWith(
+      "user-1",
+    );
     expect(result).toHaveLength(1);
     expect(result[0]?.slug).toBe("city-general-hospital");
   });
@@ -189,7 +207,9 @@ describe("OrganizationsService administration", () => {
     const { service } = build({
       organizations: { findById: jest.fn().mockResolvedValue(null) },
     });
-    await expect(service.getById("org-9")).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.getById("org-9")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it("updates organization details and publishes the event", async () => {
@@ -211,7 +231,10 @@ describe("OrganizationsService administration", () => {
   it("soft-deletes an organization and publishes the event", async () => {
     const { service, organizationsRepository, events } = build();
     await service.remove("org-1", "user-1");
-    expect(organizationsRepository.softRemove).toHaveBeenCalledWith("org-1", "user-1");
+    expect(organizationsRepository.softRemove).toHaveBeenCalledWith(
+      "org-1",
+      "user-1",
+    );
     expect(events.publish).toHaveBeenCalledWith(
       expect.objectContaining({ name: DOMAIN_EVENTS.ORGANIZATION_DEACTIVATED }),
     );
@@ -221,7 +244,9 @@ describe("OrganizationsService administration", () => {
     const { service } = build({
       organizations: { findById: jest.fn().mockResolvedValue(null) },
     });
-    await expect(service.remove("org-9", "user-1")).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.remove("org-9", "user-1")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 });
 
@@ -242,7 +267,9 @@ describe("OrganizationsService settings", () => {
     const { service } = build({
       organizations: { findSettings: jest.fn().mockResolvedValue(null) },
     });
-    await expect(service.getSettings("org-9")).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.getSettings("org-9")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it("updates settings and publishes the event", async () => {
@@ -264,7 +291,9 @@ describe("OrganizationsService settings", () => {
     expect(events.publish).toHaveBeenCalledWith(
       expect.objectContaining({
         name: DOMAIN_EVENTS.ORGANIZATION_SETTINGS_UPDATED,
-        metadata: { changedFields: ["timezone", "weekStart", "shiftApprovalRequired"] },
+        metadata: {
+          changedFields: ["timezone", "weekStart", "shiftApprovalRequired"],
+        },
       }),
     );
   });

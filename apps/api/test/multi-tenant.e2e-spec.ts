@@ -29,7 +29,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
   let adminAId: string;
 
   const bearer = (subject: string, email: string) =>
-    testApp.sign({ email, email_verified: true }, { subject }).then((token) => `Bearer ${token}`);
+    testApp
+      .sign({ email, email_verified: true }, { subject })
+      .then((token) => `Bearer ${token}`);
 
   const asPlatform = () => bearer("auth0|platform", "root@blueorbit.example");
   const asAdminA = () => bearer("auth0|admin-a", "admin@citygeneral.example");
@@ -86,7 +88,10 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
     });
     addMembership(prisma, readOnlyB, hospitalB, "READ_ONLY");
 
-    const dual = addUser(prisma, { email: "dual@example.com", auth0UserId: "auth0|dual" });
+    const dual = addUser(prisma, {
+      email: "dual@example.com",
+      auth0UserId: "auth0|dual",
+    });
     addMembership(prisma, dual, hospitalA, "HOSPITAL_ADMIN", {
       joinedAt: new Date("2026-01-01T00:00:00Z"),
     });
@@ -116,7 +121,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get("/api/v1/organizations")
       .set("Authorization", await asAdminA())
       .expect(200);
-    const slugs = (mine.body.data as { slug: string }[]).map((entry) => entry.slug);
+    const slugs = (mine.body.data as { slug: string }[]).map(
+      (entry) => entry.slug,
+    );
     expect(slugs).toContain("city-general-hospital");
     expect(slugs).toContain("sunrise-care");
 
@@ -148,7 +155,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get("/api/v1/organizations")
       .set("Authorization", await asAdminB())
       .expect(200);
-    const slugs = (response.body.data as { slug: string }[]).map((entry) => entry.slug);
+    const slugs = (response.body.data as { slug: string }[]).map(
+      (entry) => entry.slug,
+    );
     expect(slugs).toEqual(["riverside-clinic"]);
   });
 
@@ -238,7 +247,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgBId}/members`)
       .set("Authorization", await asPlatform())
       .expect(200);
-    const emails = (response.body.data.items as { email: string }[]).map((entry) => entry.email);
+    const emails = (response.body.data.items as { email: string }[]).map(
+      (entry) => entry.email,
+    );
     expect(emails).toContain("admin@riverside.example");
   });
 
@@ -247,7 +258,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get("/api/v1/users")
       .set("Authorization", await asAdminB())
       .expect(200);
-    const emails = (response.body.data.items as { email: string }[]).map((entry) => entry.email);
+    const emails = (response.body.data.items as { email: string }[]).map(
+      (entry) => entry.email,
+    );
     expect(emails).toContain("admin@riverside.example");
     expect(emails).not.toContain("nurse@citygeneral.example");
   });
@@ -257,9 +270,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get("/api/v1/users")
       .set("Authorization", await asDual())
       .expect(200);
-    const defaultEmails = (defaultView.body.data.items as { email: string }[]).map(
-      (entry) => entry.email,
-    );
+    const defaultEmails = (
+      defaultView.body.data.items as { email: string }[]
+    ).map((entry) => entry.email);
     expect(defaultEmails).toContain("nurse@citygeneral.example");
 
     const switchedView = await request(server)
@@ -267,9 +280,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .set("Authorization", await asDual())
       .set("x-organization-id", orgBId)
       .expect(200);
-    const switchedEmails = (switchedView.body.data.items as { email: string }[]).map(
-      (entry) => entry.email,
-    );
+    const switchedEmails = (
+      switchedView.body.data.items as { email: string }[]
+    ).map((entry) => entry.email);
     expect(switchedEmails).toContain("admin@riverside.example");
     expect(switchedEmails).not.toContain("nurse@citygeneral.example");
   });
@@ -313,13 +326,18 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const emails = (response.body.data.items as { email: string }[]).map((entry) => entry.email);
+    const emails = (response.body.data.items as { email: string }[]).map(
+      (entry) => entry.email,
+    );
     expect(emails).toEqual(
-      expect.arrayContaining(["admin@citygeneral.example", "nurse@citygeneral.example"]),
+      expect.arrayContaining([
+        "admin@citygeneral.example",
+        "nurse@citygeneral.example",
+      ]),
     );
-    const nurse = (response.body.data.items as { email: string; roles: string[] }[]).find(
-      (entry) => entry.email === "nurse@citygeneral.example",
-    );
+    const nurse = (
+      response.body.data.items as { email: string; roles: string[] }[]
+    ).find((entry) => entry.email === "nurse@citygeneral.example");
     expect(nurse?.roles).toEqual(["HEALTHCARE_PROFESSIONAL"]);
   });
 
@@ -328,12 +346,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const nurse = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "nurse@citygeneral.example",
-    );
+    const nurse = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "nurse@citygeneral.example");
 
     const response = await request(server)
-      .put(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`)
+      .put(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`,
+      )
       .set("Authorization", await asAdminA())
       .send({ roles: ["SCHEDULER"] })
       .expect(200);
@@ -345,18 +365,23 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const nurse = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "nurse@citygeneral.example",
-    );
+    const nurse = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "nurse@citygeneral.example");
 
     // HEALTHCARE_PROFESSIONAL alone cannot list members; READ_ONLY can
     // list but not invite. The union must grant exactly that: read, no invite.
     const updated = await request(server)
-      .put(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`)
+      .put(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`,
+      )
       .set("Authorization", await asAdminA())
       .send({ roles: ["HEALTHCARE_PROFESSIONAL", "READ_ONLY"] })
       .expect(200);
-    expect(updated.body.data.roles).toEqual(["HEALTHCARE_PROFESSIONAL", "READ_ONLY"]);
+    expect(updated.body.data.roles).toEqual([
+      "HEALTHCARE_PROFESSIONAL",
+      "READ_ONLY",
+    ]);
 
     await request(server)
       .get(`/api/v1/organizations/${orgAId}/members`)
@@ -370,7 +395,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
 
     // Restore the single role for the subsequent tests.
     await request(server)
-      .put(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`)
+      .put(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`,
+      )
       .set("Authorization", await asAdminA())
       .send({ roles: ["HEALTHCARE_PROFESSIONAL"] })
       .expect(200);
@@ -381,12 +408,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const self = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "admin@citygeneral.example",
-    );
+    const self = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "admin@citygeneral.example");
 
     await request(server)
-      .put(`/api/v1/organizations/${orgAId}/members/${self?.membershipId}/roles`)
+      .put(
+        `/api/v1/organizations/${orgAId}/members/${self?.membershipId}/roles`,
+      )
       .set("Authorization", await asAdminA())
       .send({ roles: ["READ_ONLY"] })
       .expect(403);
@@ -397,12 +426,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const nurse = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "nurse@citygeneral.example",
-    );
+    const nurse = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "nurse@citygeneral.example");
 
     await request(server)
-      .put(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`)
+      .put(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`,
+      )
       .set("Authorization", await asAdminA())
       .send({ roles: ["READ_ONLY", "PLATFORM_ADMIN"] })
       .expect(422);
@@ -413,12 +444,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const nurse = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "nurse@citygeneral.example",
-    );
+    const nurse = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "nurse@citygeneral.example");
 
     await request(server)
-      .put(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`)
+      .put(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/roles`,
+      )
       .set("Authorization", await asAdminA())
       .send({ roles: [] })
       .expect(400);
@@ -429,12 +462,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const nurse = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "nurse@citygeneral.example",
-    );
+    const nurse = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "nurse@citygeneral.example");
 
     await request(server)
-      .patch(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/deactivate`)
+      .patch(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/deactivate`,
+      )
       .set("Authorization", await asAdminA())
       .expect(200);
 
@@ -445,7 +480,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .expect(403);
 
     await request(server)
-      .patch(`/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/reactivate`)
+      .patch(
+        `/api/v1/organizations/${orgAId}/members/${nurse?.membershipId}/reactivate`,
+      )
       .set("Authorization", await asAdminA())
       .expect(200);
 
@@ -468,9 +505,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members?pageSize=50`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const temp = (members.body.data.items as { membershipId: string; email: string }[]).find(
-      (entry) => entry.email === "temp@citygeneral.example",
-    );
+    const temp = (
+      members.body.data.items as { membershipId: string; email: string }[]
+    ).find((entry) => entry.email === "temp@citygeneral.example");
 
     await request(server)
       .delete(`/api/v1/organizations/${orgAId}/members/${temp?.membershipId}`)
@@ -481,7 +518,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get(`/api/v1/organizations/${orgAId}/members?pageSize=50`)
       .set("Authorization", await asAdminA())
       .expect(200);
-    const emails = (after.body.data.items as { email: string }[]).map((entry) => entry.email);
+    const emails = (after.body.data.items as { email: string }[]).map(
+      (entry) => entry.email,
+    );
     expect(emails).not.toContain("temp@citygeneral.example");
   });
 
@@ -500,10 +539,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       membershipId: string;
     };
     expect(token).toMatch(/^[0-9a-f]{64}$/);
-    expect(acceptUrl).toBe(`https://app.hwp.test/accept-invitation?token=${token}`);
+    expect(acceptUrl).toBe(
+      `https://app.hwp.test/accept-invitation?token=${token}`,
+    );
 
     // The stored token is a SHA-256 hash — never the raw token.
-    const stored = prisma.state.memberships.find((entry) => entry.id === membershipId);
+    const stored = prisma.state.memberships.find(
+      (entry) => entry.id === membershipId,
+    );
     expect(stored?.invitationTokenHash).toBe(hashInvitationToken(token));
     expect(stored?.status).toBe("INVITED");
     // The initial role is attached through the join table (ADR-0007).
@@ -511,20 +554,26 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       (entry) => entry.membershipId === membershipId,
     );
     expect(initialRoles).toHaveLength(1);
-    expect(prisma.state.roles.find((role) => role.id === initialRoles[0]?.roleId)?.key).toBe(
-      "HEALTHCARE_PROFESSIONAL",
-    );
+    expect(
+      prisma.state.roles.find((role) => role.id === initialRoles[0]?.roleId)
+        ?.key,
+    ).toBe("HEALTHCARE_PROFESSIONAL");
 
     // 2. Public preview — no session required.
     const preview = await request(server)
       .get(`/api/v1/invitations/preview?token=${token}`)
       .expect(200);
-    expect(preview.body.data.organizationName).toBe("City General Hospital — North");
+    expect(preview.body.data.organizationName).toBe(
+      "City General Hospital — North",
+    );
     expect(preview.body.data.email).toBe("newnurse@example.com");
 
     // 3. The invitee cannot act before accepting.
     const inviteeAuth = await bearer("auth0|new-nurse", "newnurse@example.com");
-    await request(server).get("/api/v1/users").set("Authorization", inviteeAuth).expect(403);
+    await request(server)
+      .get("/api/v1/users")
+      .set("Authorization", inviteeAuth)
+      .expect(403);
 
     // 4. A different account cannot accept the invitation.
     await request(server)
@@ -547,7 +596,10 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .set("Authorization", inviteeAuth)
       .expect(200);
     expect(me.body.data.memberships).toEqual([
-      expect.objectContaining({ organizationSlug: "city-general-hospital", status: "ACTIVE" }),
+      expect.objectContaining({
+        organizationSlug: "city-general-hospital",
+        status: "ACTIVE",
+      }),
     ]);
 
     // 7. Tokens are single-use.
@@ -594,9 +646,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .set("Authorization", await asAdminA())
       .send({ email: "late@example.com", role: "READ_ONLY" })
       .expect(201);
-    const { token, membershipId } = invited.body.data as { token: string; membershipId: string };
+    const { token, membershipId } = invited.body.data as {
+      token: string;
+      membershipId: string;
+    };
 
-    const stored = prisma.state.memberships.find((entry) => entry.id === membershipId);
+    const stored = prisma.state.memberships.find(
+      (entry) => entry.id === membershipId,
+    );
     stored!.invitationExpiresAt = new Date(Date.now() - 60_000);
 
     await request(server)
@@ -636,7 +693,11 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
     const updated = await request(server)
       .patch(`/api/v1/organizations/${orgAId}/settings`)
       .set("Authorization", await asAdminA())
-      .send({ timezone: "Europe/Berlin", weekStart: 1, shiftApprovalRequired: true })
+      .send({
+        timezone: "Europe/Berlin",
+        weekStart: 1,
+        shiftApprovalRequired: true,
+      })
       .expect(200);
     expect(updated.body.data).toMatchObject({
       timezone: "Europe/Berlin",
@@ -681,7 +742,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .expect(201);
 
     const creationEvents = prisma.state.auditEvents.filter(
-      (event) => event.action === "organization.created" && event.targetId === created.body.data.id,
+      (event) =>
+        event.action === "organization.created" &&
+        event.targetId === created.body.data.id,
     );
     expect(creationEvents).toHaveLength(1);
     expect(creationEvents[0]).toMatchObject({
@@ -702,10 +765,13 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .expect(201);
     const invitationEvents = prisma.state.auditEvents.filter(
       (event) =>
-        event.action === "member.invited" && event.targetId === invited.body.data.membershipId,
+        event.action === "member.invited" &&
+        event.targetId === invited.body.data.membershipId,
     );
     expect(invitationEvents).toHaveLength(1);
-    expect(invitationEvents[0]?.metadata).toMatchObject({ roles: ["READ_ONLY"] });
+    expect(invitationEvents[0]?.metadata).toMatchObject({
+      roles: ["READ_ONLY"],
+    });
   });
 
   // ------------------------------------------------------------- catalogs
@@ -714,7 +780,11 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get("/api/v1/roles")
       .set("Authorization", await asAdminA())
       .expect(200);
-    const roles = response.body.data as { key: string; scope: string; permissions: string[] }[];
+    const roles = response.body.data as {
+      key: string;
+      scope: string;
+      permissions: string[];
+    }[];
     const platformAdmin = roles.find((role) => role.key === "PLATFORM_ADMIN");
     expect(platformAdmin?.scope).toBe("SYSTEM");
     expect(platformAdmin?.permissions).toContain("organization.delete");
@@ -723,8 +793,14 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
   });
 
   it("requires role.read for the role catalog", async () => {
-    const readOnlyAuth = await bearer("auth0|readonly-b", "readonly@riverside.example");
-    await request(server).get("/api/v1/roles").set("Authorization", readOnlyAuth).expect(403);
+    const readOnlyAuth = await bearer(
+      "auth0|readonly-b",
+      "readonly@riverside.example",
+    );
+    await request(server)
+      .get("/api/v1/roles")
+      .set("Authorization", readOnlyAuth)
+      .expect(403);
   });
 
   it("serves the permission catalog", async () => {
@@ -732,7 +808,9 @@ describe("Multi-tenant organizations & RBAC (e2e)", () => {
       .get("/api/v1/permissions")
       .set("Authorization", await asAdminA())
       .expect(200);
-    const keys = (response.body.data as { key: string }[]).map((entry) => entry.key);
+    const keys = (response.body.data as { key: string }[]).map(
+      (entry) => entry.key,
+    );
     expect(keys).toContain("organization.create");
     expect(keys).toContain("shift.publish");
   });

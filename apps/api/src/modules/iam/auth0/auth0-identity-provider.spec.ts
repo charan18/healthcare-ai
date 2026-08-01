@@ -16,7 +16,12 @@ describe("Auth0IdentityProvider", () => {
 
   async function sign(
     claims: Record<string, unknown>,
-    options: { issuer?: string; audience?: string; expiresIn?: string; key?: SigningKey } = {},
+    options: {
+      issuer?: string;
+      audience?: string;
+      expiresIn?: string;
+      key?: SigningKey;
+    } = {},
   ): Promise<string> {
     return new SignJWT(claims)
       .setProtectedHeader({ alg: "RS256", kid: "test-key" })
@@ -49,7 +54,10 @@ describe("Auth0IdentityProvider", () => {
   });
 
   it("verifies a valid RS256 token and returns mapped claims", async () => {
-    const token = await sign({ email: "nurse@example.com", email_verified: true });
+    const token = await sign({
+      email: "nurse@example.com",
+      email_verified: true,
+    });
     const claims = await provider.verifyAccessToken(token);
 
     expect(claims.providerUserId).toBe("auth0|user-1");
@@ -60,32 +68,51 @@ describe("Auth0IdentityProvider", () => {
   it("rejects a token signed by an unknown key", async () => {
     const otherKey = (await generateKeyPair("RS256")).privateKey;
     const token = await sign({ email: "nurse@example.com" }, { key: otherKey });
-    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(UnauthorizedException);
-  });
-
-  it("rejects a wrong audience", async () => {
-    const token = await sign({ email: "nurse@example.com" }, { audience: "https://other.api" });
-    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(UnauthorizedException);
-  });
-
-  it("rejects a wrong issuer", async () => {
-    const token = await sign({ email: "nurse@example.com" }, { issuer: "https://evil.auth0.com/" });
-    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(UnauthorizedException);
-  });
-
-  it("rejects an expired token", async () => {
-    const token = await sign({ email: "nurse@example.com" }, { expiresIn: "-10m" });
-    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(UnauthorizedException);
-  });
-
-  it("rejects a malformed token", async () => {
-    await expect(provider.verifyAccessToken("not-a-jwt")).rejects.toBeInstanceOf(
+    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
   });
 
+  it("rejects a wrong audience", async () => {
+    const token = await sign(
+      { email: "nurse@example.com" },
+      { audience: "https://other.api" },
+    );
+    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it("rejects a wrong issuer", async () => {
+    const token = await sign(
+      { email: "nurse@example.com" },
+      { issuer: "https://evil.auth0.com/" },
+    );
+    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it("rejects an expired token", async () => {
+    const token = await sign(
+      { email: "nurse@example.com" },
+      { expiresIn: "-10m" },
+    );
+    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it("rejects a malformed token", async () => {
+    await expect(
+      provider.verifyAccessToken("not-a-jwt"),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
   it("propagates claim-mapping failures as 401s", async () => {
     const token = await sign({});
-    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(provider.verifyAccessToken(token)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });

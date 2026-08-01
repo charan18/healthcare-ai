@@ -3,7 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 
 /**
@@ -11,7 +17,10 @@ import { apiClient } from "@/lib/api";
  * sign-out ends the Auth0 session (and the API sees no state to revoke).
  */
 export function AccountProfile() {
-  const me = useQuery({ queryKey: ["auth", "me"], queryFn: () => apiClient.users.me() });
+  const me = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => apiClient.users.me(),
+  });
 
   if (me.isPending) {
     return <p className="text-sm text-muted-foreground">Loading profile…</p>;
@@ -23,8 +32,8 @@ export function AccountProfile() {
         <CardHeader>
           <CardTitle>Profile unavailable</CardTitle>
           <CardDescription>
-            Your sign-in worked, but no platform account is linked to it yet — contact your
-            administrator.
+            Your sign-in worked, but no platform account is linked to it yet —
+            contact your administrator.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -72,16 +81,28 @@ export function AccountProfile() {
           <div className="col-span-2">
             <dt className="text-muted-foreground">Organizations</dt>
             <dd className="mt-1 space-y-1">
-              {user.memberships.length === 0 && <span className="text-sm">—</span>}
+              {user.memberships.length === 0 && (
+                <span className="text-sm">—</span>
+              )}
               {user.memberships.map((membership) => (
-                <div key={membership.membershipId} className="flex items-center gap-2 text-sm">
-                  <span className="font-medium">{membership.organizationName}</span>
+                <div
+                  key={membership.membershipId}
+                  className="flex items-center gap-2 text-sm"
+                >
+                  <span className="font-medium">
+                    {membership.organizationName}
+                  </span>
                   {membership.roles.map((role) => (
-                    <span key={role} className="rounded-md bg-secondary px-2 py-0.5 text-xs">
+                    <span
+                      key={role}
+                      className="rounded-md bg-secondary px-2 py-0.5 text-xs"
+                    >
                       {role.replaceAll("_", " ")}
                     </span>
                   ))}
-                  <span className="text-xs text-muted-foreground">{membership.status}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {membership.status}
+                  </span>
                 </div>
               ))}
             </dd>
@@ -89,7 +110,9 @@ export function AccountProfile() {
           <div>
             <dt className="text-muted-foreground">Last sign-in</dt>
             <dd className="font-medium">
-              {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : "—"}
+              {user.lastLoginAt
+                ? new Date(user.lastLoginAt).toLocaleString()
+                : "—"}
             </dd>
           </div>
         </dl>

@@ -1,6 +1,10 @@
 import "reflect-metadata";
 
-import { DOMAIN_EVENT_NAMES, DOMAIN_EVENTS, domainEvent } from "../../common/events/domain-events";
+import {
+  DOMAIN_EVENT_NAMES,
+  DOMAIN_EVENTS,
+  domainEvent,
+} from "../../common/events/domain-events";
 import type { AuditService } from "./audit.service";
 import { AuditEventsListener } from "./audit-events.listener";
 
@@ -14,17 +18,23 @@ import { AuditEventsListener } from "./audit-events.listener";
 describe("AuditEventsListener", () => {
   it("subscribes to every event in the domain event catalog", () => {
     const metadata: Array<{ event: string }> =
-      Reflect.getMetadata("EVENT_LISTENER_METADATA", AuditEventsListener.prototype.onDomainEvent) ??
-      [];
+      Reflect.getMetadata(
+        "EVENT_LISTENER_METADATA",
+        AuditEventsListener.prototype.onDomainEvent,
+      ) ?? [];
     const subscribed = metadata.map((entry) => entry.event).sort();
     expect(subscribed).toEqual([...DOMAIN_EVENT_NAMES].sort());
     // Every subscription is a single event name — never an array.
-    expect(metadata.every((entry) => typeof entry.event === "string")).toBe(true);
+    expect(metadata.every((entry) => typeof entry.event === "string")).toBe(
+      true,
+    );
   });
 
   it("forwards every received event to the audit service", async () => {
     const record = jest.fn().mockResolvedValue(undefined);
-    const listener = new AuditEventsListener({ record } as unknown as AuditService);
+    const listener = new AuditEventsListener({
+      record,
+    } as unknown as AuditService);
     const event = domainEvent({
       name: DOMAIN_EVENTS.MEMBER_INVITED,
       actorId: "user-1",

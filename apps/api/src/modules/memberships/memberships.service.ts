@@ -21,7 +21,10 @@ import type {
 } from "@hwp/types";
 import { ROLE_KEYS } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../common/events/domain-event-bus";
 import { DOMAIN_EVENTS, domainEvent } from "../../common/events/domain-events";
 import type { Environment } from "../../config/env.validation";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
@@ -31,7 +34,10 @@ import type { InviteMemberDto } from "./dto/invite-member.dto";
 import type { ListMembersQueryDto } from "./dto/list-members-query.dto";
 import type { SetMemberRolesDto } from "./dto/set-member-roles.dto";
 import { INVITATION_TOKEN_BYTES } from "./memberships.constants";
-import { MembershipsRepository, type MemberRecord } from "./memberships.repository";
+import {
+  MembershipsRepository,
+  type MemberRecord,
+} from "./memberships.repository";
 
 /**
  * Membership & invitation business logic (ADR-0006, multi-role per
@@ -69,22 +75,33 @@ export class MembershipsService {
     dto: InviteMemberDto,
     actorId: string,
   ): Promise<CreatedInvitation> {
-    const role = await this.membershipsRepository.findOrganizationRoleByKey(dto.role);
+    const role = await this.membershipsRepository.findOrganizationRoleByKey(
+      dto.role,
+    );
     if (!role) {
       // Covers unknown keys and SYSTEM-scope roles alike — never
       // disclose which.
-      throw new UnprocessableEntityException("Role cannot be assigned within an organization");
+      throw new UnprocessableEntityException(
+        "Role cannot be assigned within an organization",
+      );
     }
 
     const email = dto.email.toLowerCase();
     const existingUser = await this.usersRepository.findByEmail(email);
     if (existingUser) {
-      const existing = await this.membershipsRepository.findAnyByUserAndOrganization(
-        existingUser.id,
-        organizationId,
-      );
-      if (existing && existing.deletedAt === null && existing.status !== MembershipStatus.INVITED) {
-        throw new ConflictException("User is already a member of this organization");
+      const existing =
+        await this.membershipsRepository.findAnyByUserAndOrganization(
+          existingUser.id,
+          organizationId,
+        );
+      if (
+        existing &&
+        existing.deletedAt === null &&
+        existing.status !== MembershipStatus.INVITED
+      ) {
+        throw new ConflictException(
+          "User is already a member of this organization",
+        );
       }
     }
 
@@ -99,10 +116,11 @@ export class MembershipsService {
           { email, firstName: email.split("@")[0] ?? "Member" },
           tx,
         ));
-      const existing = await this.membershipsRepository.findAnyByUserAndOrganization(
-        user.id,
-        organizationId,
-      );
+      const existing =
+        await this.membershipsRepository.findAnyByUserAndOrganization(
+          user.id,
+          organizationId,
+        );
       if (existing) {
         // Pending invite → rotate token; removed member → resurrect as invite.
         const updated = await this.membershipsRepository.update(
@@ -119,7 +137,11 @@ export class MembershipsService {
           },
           tx,
         );
-        await this.membershipsRepository.replaceRoles(existing.id, [role.id], tx);
+        await this.membershipsRepository.replaceRoles(
+          existing.id,
+          [role.id],
+          tx,
+        );
         return updated.id;
       }
       const created = await this.membershipsRepository.create(
@@ -182,7 +204,9 @@ export class MembershipsService {
   ): Promise<AcceptedInvitation> {
     const membership = await this.findPendingInvitation(dto.token);
     if (membership.user.email !== actorEmail.toLowerCase()) {
-      throw new ForbiddenException("This invitation was issued to a different email address");
+      throw new ForbiddenException(
+        "This invitation was issued to a different email address",
+      );
     }
 
     const now = new Date();
@@ -222,13 +246,17 @@ export class MembershipsService {
     };
   }
 
-  async list(organizationId: string, query: ListMembersQueryDto): Promise<Paginated<PublicMember>> {
-    const [total, items] = await this.membershipsRepository.findManyInOrganization(organizationId, {
-      ...(query.status !== undefined ? { status: query.status } : {}),
-      ...(query.search !== undefined ? { search: query.search } : {}),
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
-    });
+  async list(
+    organizationId: string,
+    query: ListMembersQueryDto,
+  ): Promise<Paginated<PublicMember>> {
+    const [total, items] =
+      await this.membershipsRepository.findManyInOrganization(organizationId, {
+        ...(query.status !== undefined ? { status: query.status } : {}),
+        ...(query.search !== undefined ? { search: query.search } : {}),
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+      });
     return {
       items: items.map((member) => this.toPublicMember(member)),
       total,
@@ -251,17 +279,23 @@ export class MembershipsService {
     dto: SetMemberRolesDto,
     actorId: string,
   ): Promise<PublicMember> {
-    const membership = await this.requireMembership(organizationId, membershipId);
+    const membership = await this.requireMembership(
+      organizationId,
+      membershipId,
+    );
     if (membership.userId === actorId) {
       throw new ForbiddenException("You cannot change your own roles");
     }
 
     const roleIds: string[] = [];
     for (const roleKey of dto.roles) {
-      const role = await this.membershipsRepository.findOrganizationRoleByKey(roleKey);
+      const role =
+        await this.membershipsRepository.findOrganizationRoleByKey(roleKey);
       if (!role) {
         // Unknown keys and SYSTEM-scope roles alike — never disclose which.
-        throw new UnprocessableEntityException("Role cannot be assigned within an organization");
+        throw new UnprocessableEntityException(
+          "Role cannot be assigned within an organization",
+        );
       }
       roleIds.push(role.id);
     }
@@ -275,7 +309,11 @@ export class MembershipsService {
 
     await this.prisma.$transaction(async (tx) => {
       await this.membershipsRepository.replaceRoles(membership.id, roleIds, tx);
-      await this.membershipsRepository.update(membership.id, { updatedBy: actorId }, tx);
+      await this.membershipsRepository.update(
+        membership.id,
+        { updatedBy: actorId },
+        tx,
+      );
     });
 
     await this.events.publish(
@@ -302,7 +340,10 @@ export class MembershipsService {
     membershipId: string,
     actorId: string,
   ): Promise<PublicMember> {
-    const membership = await this.requireMembership(organizationId, membershipId);
+    const membership = await this.requireMembership(
+      organizationId,
+      membershipId,
+    );
     if (membership.userId === actorId) {
       throw new ForbiddenException("You cannot suspend your own membership");
     }
@@ -333,9 +374,14 @@ export class MembershipsService {
     membershipId: string,
     actorId: string,
   ): Promise<PublicMember> {
-    const membership = await this.requireMembership(organizationId, membershipId);
+    const membership = await this.requireMembership(
+      organizationId,
+      membershipId,
+    );
     if (membership.status !== MembershipStatus.SUSPENDED) {
-      throw new ConflictException("Only suspended memberships can be reactivated");
+      throw new ConflictException(
+        "Only suspended memberships can be reactivated",
+      );
     }
     await this.membershipsRepository.update(membership.id, {
       status: MembershipStatus.ACTIVE,
@@ -355,8 +401,15 @@ export class MembershipsService {
     return this.toPublicMember(updated);
   }
 
-  async remove(organizationId: string, membershipId: string, actorId: string): Promise<void> {
-    const membership = await this.requireMembership(organizationId, membershipId);
+  async remove(
+    organizationId: string,
+    membershipId: string,
+    actorId: string,
+  ): Promise<void> {
+    const membership = await this.requireMembership(
+      organizationId,
+      membershipId,
+    );
     if (membership.userId === actorId) {
       throw new ForbiddenException("You cannot remove your own membership");
     }
@@ -376,9 +429,10 @@ export class MembershipsService {
 
   /** Validates the token and the pending, unexpired state of an invitation. */
   private async findPendingInvitation(token: string): Promise<MemberRecord> {
-    const membership = await this.membershipsRepository.findByInvitationTokenHash(
-      this.hashToken(token),
-    );
+    const membership =
+      await this.membershipsRepository.findByInvitationTokenHash(
+        this.hashToken(token),
+      );
     if (!membership) {
       // Uniform 404 — token probing must not distinguish states.
       throw new NotFoundException("Invalid invitation token");
@@ -386,7 +440,10 @@ export class MembershipsService {
     if (membership.status !== MembershipStatus.INVITED) {
       throw new ConflictException("Invitation has already been used");
     }
-    if (!membership.invitationExpiresAt || membership.invitationExpiresAt < new Date()) {
+    if (
+      !membership.invitationExpiresAt ||
+      membership.invitationExpiresAt < new Date()
+    ) {
       throw new GoneException("Invitation has expired");
     }
     return membership;
@@ -415,14 +472,17 @@ export class MembershipsService {
     membership: MemberRecord,
     losesAdminRole = true,
   ): Promise<void> {
-    const holdsAdminRole = this.roleKeys(membership).includes(ROLE_KEYS.HOSPITAL_ADMIN);
+    const holdsAdminRole = this.roleKeys(membership).includes(
+      ROLE_KEYS.HOSPITAL_ADMIN,
+    );
     if (!holdsAdminRole || membership.status !== "ACTIVE" || !losesAdminRole) {
       return;
     }
-    const administrators = await this.membershipsRepository.countActiveMembershipsWithRole(
-      membership.organizationId,
-      ROLE_KEYS.HOSPITAL_ADMIN,
-    );
+    const administrators =
+      await this.membershipsRepository.countActiveMembershipsWithRole(
+        membership.organizationId,
+        ROLE_KEYS.HOSPITAL_ADMIN,
+      );
     if (administrators <= 1) {
       throw new ConflictException(
         "Cannot remove the last active hospital administrator of the organization",
@@ -464,7 +524,8 @@ export class MembershipsService {
       status: membership.status,
       invitedBy: membership.invitedBy,
       joinedAt: membership.joinedAt?.toISOString() ?? null,
-      invitationAcceptedAt: membership.invitationAcceptedAt?.toISOString() ?? null,
+      invitationAcceptedAt:
+        membership.invitationAcceptedAt?.toISOString() ?? null,
       createdAt: membership.createdAt.toISOString(),
     };
   }

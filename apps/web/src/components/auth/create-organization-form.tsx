@@ -6,7 +6,13 @@ import { useState, type FormEvent } from "react";
 
 import { ApiClientError } from "@hwp/api-client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api";
@@ -47,7 +53,9 @@ export function CreateOrganizationForm() {
     },
     onError: (error) => {
       setFormError(
-        error instanceof ApiClientError ? error.message : "Could not create the organization.",
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not create the organization.",
       );
     },
   });
@@ -63,7 +71,8 @@ export function CreateOrganizationForm() {
       <CardHeader>
         <CardTitle>Found an organization</CardTitle>
         <CardDescription>
-          You become its first Hospital Admin. The slug is the permanent, URL-safe identifier.
+          You become its first Hospital Admin. The slug is the permanent,
+          URL-safe identifier.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -93,7 +102,9 @@ export function CreateOrganizationForm() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="org-registration">Registration number (optional)</Label>
+            <Label htmlFor="org-registration">
+              Registration number (optional)
+            </Label>
             <Input
               id="org-registration"
               value={registrationNumber}

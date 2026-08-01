@@ -6,7 +6,13 @@ import { useUser } from "@auth0/nextjs-auth0/client";
 
 import { ApiClientError } from "@hwp/api-client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { apiClient } from "@/lib/api";
 import { setActiveOrganizationId } from "@/lib/organization";
 
@@ -52,7 +58,9 @@ export function AcceptInvitation() {
   }
 
   if (preview.isPending) {
-    return <p className="text-sm text-muted-foreground">Checking the invitation…</p>;
+    return (
+      <p className="text-sm text-muted-foreground">Checking the invitation…</p>
+    );
   }
 
   if (preview.isError) {
@@ -78,18 +86,23 @@ export function AcceptInvitation() {
       <CardHeader>
         <CardTitle>Join {details.organizationName}</CardTitle>
         <CardDescription>
-          You were invited as <strong>{details.role.replaceAll("_", " ")}</strong> with the email{" "}
+          You were invited as{" "}
+          <strong>{details.role.replaceAll("_", " ")}</strong> with the email{" "}
           <strong>{details.email}</strong>. The invitation expires on{" "}
           {new Date(details.expiresAt).toLocaleString()}.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {userLoading ? (
-          <p className="text-sm text-muted-foreground">Checking your session…</p>
+          <p className="text-sm text-muted-foreground">
+            Checking your session…
+          </p>
         ) : user ? (
           <>
             <Button onClick={() => accept.mutate()} disabled={accept.isPending}>
-              {accept.isPending ? "Accepting…" : `Accept invitation as ${details.email}`}
+              {accept.isPending
+                ? "Accepting…"
+                : `Accept invitation as ${details.email}`}
             </Button>
             {accept.isError && (
               <p className="text-sm text-destructive">
@@ -102,7 +115,8 @@ export function AcceptInvitation() {
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Sign in (or create an account) with the invited email address to accept.
+              Sign in (or create an account) with the invited email address to
+              accept.
             </p>
             <Button asChild>
               <a href={loginUrl}>Sign in to accept</a>

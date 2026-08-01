@@ -24,12 +24,18 @@ describe("validateEnvironment", () => {
       ...validEnv,
       CORS_ORIGINS: "https://a.example.com, https://b.example.com",
     });
-    expect(env.CORS_ORIGINS).toEqual(["https://a.example.com", "https://b.example.com"]);
+    expect(env.CORS_ORIGINS).toEqual([
+      "https://a.example.com",
+      "https://b.example.com",
+    ]);
   });
 
   it("rejects a non-PostgreSQL DATABASE_URL", () => {
     expect(() =>
-      validateEnvironment({ ...validEnv, DATABASE_URL: "mysql://localhost/db" }),
+      validateEnvironment({
+        ...validEnv,
+        DATABASE_URL: "mysql://localhost/db",
+      }),
     ).toThrow("Invalid environment configuration");
   });
 
@@ -42,13 +48,17 @@ describe("validateEnvironment", () => {
   it("rejects a missing Auth0 issuer", () => {
     const env = { ...validEnv } as Record<string, unknown>;
     delete env["AUTH0_ISSUER_URL"];
-    expect(() => validateEnvironment(env)).toThrow("Invalid environment configuration");
+    expect(() => validateEnvironment(env)).toThrow(
+      "Invalid environment configuration",
+    );
   });
 
   it("rejects a missing Auth0 audience", () => {
     const env = { ...validEnv } as Record<string, unknown>;
     delete env["AUTH0_AUDIENCE"];
-    expect(() => validateEnvironment(env)).toThrow("Invalid environment configuration");
+    expect(() => validateEnvironment(env)).toThrow(
+      "Invalid environment configuration",
+    );
   });
 
   it("normalizes the issuer URL to a trailing slash", () => {
@@ -68,10 +78,11 @@ describe("validateEnvironment", () => {
 
   it("parses IAM_AUTO_PROVISION as a strict boolean string", () => {
     expect(
-      validateEnvironment({ ...validEnv, IAM_AUTO_PROVISION: "true" }).IAM_AUTO_PROVISION,
+      validateEnvironment({ ...validEnv, IAM_AUTO_PROVISION: "true" })
+        .IAM_AUTO_PROVISION,
     ).toBe(true);
-    expect(() => validateEnvironment({ ...validEnv, IAM_AUTO_PROVISION: "yes" })).toThrow(
-      "Invalid environment configuration",
-    );
+    expect(() =>
+      validateEnvironment({ ...validEnv, IAM_AUTO_PROVISION: "yes" }),
+    ).toThrow("Invalid environment configuration");
   });
 });

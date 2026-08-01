@@ -27,7 +27,12 @@ function userRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function build(options: { autoProvision?: boolean; repository?: Record<string, unknown> } = {}) {
+function build(
+  options: {
+    autoProvision?: boolean;
+    repository?: Record<string, unknown>;
+  } = {},
+) {
   const usersRepository = {
     findByAuth0UserId: jest.fn().mockResolvedValue(null),
     findByEmail: jest.fn().mockResolvedValue(null),
@@ -36,10 +41,14 @@ function build(options: { autoProvision?: boolean; repository?: Record<string, u
     provisionFromIdentity: jest.fn().mockResolvedValue(userRow()),
     ...options.repository,
   };
-  const rolesRepository = { findIdByKey: jest.fn().mockResolvedValue("role-1") };
+  const rolesRepository = {
+    findIdByKey: jest.fn().mockResolvedValue("role-1"),
+  };
   const config = {
     get: (key: string) =>
-      key === "IAM_AUTO_PROVISION" ? (options.autoProvision ?? false) : "HEALTHCARE_PROFESSIONAL",
+      key === "IAM_AUTO_PROVISION"
+        ? (options.autoProvision ?? false)
+        : "HEALTHCARE_PROFESSIONAL",
   } as unknown as ConfigService;
   const logger = {
     setContext: jest.fn(),
@@ -63,15 +72,22 @@ describe("IdentitySyncService", () => {
     });
     const principal = await service.resolvePrincipal(CLAIMS);
 
-    expect(usersRepository.applyIdentitySync).toHaveBeenCalledWith("user-1", CLAIMS);
+    expect(usersRepository.applyIdentitySync).toHaveBeenCalledWith(
+      "user-1",
+      CLAIMS,
+    );
     expect(principal).toEqual({ id: "user-1", email: "nurse@example.com" });
   });
 
   it("allows an invited account to authenticate (invitation acceptance)", async () => {
     const { service } = build({
       repository: {
-        findByAuth0UserId: jest.fn().mockResolvedValue(userRow({ status: "INVITED" })),
-        applyIdentitySync: jest.fn().mockResolvedValue(userRow({ status: "INVITED" })),
+        findByAuth0UserId: jest
+          .fn()
+          .mockResolvedValue(userRow({ status: "INVITED" })),
+        applyIdentitySync: jest
+          .fn()
+          .mockResolvedValue(userRow({ status: "INVITED" })),
       },
     });
     const principal = await service.resolvePrincipal(CLAIMS);
@@ -81,17 +97,26 @@ describe("IdentitySyncService", () => {
   it("links a pre-provisioned account by verified email", async () => {
     const { service, usersRepository } = build({
       repository: {
-        findByEmail: jest.fn().mockResolvedValue(userRow({ auth0UserId: null })),
+        findByEmail: jest
+          .fn()
+          .mockResolvedValue(userRow({ auth0UserId: null })),
       },
     });
     await service.resolvePrincipal(CLAIMS);
 
-    expect(usersRepository.applyIdentitySync).toHaveBeenCalledWith("user-1", CLAIMS);
+    expect(usersRepository.applyIdentitySync).toHaveBeenCalledWith(
+      "user-1",
+      CLAIMS,
+    );
   });
 
   it("refuses to link when the provider email is unverified", async () => {
     const { service } = build({
-      repository: { findByEmail: jest.fn().mockResolvedValue(userRow({ auth0UserId: null })) },
+      repository: {
+        findByEmail: jest
+          .fn()
+          .mockResolvedValue(userRow({ auth0UserId: null })),
+      },
     });
     await expect(
       service.resolvePrincipal({ ...CLAIMS, emailVerified: false }),
@@ -100,32 +125,46 @@ describe("IdentitySyncService", () => {
 
   it("rejects an unknown identity when auto-provisioning is disabled", async () => {
     const { service } = build();
-    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it("rejects an unknown identity without an organization claim even when enabled", async () => {
     const { service } = build({ autoProvision: true });
-    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it("auto-provisions a first-login user with the default role", async () => {
     const claims = { ...CLAIMS, organizationSlug: "city-general-hospital" };
-    const { service, usersRepository, rolesRepository } = build({ autoProvision: true });
+    const { service, usersRepository, rolesRepository } = build({
+      autoProvision: true,
+    });
 
     const principal = await service.resolvePrincipal(claims);
 
     expect(usersRepository.findActiveOrganizationIdBySlug).toHaveBeenCalledWith(
       "city-general-hospital",
     );
-    expect(rolesRepository.findIdByKey).toHaveBeenCalledWith("HEALTHCARE_PROFESSIONAL");
-    expect(usersRepository.provisionFromIdentity).toHaveBeenCalledWith(claims, "org-1", "role-1");
+    expect(rolesRepository.findIdByKey).toHaveBeenCalledWith(
+      "HEALTHCARE_PROFESSIONAL",
+    );
+    expect(usersRepository.provisionFromIdentity).toHaveBeenCalledWith(
+      claims,
+      "org-1",
+      "role-1",
+    );
     expect(principal.id).toBe("user-1");
   });
 
   it("rejects auto-provisioning into an unknown organization", async () => {
     const { service } = build({
       autoProvision: true,
-      repository: { findActiveOrganizationIdBySlug: jest.fn().mockResolvedValue(null) },
+      repository: {
+        findActiveOrganizationIdBySlug: jest.fn().mockResolvedValue(null),
+      },
     });
     await expect(
       service.resolvePrincipal({ ...CLAIMS, organizationSlug: "missing" }),
@@ -136,19 +175,27 @@ describe("IdentitySyncService", () => {
     const { service } = build({
       repository: {
         findByAuth0UserId: jest.fn().mockResolvedValue(userRow()),
-        applyIdentitySync: jest.fn().mockResolvedValue(userRow({ status: "SUSPENDED" })),
+        applyIdentitySync: jest
+          .fn()
+          .mockResolvedValue(userRow({ status: "SUSPENDED" })),
       },
     });
-    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 
   it("rejects a deactivated account", async () => {
     const { service } = build({
       repository: {
         findByAuth0UserId: jest.fn().mockResolvedValue(userRow()),
-        applyIdentitySync: jest.fn().mockResolvedValue(userRow({ status: "DEACTIVATED" })),
+        applyIdentitySync: jest
+          .fn()
+          .mockResolvedValue(userRow({ status: "DEACTIVATED" })),
       },
     });
-    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.resolvePrincipal(CLAIMS)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });

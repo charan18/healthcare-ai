@@ -7,7 +7,8 @@ const pillars = [
   {
     icon: CalendarClock,
     title: "Shift marketplace",
-    description: "Hospitals publish open shifts; verified professionals accept them in minutes.",
+    description:
+      "Hospitals publish open shifts; verified professionals accept them in minutes.",
   },
   {
     icon: ShieldCheck,
@@ -34,8 +35,8 @@ export default function HomePage() {
           The healthcare workforce operating system
         </h1>
         <p className="mt-6 text-lg text-muted-foreground">
-          Publish open shifts. Fill them fast. One platform for hospitals and healthcare
-          professionals — starting in India, built for the world.
+          Publish open shifts. Fill them fast. One platform for hospitals and
+          healthcare professionals — starting in India, built for the world.
         </p>
         <div className="mt-8 flex items-center justify-center gap-4">
           <Button asChild size="lg">
@@ -56,7 +57,9 @@ export default function HomePage() {
           >
             <pillar.icon className="h-8 w-8 text-primary" aria-hidden />
             <h2 className="mt-4 font-semibold">{pillar.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{pillar.description}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {pillar.description}
+            </p>
           </div>
         ))}
       </section>

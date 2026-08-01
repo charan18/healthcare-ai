@@ -1,5 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { HealthIndicator, type HealthIndicatorResult, HealthCheckError } from "@nestjs/terminus";
+import {
+  HealthIndicator,
+  type HealthIndicatorResult,
+  HealthCheckError,
+} from "@nestjs/terminus";
 import type { Redis } from "ioredis";
 
 import { REDIS_CLIENT } from "../../infrastructure/redis/redis.constants";

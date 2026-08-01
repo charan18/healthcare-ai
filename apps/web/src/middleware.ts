@@ -18,7 +18,12 @@ export async function middleware(request: NextRequest) {
     return authResponse;
   }
 
-  if (request.nextUrl.pathname.startsWith("/account")) {
+  const protectedPrefixes = ["/account", "/workforce"];
+  if (
+    protectedPrefixes.some((prefix) =>
+      request.nextUrl.pathname.startsWith(prefix),
+    )
+  ) {
     const session = await auth0.getSession(request);
     if (!session) {
       const loginUrl = new URL("/auth/login", request.url);
@@ -31,5 +36,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+  ],
 };

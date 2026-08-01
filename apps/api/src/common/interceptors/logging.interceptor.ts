@@ -28,7 +28,8 @@ export class LoggingInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap({
         next: () => this.logCompletion(request, response, startedAt, undefined),
-        error: (error: unknown) => this.logCompletion(request, response, startedAt, error),
+        error: (error: unknown) =>
+          this.logCompletion(request, response, startedAt, error),
       }),
     );
   }

@@ -7,7 +7,9 @@ import { PrismaService } from "../../infrastructure/prisma/prisma.service";
 /** User row with all memberships (profile / identity resolution). */
 export type UserWithMemberships = Prisma.UserGetPayload<{
   include: {
-    memberships: { include: { organization: true; roles: { include: { role: true } } } };
+    memberships: {
+      include: { organization: true; roles: { include: { role: true } } };
+    };
   };
 }>;
 
@@ -18,7 +20,11 @@ export type UserInOrganization = Prisma.UserGetPayload<{
       include: {
         organization: true;
         roles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } };
+          include: {
+            role: {
+              include: { rolePermissions: { include: { permission: true } } };
+            };
+          };
         };
       };
     };
@@ -40,7 +46,11 @@ const inOrganizationInclude = (organizationId: string) =>
       include: {
         organization: true,
         roles: {
-          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+          include: {
+            role: {
+              include: { rolePermissions: { include: { permission: true } } },
+            },
+          },
         },
       },
       take: 1,
@@ -68,7 +78,9 @@ export class UsersRepository {
   }
 
   /** Primary identity lookup — the provider's `sub` claim. */
-  async findByAuth0UserId(auth0UserId: string): Promise<UserWithMemberships | null> {
+  async findByAuth0UserId(
+    auth0UserId: string,
+  ): Promise<UserWithMemberships | null> {
     return this.prisma.user.findFirst({
       where: { auth0UserId, deletedAt: null },
       include: profileInclude,
@@ -130,7 +142,9 @@ export class UsersRepository {
 
   async update(
     id: string,
-    data: Partial<Pick<Prisma.UserUpdateInput, "firstName" | "lastName" | "phone">> & {
+    data: Partial<
+      Pick<Prisma.UserUpdateInput, "firstName" | "lastName" | "phone">
+    > & {
       status?: UserStatus;
     },
     updatedBy: string,
@@ -148,7 +162,10 @@ export class UsersRepository {
    * token overwrite local data — a missing claim never wipes a field.
    * Account activation is exclusively the invitation flow's job.
    */
-  async applyIdentitySync(id: string, claims: IdentityClaims): Promise<UserWithMemberships> {
+  async applyIdentitySync(
+    id: string,
+    claims: IdentityClaims,
+  ): Promise<UserWithMemberships> {
     try {
       return await this.prisma.user.update({
         where: { id },
@@ -189,7 +206,8 @@ export class UsersRepository {
           data: {
             auth0UserId: claims.providerUserId,
             email: claims.email,
-            firstName: claims.firstName ?? claims.email.split("@")[0] ?? "Member",
+            firstName:
+              claims.firstName ?? claims.email.split("@")[0] ?? "Member",
             lastName: claims.lastName ?? "",
             phone: claims.phone,
             avatarUrl: claims.avatarUrl,
@@ -243,13 +261,21 @@ export class UsersRepository {
   /** Marks an invited account active (invitation acceptance). */
   async activate(id: string, tx?: Prisma.TransactionClient): Promise<void> {
     const client = tx ?? this.prisma;
-    await client.user.updateMany({ where: { id, status: "INVITED" }, data: { status: "ACTIVE" } });
+    await client.user.updateMany({
+      where: { id, status: "INVITED" },
+      data: { status: "ACTIVE" },
+    });
   }
 
   /** P2002 → domain-shaped conflict (email or identity already taken). */
   private translateUniqueViolation(error: unknown): unknown {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return new ConflictException("Identity details conflict with an existing account");
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return new ConflictException(
+        "Identity details conflict with an existing account",
+      );
     }
     return error;
   }

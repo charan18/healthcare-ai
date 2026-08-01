@@ -40,7 +40,9 @@ export interface ApiErrorResponse {
 
 export type ApiResult<T> = ApiResponse<T> | ApiErrorResponse;
 
-export function isApiError(result: ApiResult<unknown>): result is ApiErrorResponse {
+export function isApiError(
+  result: ApiResult<unknown>,
+): result is ApiErrorResponse {
   return result.success === false;
 }
 

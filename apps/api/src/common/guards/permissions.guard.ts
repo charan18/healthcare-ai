@@ -34,19 +34,23 @@ export class PermissionsGuard implements CanActivate {
       return true;
     }
 
-    const required = this.reflector.getAllAndOverride<PermissionKey[]>(REQUIRED_PERMISSIONS_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const required = this.reflector.getAllAndOverride<PermissionKey[]>(
+      REQUIRED_PERMISSIONS_KEY,
+      [context.getHandler(), context.getClass()],
+    );
     if (!required || required.length === 0) {
       return true;
     }
 
-    const { organizationContext } = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const { organizationContext } = context
+      .switchToHttp()
+      .getRequest<AuthenticatedRequest>();
     if (!organizationContext) {
       // Permissions only exist within an organization context — users
       // without one (e.g. not yet invited anywhere) cannot hold any.
-      throw new ForbiddenException("An active organization is required for this action");
+      throw new ForbiddenException(
+        "An active organization is required for this action",
+      );
     }
 
     const granted = new Set(organizationContext.permissions);

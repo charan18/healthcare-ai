@@ -6,7 +6,10 @@ import { useEffect } from "react";
 import type { MembershipSummary } from "@hwp/types";
 
 import { apiClient } from "@/lib/api";
-import { setActiveOrganizationId, useActiveOrganizationId } from "@/lib/organization";
+import {
+  setActiveOrganizationId,
+  useActiveOrganizationId,
+} from "@/lib/organization";
 
 /**
  * Organization switcher (ADR-0006).
@@ -18,14 +21,19 @@ import { setActiveOrganizationId, useActiveOrganizationId } from "@/lib/organiza
 export function OrganizationSwitcher() {
   const queryClient = useQueryClient();
   const activeOrganizationId = useActiveOrganizationId();
-  const me = useQuery({ queryKey: ["auth", "me"], queryFn: () => apiClient.users.me() });
+  const me = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: () => apiClient.users.me(),
+  });
 
   const memberships: MembershipSummary[] = (me.data?.memberships ?? []).filter(
     (membership) => membership.status === "ACTIVE",
   );
 
   const selected =
-    memberships.find((membership) => membership.organizationId === activeOrganizationId) ??
+    memberships.find(
+      (membership) => membership.organizationId === activeOrganizationId,
+    ) ??
     memberships[0] ??
     null;
 
@@ -59,7 +67,10 @@ export function OrganizationSwitcher() {
           }}
         >
           {memberships.map((membership) => (
-            <option key={membership.organizationId} value={membership.organizationId}>
+            <option
+              key={membership.organizationId}
+              value={membership.organizationId}
+            >
               {membership.organizationName}
             </option>
           ))}

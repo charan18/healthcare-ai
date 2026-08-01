@@ -23,7 +23,9 @@ export class UpdateOrganizationSettingsDto {
 
   /** ISO-4217 currency code. */
   @IsOptional()
-  @Matches(/^[A-Z]{3}$/, { message: "currency must be a three-letter ISO-4217 code" })
+  @Matches(/^[A-Z]{3}$/, {
+    message: "currency must be a three-letter ISO-4217 code",
+  })
   currency?: string;
 
   /** First day of the work week: 0 = Sunday … 6 = Saturday. */

@@ -22,7 +22,9 @@ export class InvitationsController {
 
   @Public()
   @Get("preview")
-  preview(@Query() query: PreviewInvitationQueryDto): Promise<InvitationPreview> {
+  preview(
+    @Query() query: PreviewInvitationQueryDto,
+  ): Promise<InvitationPreview> {
     return this.membershipsService.preview(query.token);
   }
 
@@ -32,6 +34,10 @@ export class InvitationsController {
     @CurrentUser() currentUser: CurrentUserPayload,
     @Body() dto: AcceptInvitationDto,
   ): Promise<AcceptedInvitation> {
-    return this.membershipsService.accept(currentUser.id, currentUser.email, dto);
+    return this.membershipsService.accept(
+      currentUser.id,
+      currentUser.email,
+      dto,
+    );
   }
 }

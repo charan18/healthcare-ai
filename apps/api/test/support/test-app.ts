@@ -37,6 +37,7 @@ import { OrganizationsModule } from "../../src/modules/organizations/organizatio
 import { PermissionsModule } from "../../src/modules/permissions/permissions.module";
 import { RolesModule } from "../../src/modules/roles/roles.module";
 import { UsersModule } from "../../src/modules/users/users.module";
+import { WorkforceModule } from "../../src/modules/workforce/workforce.module";
 import type { InMemoryPrisma } from "./in-memory-prisma";
 
 export const ISSUER = "https://hwp.test.auth0.com/";
@@ -133,13 +134,17 @@ export async function buildTestApp(
       IamModule,
       OrganizationsModule,
       MembershipsModule,
+      WorkforceModule,
     ],
     providers: [
       { provide: APP_GUARD, useClass: JwtAuthGuard },
       { provide: APP_GUARD, useClass: OrganizationContextGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
       { provide: APP_GUARD, useClass: RolesGuard },
-      { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true, transform: true }) },
+      {
+        provide: APP_PIPE,
+        useValue: new ValidationPipe({ whitelist: true, transform: true }),
+      },
       { provide: APP_FILTER, useClass: HttpExceptionFilter },
       { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
     ],

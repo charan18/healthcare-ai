@@ -10,7 +10,10 @@ import type { Server } from "node:http";
 
 import request from "supertest";
 
-import { buildInMemoryPrisma, type InMemoryPrisma } from "./support/in-memory-prisma";
+import {
+  buildInMemoryPrisma,
+  type InMemoryPrisma,
+} from "./support/in-memory-prisma";
 import { addMembership, addOrganization, addUser } from "./support/seed-state";
 import { buildTestApp, type TestApp } from "./support/test-app";
 
@@ -20,7 +23,9 @@ describe("Organization founding policy (e2e)", () => {
   let prisma: InMemoryPrisma;
 
   const bearer = (subject: string, email: string) =>
-    testApp.sign({ email, email_verified: true }, { subject }).then((token) => `Bearer ${token}`);
+    testApp
+      .sign({ email, email_verified: true }, { subject })
+      .then((token) => `Bearer ${token}`);
 
   const asPlatform = () => bearer("auth0|platform", "root@blueorbit.example");
   const asMember = () => bearer("auth0|member", "member@citygeneral.example");
@@ -49,7 +54,9 @@ describe("Organization founding policy (e2e)", () => {
     });
     addMembership(prisma, member, hospital, "SCHEDULER");
 
-    testApp = await buildTestApp(prisma, { ALLOW_SELF_SERVICE_ORGANIZATIONS: "false" });
+    testApp = await buildTestApp(prisma, {
+      ALLOW_SELF_SERVICE_ORGANIZATIONS: "false",
+    });
     server = testApp.server;
   });
 
@@ -64,7 +71,9 @@ describe("Organization founding policy (e2e)", () => {
       .send({ name: "Self Founded", slug: "self-founded" })
       .expect(403);
 
-    expect(prisma.state.organizations.some((org) => org.slug === "self-founded")).toBe(false);
+    expect(
+      prisma.state.organizations.some((org) => org.slug === "self-founded"),
+    ).toBe(false);
   });
 
   it("provisions organizations for system access without a founder membership", async () => {
@@ -94,7 +103,9 @@ describe("Organization founding policy (e2e)", () => {
       .get("/api/v1/organizations")
       .set("Authorization", await asPlatform())
       .expect(200);
-    const slugs = (mine.body.data as { slug: string }[]).map((entry) => entry.slug);
+    const slugs = (mine.body.data as { slug: string }[]).map(
+      (entry) => entry.slug,
+    );
     expect(slugs).not.toContain("provisioned-hospital");
   });
 });

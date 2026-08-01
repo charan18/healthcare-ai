@@ -14,10 +14,17 @@ import {
   type Organization,
   type OrganizationSettings,
 } from "@prisma/client";
-import type { Paginated, PublicOrganization, PublicOrganizationSettings } from "@hwp/types";
+import type {
+  Paginated,
+  PublicOrganization,
+  PublicOrganizationSettings,
+} from "@hwp/types";
 import { ROLE_KEYS } from "@hwp/types";
 
-import { DOMAIN_EVENT_BUS, type DomainEventBus } from "../../common/events/domain-event-bus";
+import {
+  DOMAIN_EVENT_BUS,
+  type DomainEventBus,
+} from "../../common/events/domain-event-bus";
 import { DOMAIN_EVENTS, domainEvent } from "../../common/events/domain-events";
 import type { Environment } from "../../config/env.validation";
 import { PrismaService } from "../../infrastructure/prisma/prisma.service";
@@ -63,16 +70,22 @@ export class OrganizationsService {
     actorId: string,
     hasSystemAccess: boolean,
   ): Promise<PublicOrganization> {
-    const selfService = this.config.get("ALLOW_SELF_SERVICE_ORGANIZATIONS", { infer: true });
+    const selfService = this.config.get("ALLOW_SELF_SERVICE_ORGANIZATIONS", {
+      infer: true,
+    });
     if (!selfService && !hasSystemAccess) {
       // Same status as any other authorization failure — the flag's
       // state is not something callers need to probe precisely.
-      throw new ForbiddenException("Self-service organization creation is disabled");
+      throw new ForbiddenException(
+        "Self-service organization creation is disabled",
+      );
     }
 
     const existing = await this.organizationsRepository.findBySlug(dto.slug);
     if (existing) {
-      throw new ConflictException("An organization with this slug already exists");
+      throw new ConflictException(
+        "An organization with this slug already exists",
+      );
     }
 
     // Platform provisioning (flag off + system access) creates the
@@ -80,13 +93,16 @@ export class OrganizationsService {
     const withFounderMembership = selfService;
     let adminRoleId: string | null = null;
     if (withFounderMembership) {
-      const adminRole = await this.membershipsRepository.findOrganizationRoleByKey(
-        ROLE_KEYS.HOSPITAL_ADMIN,
-      );
+      const adminRole =
+        await this.membershipsRepository.findOrganizationRoleByKey(
+          ROLE_KEYS.HOSPITAL_ADMIN,
+        );
       if (!adminRole) {
         // Seed misconfiguration must fail loudly — never create a
         // memberless organization in self-service mode.
-        throw new InternalServerErrorException("Organization roles are not seeded");
+        throw new InternalServerErrorException(
+          "Organization roles are not seeded",
+        );
       }
       adminRoleId = adminRole.id;
     }
@@ -107,7 +123,11 @@ export class OrganizationsService {
           },
           tx,
         );
-        await this.organizationsRepository.createSettings(created.id, actorId, tx);
+        await this.organizationsRepository.createSettings(
+          created.id,
+          actorId,
+          tx,
+        );
         if (adminRoleId !== null) {
           await this.membershipsRepository.create(
             {
@@ -130,13 +150,21 @@ export class OrganizationsService {
           organizationId: organization.id,
           targetType: "organization",
           targetId: organization.id,
-          metadata: { slug: organization.slug, founderMembership: withFounderMembership },
+          metadata: {
+            slug: organization.slug,
+            founderMembership: withFounderMembership,
+          },
         }),
       );
       return this.toPublicOrganization(organization);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("An organization with this slug already exists");
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException(
+          "An organization with this slug already exists",
+        );
       }
       throw error;
     }
@@ -144,19 +172,28 @@ export class OrganizationsService {
 
   /** Every organization the caller actively belongs to (org switcher). */
   async listMine(userId: string): Promise<PublicOrganization[]> {
-    const organizations = await this.organizationsRepository.findManyForUser(userId);
-    return organizations.map((organization) => this.toPublicOrganization(organization));
+    const organizations =
+      await this.organizationsRepository.findManyForUser(userId);
+    return organizations.map((organization) =>
+      this.toPublicOrganization(organization),
+    );
   }
 
   /** Platform-wide directory — SYSTEM-scope access only (enforced upstream). */
-  async listAll(query: ListOrganizationsQueryDto): Promise<Paginated<PublicOrganization>> {
-    const [total, items] = await this.organizationsRepository.findManyPaginated({
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
-      ...(query.search !== undefined ? { search: query.search } : {}),
-    });
+  async listAll(
+    query: ListOrganizationsQueryDto,
+  ): Promise<Paginated<PublicOrganization>> {
+    const [total, items] = await this.organizationsRepository.findManyPaginated(
+      {
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        ...(query.search !== undefined ? { search: query.search } : {}),
+      },
+    );
     return {
-      items: items.map((organization) => this.toPublicOrganization(organization)),
+      items: items.map((organization) =>
+        this.toPublicOrganization(organization),
+      ),
       total,
       page: query.page,
       pageSize: query.pageSize,
@@ -224,8 +261,11 @@ export class OrganizationsService {
   }
 
   /** Operational configuration of the organization (ADR-0007). */
-  async getSettings(organizationId: string): Promise<PublicOrganizationSettings> {
-    const settings = await this.organizationsRepository.findSettings(organizationId);
+  async getSettings(
+    organizationId: string,
+  ): Promise<PublicOrganizationSettings> {
+    const settings =
+      await this.organizationsRepository.findSettings(organizationId);
     if (!settings) {
       // Every organization receives a settings row at creation (and the
       // migration backfilled existing ones) — a miss is data corruption.
@@ -242,22 +282,26 @@ export class OrganizationsService {
     if (dto.timezone !== undefined) {
       this.assertValidTimezone(dto.timezone);
     }
-    const existing = await this.organizationsRepository.findSettings(organizationId);
+    const existing =
+      await this.organizationsRepository.findSettings(organizationId);
     if (!existing) {
       throw new NotFoundException("Organization settings not found");
     }
-    const updated = await this.organizationsRepository.updateSettings(organizationId, {
-      ...(dto.timezone !== undefined ? { timezone: dto.timezone } : {}),
-      ...(dto.currency !== undefined ? { currency: dto.currency } : {}),
-      ...(dto.weekStart !== undefined ? { weekStart: dto.weekStart } : {}),
-      ...(dto.shiftApprovalRequired !== undefined
-        ? { shiftApprovalRequired: dto.shiftApprovalRequired }
-        : {}),
-      ...(dto.notificationDefaults !== undefined
-        ? { notificationDefaults: dto.notificationDefaults }
-        : {}),
-      updatedBy: actorId,
-    });
+    const updated = await this.organizationsRepository.updateSettings(
+      organizationId,
+      {
+        ...(dto.timezone !== undefined ? { timezone: dto.timezone } : {}),
+        ...(dto.currency !== undefined ? { currency: dto.currency } : {}),
+        ...(dto.weekStart !== undefined ? { weekStart: dto.weekStart } : {}),
+        ...(dto.shiftApprovalRequired !== undefined
+          ? { shiftApprovalRequired: dto.shiftApprovalRequired }
+          : {}),
+        ...(dto.notificationDefaults !== undefined
+          ? { notificationDefaults: dto.notificationDefaults }
+          : {}),
+        updatedBy: actorId,
+      },
+    );
     await this.events.publish(
       domainEvent({
         name: DOMAIN_EVENTS.ORGANIZATION_SETTINGS_UPDATED,
@@ -295,14 +339,19 @@ export class OrganizationsService {
     };
   }
 
-  private toPublicOrganizationSettings(settings: OrganizationSettings): PublicOrganizationSettings {
+  private toPublicOrganizationSettings(
+    settings: OrganizationSettings,
+  ): PublicOrganizationSettings {
     return {
       organizationId: settings.organizationId,
       timezone: settings.timezone,
       currency: settings.currency,
       weekStart: settings.weekStart,
       shiftApprovalRequired: settings.shiftApprovalRequired,
-      notificationDefaults: settings.notificationDefaults as Record<string, unknown>,
+      notificationDefaults: settings.notificationDefaults as Record<
+        string,
+        unknown
+      >,
       createdAt: settings.createdAt.toISOString(),
       updatedAt: settings.updatedAt.toISOString(),
     };

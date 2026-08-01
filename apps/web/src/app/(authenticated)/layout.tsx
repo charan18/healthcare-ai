@@ -9,7 +9,11 @@ import { auth0 } from "@/lib/auth0";
  * active Auth0 session (defense in depth with the middleware boundary)
  * and gets the role-aware app navigation.
  */
-export default async function AuthenticatedLayout({ children }: { children: ReactNode }) {
+export default async function AuthenticatedLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const session = await auth0.getSession();
   if (!session) {
     redirect("/auth/login");
